@@ -330,7 +330,6 @@ public class EntityBoomerang extends EntityProjectileBase {
             if (shootingEntity instanceof EntityPlayer) {
                 EntityPlayer player = (EntityPlayer) shootingEntity;
                 tryRefundAmmo(player);
-                onCollideWithPlayer(player);
             }
             setDead();
         }

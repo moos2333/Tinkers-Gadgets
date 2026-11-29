@@ -61,7 +61,6 @@ public class EntityBoomerangShard extends EntityProjectileBase {
         super(world, shooter, speed, inaccuracy, 1.0f, damageStack.copy(), ItemStack.EMPTY);
         this.renderStack = renderStack.isEmpty() ? new ItemStack(Items.STICK) : renderStack.copy();
         this.ignoreEntityId = ignoreId;
-        this.shootingEntity = shooter;
         pickupStatus = PickupStatus.ALLOWED;
         setDamage(damage);
         this.initialSpeed = speed;
@@ -177,7 +176,6 @@ public class EntityBoomerangShard extends EntityProjectileBase {
             motionY += (desiredY - motionY) * SMOOTH_FACTOR;
             motionZ += (desiredZ - motionZ) * SMOOTH_FACTOR;
         } else {
-            if (shootingEntity instanceof EntityPlayer) onCollideWithPlayer((EntityPlayer) shootingEntity);
             setDead();
         }
     }

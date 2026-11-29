@@ -176,7 +176,6 @@ public class EntityChainBlade extends EntityProjectileBase {
                 }
 
                 if (dist < 1.5D) {
-                    onCollideWithPlayer(shooter);
                     setDead();
                 }
             } else {
@@ -195,7 +194,6 @@ public class EntityChainBlade extends EntityProjectileBase {
         double dist = delta.length();
 
         if (dist < 1.2D) {
-            onCollideWithPlayer(shooter);
             setDead();
             return;
         }
