@@ -52,7 +52,7 @@ public class Config {
         disabledMaterials = config.getStringList("disabledMaterials", "materials",
                 new String[0],
                 "List of material IDs to disable. "
-                        + "Examples: glass, slimeball, nether_quartz, redstone, prismarine_crystals. "
+                        + "Examples: glass, slime, nether_quartz, redstone, prismarine_crystals. "
                         + "See the guide book for the full list.");
 
         disabledTraits = config.getStringList("disabledTraits", "traits",
