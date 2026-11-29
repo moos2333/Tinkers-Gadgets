@@ -3,7 +3,17 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.4] - Unreleased
+## [0.7.5] - Unreleased
+
+### Fixed
+- The redstone connector again grants both the Interact and Pulse traits as intended. A cleanup mistake in 0.7.4 dropped Interact from it.
+- Deflect no longer re-deflects the same projectile every tick while it lingers nearby, which caused erratic motion. Incoming projectiles are now deflected exactly once.
+- Vortex no longer pulls dead entities or armor stands.
+- Boomerangs with Interact now respect block-protection events from other mods, and no longer consume their single block interaction on blocks that don't react.
+- Kinetic stacks earned mid-flight now contribute to the damage of the current throw instead of only taking effect on the next one.
+- Temper no longer loses its stored bonus when an attack fails to connect (invulnerability frames, invulnerable or creative targets); the bonus is kept until an attack actually lands.
+
+## [0.7.4] - 2026-11-29
 
 ### Changed
 - Internal cleanup. No gameplay changes.

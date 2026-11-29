@@ -53,7 +53,9 @@ public class TraitKinetic extends AbstractProjectileTrait {
     public float damage(ItemStack tool, EntityLivingBase player, EntityLivingBase target,
                         float damage, float newDamage, boolean isCritical) {
         if (player == null) return newDamage;
-        int stacks = getStacks(tool, player.world.getTotalWorldTime());
+        ItemStack weapon = findWeapon(player);
+        if (weapon.isEmpty()) return newDamage;
+        int stacks = getStacks(weapon, player.world.getTotalWorldTime());
         if (stacks <= 0) return newDamage;
         return newDamage + damage * stacks * DAMAGE_PER_STACK;
     }

@@ -5,6 +5,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.fml.common.eventhandler.Event;
 import slimeknights.tconstruct.library.modifiers.ModifierAspect;
 import slimeknights.tconstruct.library.modifiers.ProjectileModifierTrait;
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityBoomerang;
@@ -29,12 +32,19 @@ public class TraitInteract extends ProjectileModifierTrait implements IBoomerang
         BlockPos pos = hit.getBlockPos();
         IBlockState state = boomerang.world.getBlockState(pos);
         if (state.getBlock().isAir(state, boomerang.world, pos)) return false;
-        state.getBlock().onBlockActivated(boomerang.world, pos, state, player,
+        PlayerInteractEvent.RightClickBlock event = new PlayerInteractEvent.RightClickBlock(
+                player, EnumHand.MAIN_HAND, pos, hit.sideHit, hit.hitVec);
+        MinecraftForge.EVENT_BUS.post(event);
+        if (event.isCanceled() || event.getUseBlock() == Event.Result.DENY) return false;
+
+        boolean activated = state.getBlock().onBlockActivated(boomerang.world, pos, state, player,
                 EnumHand.MAIN_HAND, hit.sideHit,
                 (float) hit.hitVec.x - pos.getX(),
                 (float) hit.hitVec.y - pos.getY(),
                 (float) hit.hitVec.z - pos.getZ());
-        boomerang.markInteracted();
+        if (activated) {
+            boomerang.markInteracted();
+        }
         return false;
     }
 }

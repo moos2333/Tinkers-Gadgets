@@ -76,7 +76,7 @@ public class MaterialRegister {
                     .stat(new HeatRayEmitterMaterialStats(0.5f, 0.5f))
                     .stat(new ChainMaterialStats(1, 1.5f, 0, 1.0f, -0.01f))
                     .stat(new GunBarrelMaterialStats(-1, 0.9f, 0))
-                    .trait(TraitsRegistry.INTERACT)
+                    .trait(TraitsRegistry.INTERACT, CONNECTOR)
                     .trait(TraitsRegistry.PULSE, GRIP, HEAT_RAY_EMITTER, CHAIN, CONNECTOR, GUN_BARREL)
                     .trait(TraitsRegistry.BURST, FUEL_TANK, GUN_BARREL),
 

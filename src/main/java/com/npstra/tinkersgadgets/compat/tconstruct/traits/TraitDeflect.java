@@ -31,6 +31,11 @@ public class TraitDeflect extends ProjectileModifierTrait implements IBoomerangT
         AxisAlignedBB box = boomerang.getEntityBoundingBox().grow(SEARCH_RADIUS);
         List<Entity> list = world.getEntitiesWithinAABBExcludingEntity(boomerang, box);
         for (Entity entity : list) {
+            if (!isDeflectable(entity)) continue;
+            double dx = boomerang.posX - entity.posX;
+            double dy = boomerang.posY - entity.posY;
+            double dz = boomerang.posZ - entity.posZ;
+            if (entity.motionX * dx + entity.motionY * dy + entity.motionZ * dz <= 0) continue;
             deflect(entity);
         }
     }

@@ -1,6 +1,7 @@
 package com.npstra.tinkersgadgets.compat.tconstruct.traits;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -27,7 +28,8 @@ public class TraitVortex extends AbstractTrait {
         if (player.world.isRemote) return;
         AxisAlignedBB box = target.getEntityBoundingBox().grow(RADIUS);
         List<EntityLivingBase> nearby = player.world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != target && !(e instanceof EntityPlayer));
+                e -> e != target && e.isEntityAlive()
+                        && !(e instanceof EntityPlayer) && !(e instanceof EntityArmorStand));
         for (EntityLivingBase entity : nearby) {
             double dx = target.posX - entity.posX;
             double dz = target.posZ - entity.posZ;

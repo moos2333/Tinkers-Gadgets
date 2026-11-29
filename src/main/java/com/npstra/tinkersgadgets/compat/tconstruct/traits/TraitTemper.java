@@ -42,11 +42,20 @@ public class TraitTemper extends AbstractTrait {
     }
 
     @Override
+    public void afterHit(ItemStack tool, EntityLivingBase player, EntityLivingBase target,
+                         float damageDealt, boolean wasCritical, boolean wasHit) {
+        if (!wasHit || player.world.isRemote) return;
+        NBTTagCompound traitTag = TinkerUtil.getModifierTag(tool, getModifierIdentifier());
+        if (traitTag.getBoolean(TAG_TEMPER_READY)) {
+            traitTag.setBoolean(TAG_TEMPER_READY, false);
+        }
+    }
+
+    @Override
     public float damage(ItemStack tool, EntityLivingBase player, EntityLivingBase target,
                         float damage, float newDamage, boolean isCritical) {
         NBTTagCompound traitTag = TinkerUtil.getModifierTag(tool, getModifierIdentifier());
         if (traitTag.getBoolean(TAG_TEMPER_READY)) {
-            traitTag.setBoolean(TAG_TEMPER_READY, false);
             return newDamage + damage;
         }
         return newDamage;
