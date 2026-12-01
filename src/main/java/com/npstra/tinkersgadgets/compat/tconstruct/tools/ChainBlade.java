@@ -299,13 +299,13 @@ public class ChainBlade extends ProjectileCore {
 
     private int getChargeTime(ItemStack stack) {
         float speed = getSpeedRate(stack);
-        float factor = 1.0f + speed;
+        float factor = Math.max(0.1f, 1.0f + speed);
         return Math.max(1, Math.round(THROW_CHARGE_BASE / factor));
     }
 
     private int getSweepCooldown(ItemStack stack) {
         float speed = getSpeedRate(stack);
-        float factor = 1.0f + speed;
+        float factor = Math.max(0.1f, 1.0f + speed);
         return Math.max(1, Math.round(SWEEP_COOLDOWN_BASE / factor));
     }
 
@@ -453,7 +453,7 @@ public class ChainBlade extends ProjectileCore {
         if (set == null) {
             return false;
         }
-        set.removeIf(e -> !e.isEntityAlive() || world.getEntityByID(e.getEntityId()) != e);
+        set.removeIf(e -> !e.isEntityAlive() || e.world != world || world.getEntityByID(e.getEntityId()) != e);
         if (set.isEmpty()) {
             activeChainBlades.remove(toolId);
             return false;

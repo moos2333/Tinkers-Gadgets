@@ -27,12 +27,12 @@ public class TinkersGadgets {
         Config.preInit(event);
         proxy.registerRenderers();
         MaterialRegister.preInit(event);
+        ModifierRegister.preInit(event);
     }
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         proxy.initToolGuis();
         MaterialRegister.init(event);
-        ModifierRegister.init(event);
     }
 }

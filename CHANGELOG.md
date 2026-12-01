@@ -3,6 +3,22 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.6] - Unreleased
+
+### Fixed
+- Boomerangs, shards, chain blades and guided throwing knives now simulate their flight on the client as well as the server, so they visibly turn back at max range and curve onto their target on screen instead of flying straight while the server decides otherwise. Bouncing chain blades also sync each bounce direction to the client.
+- Thrown projectiles now survive a chunk save/reload: flight state, the weapon stack, hit counters and combo charge are persisted, and the shooter is re-resolved on load, so a boomerang that outlives a reload still comes home and can refund its ammo.
+- Returning projectiles no longer chase a shooter who changed dimensions; they give up after a short grace period instead of flying at stale coordinates forever.
+- Conduction's offhand support actually works now. The offhand slot was misidentified (the inventory ticks pass slot 0 for it, never 40), so heat stacks only ever accumulated while the tool was held in the main hand.
+- The Heat Ray Gun no longer stays stuck in its use animation after an auto-fired full charge; the use is now released on both sides.
+- Reload particles no longer render twice for the reloading player (server broadcast + local spawn).
+- Projectiles thrown in another dimension no longer count against (or get pruned from) a tool's active-projectile limit by the wrong world.
+
+### Changed
+- The guide book is now craftable with a slime block instead of a tool part when the connector is disabled in the config.
+- Entity network IDs moved to a distinctive block (4711+) so they cannot collide with other addons that hardcode low IDs.
+- Defensive clamps against malformed material JSON: fuel efficiency, attack speed and throw speed can no longer produce zero, infinite or negative fuel costs and cooldowns.
+
 ## [0.7.5] - Unreleased
 
 ### Fixed

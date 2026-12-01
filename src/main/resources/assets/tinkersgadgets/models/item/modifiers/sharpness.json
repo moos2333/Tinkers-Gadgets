@@ -1,0 +1,9 @@
+{
+    "textures": {
+        "chain_blade": "tinkersgadgets:items/tools/chain_blade/modifiers/mod_sharpness",
+        "boomerang": "tinkersgadgets:items/tools/boomerang/modifiers/mod_sharpness",
+        "heat_ray_gun": "tinkersgadgets:items/tools/heat_ray_gun/modifiers/mod_sharpness",
+        "pistol_sword": "tinkersgadgets:items/tools/pistol_sword/modifiers/mod_sharpness",
+        "throwing_knife": "tinkersgadgets:items/tools/throwing_knife/modifiers/mod_sharpness"
+    }
+}

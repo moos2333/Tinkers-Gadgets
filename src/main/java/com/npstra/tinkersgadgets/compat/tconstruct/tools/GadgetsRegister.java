@@ -3,12 +3,14 @@ package com.npstra.tinkersgadgets.compat.tconstruct.tools;
 import com.npstra.tinkersgadgets.TinkersGadgets;
 import com.npstra.tinkersgadgets.Config;
 import com.npstra.tinkersgadgets.compat.tconstruct.common.ItemGadgetsBook;
+import com.npstra.tinkersgadgets.compat.tconstruct.modifiers.ModifierRegister;
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityBoomerang;
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityBoomerangShard;
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityChainBlade;
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityThrowingKnife;
 import com.npstra.tinkersgadgets.compat.tconstruct.parts.*;
 import net.minecraft.entity.Entity;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -114,27 +116,30 @@ public class GadgetsRegister {
     @SubscribeEvent
     public static void registerEntities(RegistryEvent.Register<EntityEntry> event) {
         if (Config.enableBoomerang) {
-            registerEntity(event, EntityBoomerang.class, "boomerang", 101);
-            registerEntity(event, EntityBoomerangShard.class, "boomerang_shard", 102);
+            registerEntity(event, EntityBoomerang.class, "boomerang", 4711);
+            registerEntity(event, EntityBoomerangShard.class, "boomerang_shard", 4712);
         }
         if (Config.enableThrowingKnife) {
-            registerEntity(event, EntityThrowingKnife.class, "throwing_knife", 103);
+            registerEntity(event, EntityThrowingKnife.class, "throwing_knife", 4713);
         }
         if (Config.enableChainBlade) {
-            registerEntity(event, EntityChainBlade.class, "chain_blade", 104);
+            registerEntity(event, EntityChainBlade.class, "chain_blade", 4714);
         }
     }
 
     @SubscribeEvent
     public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
-        if (gadgetBook == null || connector == null) {
+        if (gadgetBook == null) {
             return;
         }
 
+        ItemStack partStack = connector != null
+                ? new ItemStack(connector, 1, OreDictionary.WILDCARD_VALUE)
+                : new ItemStack(Blocks.SLIME_BLOCK);
+
         NonNullList<Ingredient> ingredients = NonNullList.create();
         ingredients.add(Ingredient.fromStacks(new ItemStack(Items.BOOK)));
-        ingredients.add(Ingredient.fromStacks(
-                new ItemStack(connector, 1, OreDictionary.WILDCARD_VALUE)));
+        ingredients.add(Ingredient.fromStacks(partStack));
 
         IRecipe recipe = new ShapelessRecipes(TinkersGadgets.MOD_ID,
                 new ItemStack(gadgetBook), ingredients);
@@ -179,6 +184,8 @@ public class GadgetsRegister {
         if (Config.enablePistolSword) {
             registerToolWithPart(pistolSword, gunBarrel);
         }
+
+        // ModifierRegister.registerModifierModels();
     }
 
     private static void registerToolWithPart(ToolCore tool, ToolPart... parts) {

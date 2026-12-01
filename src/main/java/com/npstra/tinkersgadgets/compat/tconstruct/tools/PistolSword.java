@@ -193,7 +193,7 @@ public class PistolSword extends TinkerToolCore {
     private int getShotCooldown(ItemStack stack) {
         double baseSpeed = attackSpeed();
         double currentSpeed = ToolHelper.getActualAttackSpeed(stack);
-        double ratio = Math.min(currentSpeed / baseSpeed, MAX_SPEED_RATIO);
+        double ratio = Math.max(0.1D, Math.min(currentSpeed / baseSpeed, MAX_SPEED_RATIO));
         return (int) Math.max(SHOT_COOLDOWN / MAX_SPEED_RATIO, Math.round(SHOT_COOLDOWN / ratio));
     }
 

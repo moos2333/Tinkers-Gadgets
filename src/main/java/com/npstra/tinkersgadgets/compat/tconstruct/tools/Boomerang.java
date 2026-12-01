@@ -170,7 +170,7 @@ public class Boomerang extends ProjectileCore {
         if (set == null) {
             return 0;
         }
-        set.removeIf(e -> !e.isEntityAlive() || world.getEntityByID(e.getEntityId()) != e);
+        set.removeIf(e -> !e.isEntityAlive() || e.world != world || world.getEntityByID(e.getEntityId()) != e);
         if (set.isEmpty()) {
             activeBoomerangs.remove(toolId);
             return 0;

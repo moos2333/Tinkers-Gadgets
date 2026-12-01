@@ -27,7 +27,6 @@ public class TraitGuidance extends ProjectileModifierTrait {
 
     @Override
     public void onProjectileUpdate(EntityProjectileBase projectile, World world, ItemStack toolStack) {
-        if (world.isRemote) return;
         if (projectile.ticksExisted < 2) return;
         if (projectile.isDead || projectile.defused) return;
         if (projectile.motionX == 0.0D && projectile.motionY == 0.0D && projectile.motionZ == 0.0D) return;

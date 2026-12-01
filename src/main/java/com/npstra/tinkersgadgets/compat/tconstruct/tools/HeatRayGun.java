@@ -156,11 +156,11 @@ public class HeatRayGun extends TinkerToolCore {
             } else {
                 int useTime = this.getMaxItemUseDuration(stack) - count;
                 int chargeTicks = getChargeTicks(stack);
-                if (useTime >= chargeTicks && !entityPlayer.world.isRemote) {
+                if (useTime >= chargeTicks) {
                     entityPlayer.stopActiveHand();
-                }
-                if (entityPlayer.world.isRemote && useTime >= chargeTicks) {
-                    spawnClientParticles(entityPlayer.world, entityPlayer, stack);
+                    if (entityPlayer.world.isRemote) {
+                        spawnClientParticles(entityPlayer.world, entityPlayer, stack);
+                    }
                 }
             }
         }
@@ -216,14 +216,16 @@ public class HeatRayGun extends TinkerToolCore {
     private int getMaxFuel(ItemStack stack) {
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
         if (toolTag != null && toolTag.hasKey("maxFuel")) {
-            int maxFuel = toolTag.getInteger("maxFuel");
-            int currentFuel = getFuel(stack);
-            if (currentFuel > maxFuel) {
-                setFuel(stack, maxFuel);
-            }
-            return maxFuel;
+            return toolTag.getInteger("maxFuel");
         }
         return 10000;
+    }
+
+    private void clampFuel(ItemStack stack) {
+        int maxFuel = getMaxFuel(stack);
+        if (getFuel(stack) > maxFuel) {
+            setFuel(stack, maxFuel);
+        }
     }
 
     private int getOverheatThreshold(ItemStack stack) {
@@ -242,11 +244,14 @@ public class HeatRayGun extends TinkerToolCore {
     }
 
     private int getFuelCost(ItemStack stack) {
-        float efficiency = getFuelEfficiency(stack);
+        float efficiency = Math.max(0.05f, getFuelEfficiency(stack));
         return (int) (BASE_FUEL_PER_SHOT / efficiency);
     }
 
     private boolean reloadFuel(World world, EntityPlayer player, ItemStack stack, boolean stopHandOnFullOrFail) {
+        if (!world.isRemote) {
+            clampFuel(stack);
+        }
         int currentFuel = getFuel(stack);
         int maxFuel = getMaxFuel(stack);
         if (currentFuel >= maxFuel) {
@@ -266,13 +271,11 @@ public class HeatRayGun extends TinkerToolCore {
                 setFuel(stack, newFuel);
                 world.playSound(null, player.posX, player.posY, player.posZ,
                         SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 0.8F, 1.2F);
-            }
-            for (int p = 0; p < 8; p++) {
-                world.spawnParticle(EnumParticleTypes.FLAME,
-                        player.posX + (world.rand.nextDouble() - 0.5D) * 1.0D,
-                        player.posY + world.rand.nextDouble() * 1.5D,
-                        player.posZ + (world.rand.nextDouble() - 0.5D) * 1.0D,
-                        0, 0.05D, 0);
+                if (world instanceof WorldServer) {
+                    ((WorldServer) world).spawnParticle(EnumParticleTypes.FLAME, false,
+                            player.posX, player.posY + 0.75D, player.posZ, 8,
+                            0.5D, 0.75D, 0.5D, 0.05D);
+                }
             }
             if (newFuel >= maxFuel && stopHandOnFullOrFail) {
                 player.stopActiveHand();

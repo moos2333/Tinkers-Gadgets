@@ -61,6 +61,8 @@ public class EntityBoomerang extends EntityProjectileBase {
     private int stuckTicks;
     private String toolId = "";
     private boolean consumedAmmo;
+    private UUID shooterUuid;
+    private int orphanTicks;
 
     private boolean piercing;
     private int pierceCount;
@@ -82,6 +84,7 @@ public class EntityBoomerang extends EntityProjectileBase {
         setSize(0.3f, 0.1f);
         pickupStatus = PickupStatus.ALLOWED;
         this.initialSpeed = speed;
+        this.shooterUuid = player.getUniqueID();
     }
 
     public void setPiercing(boolean piercing) { this.piercing = piercing; }
@@ -270,16 +273,19 @@ public class EntityBoomerang extends EntityProjectileBase {
     @Override
     public void onUpdate() {
         super.onUpdate();
-
-        if (world.isRemote) return;
+        if (isDead) return;
 
         double deltaX = posX - prevPosX;
         double deltaY = posY - prevPosY;
         double deltaZ = posZ - prevPosZ;
         totalDistanceTraveled += Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
 
-        for (IBoomerangTrait trait : getBoomerangTraits()) {
-            trait.onBoomerangUpdate(this, world);
+        if (!world.isRemote) {
+            resolveShooter();
+            for (IBoomerangTrait trait : getBoomerangTraits()) {
+                trait.onBoomerangUpdate(this, world);
+            }
+            if (isDead) return;
         }
 
         double maxDistance = MAX_DISTANCE_BASE * Math.min(1.0D, initialSpeed / 1.8D);
@@ -299,20 +305,35 @@ public class EntityBoomerang extends EntityProjectileBase {
             }
         }
 
-        if (returning && shootingEntity != null && shootingEntity.isEntityAlive()) {
-            returnToShooter();
-            if (isDead) return;
-            double dist = getDistance(shootingEntity);
-            double speed = getCurrentSpeed();
-            if (speed < STUCK_SPEED_THRESHOLD && dist > STUCK_DIST_THRESHOLD) {
-                stuckTicks++;
-                if (stuckTicks > STUCK_TIMEOUT) setDead();
+        if (returning) {
+            if (shootingEntity != null && shootingEntity.world == this.world && shootingEntity.isEntityAlive()) {
+                orphanTicks = 0;
+                returnToShooter();
+                if (isDead) return;
+                double dist = getDistance(shootingEntity);
+                double speed = getCurrentSpeed();
+                if (speed < STUCK_SPEED_THRESHOLD && dist > STUCK_DIST_THRESHOLD) {
+                    stuckTicks++;
+                    if (stuckTicks > STUCK_TIMEOUT) setDead();
+                } else {
+                    stuckTicks = 0;
+                }
             } else {
-                stuckTicks = 0;
+                if (++orphanTicks > STUCK_TIMEOUT) setDead();
             }
         }
 
         if (ticksExisted > MAX_ALIVE) setDead();
+    }
+
+    private void resolveShooter() {
+        if (shootingEntity != null || shooterUuid == null) return;
+        EntityPlayer player = world.getPlayerEntityByUUID(shooterUuid);
+        if (player != null) {
+            shootingEntity = player;
+        } else if (++orphanTicks > STUCK_TIMEOUT) {
+            shooterUuid = null;
+        }
     }
 
     private void returnToShooter() {
@@ -327,9 +348,8 @@ public class EntityBoomerang extends EntityProjectileBase {
             motionY += (dir.y * desiredSpeed - motionY) * smoothFactor;
             motionZ += (dir.z * desiredSpeed - motionZ) * smoothFactor;
         } else {
-            if (shootingEntity instanceof EntityPlayer) {
-                EntityPlayer player = (EntityPlayer) shootingEntity;
-                tryRefundAmmo(player);
+            if (!world.isRemote && shootingEntity instanceof EntityPlayer) {
+                tryRefundAmmo((EntityPlayer) shootingEntity);
             }
             setDead();
         }
@@ -488,6 +508,42 @@ public class EntityBoomerang extends EntityProjectileBase {
             Boomerang.removeActiveBoomerang(toolId, this);
         }
         super.setDead();
+    }
+
+    @Override
+    public void writeEntityToNBT(NBTTagCompound compound) {
+        super.writeEntityToNBT(compound);
+        compound.setBoolean("TG_Returning", returning);
+        compound.setBoolean("TG_Split", split);
+        compound.setBoolean("TG_Piercing", piercing);
+        compound.setInteger("TG_PierceCount", pierceCount);
+        compound.setInteger("TG_BounceCount", bounceCount);
+        compound.setInteger("TG_InitBounce", initialBounceCount);
+        compound.setDouble("TG_TotalDist", totalDistanceTraveled);
+        compound.setDouble("TG_InitSpeed", initialSpeed);
+        compound.setString("TG_ToolId", toolId);
+        compound.setBoolean("TG_ConsumedAmmo", consumedAmmo);
+        if (shooterUuid != null) {
+            compound.setUniqueId("TG_Shooter", shooterUuid);
+        }
+    }
+
+    @Override
+    public void readEntityFromNBT(NBTTagCompound compound) {
+        super.readEntityFromNBT(compound);
+        returning = compound.getBoolean("TG_Returning");
+        split = compound.getBoolean("TG_Split");
+        piercing = compound.getBoolean("TG_Piercing");
+        pierceCount = compound.getInteger("TG_PierceCount");
+        bounceCount = compound.getInteger("TG_BounceCount");
+        initialBounceCount = compound.getInteger("TG_InitBounce");
+        totalDistanceTraveled = compound.getDouble("TG_TotalDist");
+        initialSpeed = compound.getDouble("TG_InitSpeed");
+        toolId = compound.getString("TG_ToolId");
+        consumedAmmo = compound.getBoolean("TG_ConsumedAmmo");
+        if (compound.hasUniqueId("TG_Shooter")) {
+            shooterUuid = compound.getUniqueId("TG_Shooter");
+        }
     }
 
     @Override

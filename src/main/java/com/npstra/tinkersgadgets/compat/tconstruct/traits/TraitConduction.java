@@ -18,7 +18,6 @@ public class TraitConduction extends AbstractTrait {
     private static final int BURN_INTERVAL = 20;
     private static final int DECAY_INTERVAL = 100;
     private static final long RESET_THRESHOLD = 200;
-    private static final int OFFHAND_SLOT = 40;
     private static final int OVERHEAT_DURATION = 100;
 
     private static final String KEY_STACKS = "conduction_stacks";
@@ -46,9 +45,8 @@ public class TraitConduction extends AbstractTrait {
     public void onUpdate(ItemStack tool, World world, Entity entity, int itemSlot, boolean isSelected) {
         if (world.isRemote) return;
         if (!(entity instanceof EntityPlayer)) return;
-        if (!isSelected && itemSlot != OFFHAND_SLOT) return;
-
         EntityPlayer player = (EntityPlayer) entity;
+        if (!isSelected && player.getHeldItemOffhand() != tool) return;
         NBTTagCompound tag = TagUtil.getToolTag(tool);
         int stacks = tag.getInteger(KEY_STACKS);
         long now = world.getTotalWorldTime();

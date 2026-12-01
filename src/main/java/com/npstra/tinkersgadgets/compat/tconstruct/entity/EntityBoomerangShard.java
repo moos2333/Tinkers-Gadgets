@@ -7,6 +7,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EntityDamageSource;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
@@ -102,8 +103,7 @@ public class EntityBoomerangShard extends EntityProjectileBase {
     @Override
     public void onUpdate() {
         super.onUpdate();
-
-        if (world.isRemote) return;
+        if (isDead) return;
 
         double deltaX = posX - prevPosX;
         double deltaY = posY - prevPosY;
@@ -146,8 +146,9 @@ public class EntityBoomerangShard extends EntityProjectileBase {
         }
 
         if (returning) {
-            if (shootingEntity != null && shootingEntity.isEntityAlive()) {
+            if (shootingEntity != null && shootingEntity.world == this.world && shootingEntity.isEntityAlive()) {
                 returnToShooter();
+                if (isDead) return;
                 double dist = getDistance(shootingEntity);
                 if (currentSpeed < STUCK_SPEED_THRESHOLD && dist > STUCK_DIST_THRESHOLD) {
                     stuckTicks++;
@@ -198,6 +199,7 @@ public class EntityBoomerangShard extends EntityProjectileBase {
 
         if (!world.isRemote && entityHit instanceof EntityLivingBase) {
             applyShardDamage((EntityLivingBase) entityHit);
+            playHitEntitySound();
         }
 
         if (piercing && pierceCount > 0) {
@@ -243,6 +245,40 @@ public class EntityBoomerangShard extends EntityProjectileBase {
             Boomerang.removeActiveBoomerang(toolId, this);
         }
         super.setDead();
+    }
+
+    @Override
+    public void writeEntityToNBT(NBTTagCompound compound) {
+        super.writeEntityToNBT(compound);
+        compound.setBoolean("TG_Returning", returning);
+        compound.setBoolean("TG_Piercing", piercing);
+        compound.setInteger("TG_PierceCount", pierceCount);
+        compound.setDouble("TG_TotalDist", totalDistanceTraveled);
+        compound.setDouble("TG_InitSpeed", initialSpeed);
+        compound.setString("TG_ToolId", toolId);
+        if (!renderStack.isEmpty()) {
+            compound.setTag("TG_Render", renderStack.serializeNBT());
+        }
+        if (ignoreEntityId != null) {
+            compound.setUniqueId("TG_Ignore", ignoreEntityId);
+        }
+    }
+
+    @Override
+    public void readEntityFromNBT(NBTTagCompound compound) {
+        super.readEntityFromNBT(compound);
+        returning = compound.getBoolean("TG_Returning");
+        piercing = compound.getBoolean("TG_Piercing");
+        pierceCount = compound.getInteger("TG_PierceCount");
+        totalDistanceTraveled = compound.getDouble("TG_TotalDist");
+        initialSpeed = compound.getDouble("TG_InitSpeed");
+        toolId = compound.getString("TG_ToolId");
+        if (compound.hasKey("TG_Render")) {
+            renderStack = new ItemStack(compound.getCompoundTag("TG_Render"));
+        }
+        if (compound.hasUniqueId("TG_Ignore")) {
+            ignoreEntityId = compound.getUniqueId("TG_Ignore");
+        }
     }
 
     @Override

@@ -33,6 +33,7 @@ public class EntityChainBlade extends EntityProjectileBase {
     private static final int COMBO_MAX_STACKS = 10;
 
     private EntityPlayer shooter;
+    private UUID shooterUuid;
     private ItemStack weaponStack = ItemStack.EMPTY;
     private final Set<UUID> hitEntities = new HashSet<>();
     private int maxBounces;
@@ -47,6 +48,7 @@ public class EntityChainBlade extends EntityProjectileBase {
     private String weaponUuid = "";
     private int stuckTicks;
     private boolean deadHandled;
+    private int orphanTicks;
 
     public EntityChainBlade(World world) {
         super(world);
@@ -82,6 +84,7 @@ public class EntityChainBlade extends EntityProjectileBase {
             this.comboBonus = Math.max(-0.05f, Math.min(0.1f, comboBonus));
         }
         this.shootingEntity = shooter;
+        this.shooterUuid = shooter.getUniqueID();
         this.hitCount = 0;
         this.totalHitCount = 0;
         this.bounceCount = 0;
@@ -147,7 +150,12 @@ public class EntityChainBlade extends EntityProjectileBase {
     @Override
     public void onUpdate() {
         super.onUpdate();
-        if (world.isRemote) return;
+        if (isDead) return;
+
+        if (!world.isRemote) {
+            resolveShooter();
+        }
+
         if (ticksExisted > MAX_ALIVE) {
             returning = true;
         }
@@ -156,7 +164,8 @@ public class EntityChainBlade extends EntityProjectileBase {
                 setDead();
                 return;
             }
-            if (shooter != null && shooter.isEntityAlive()) {
+            if (shooter != null && shooter.world == this.world && shooter.isEntityAlive()) {
+                orphanTicks = 0;
                 returnToShooter();
                 if (isDead) return;
                 double dist = getDistance(shooter);
@@ -179,8 +188,19 @@ public class EntityChainBlade extends EntityProjectileBase {
                     setDead();
                 }
             } else {
-                setDead();
+                if (++orphanTicks > STUCK_TIMEOUT) setDead();
             }
+        }
+    }
+
+    private void resolveShooter() {
+        if (shooter != null || shooterUuid == null) return;
+        EntityPlayer player = world.getPlayerEntityByUUID(shooterUuid);
+        if (player != null) {
+            shooter = player;
+            shootingEntity = player;
+        } else if (++orphanTicks > STUCK_TIMEOUT) {
+            shooterUuid = null;
         }
     }
 
@@ -214,7 +234,9 @@ public class EntityChainBlade extends EntityProjectileBase {
             motionZ = motionZ / newSpeed * MAX_RETURN_SPEED;
         }
 
-        dealReturnDamage();
+        if (!world.isRemote) {
+            dealReturnDamage();
+        }
     }
 
     private void dealReturnDamage() {
@@ -282,10 +304,12 @@ public class EntityChainBlade extends EntityProjectileBase {
                 motionX = dir.x * speed;
                 motionY = dir.y * speed + 0.1D;
                 motionZ = dir.z * speed;
+                velocityChanged = true;
                 return;
             }
         }
         returning = true;
+        velocityChanged = true;
     }
 
     @Nullable
@@ -391,6 +415,48 @@ public class EntityChainBlade extends EntityProjectileBase {
     @Override
     protected void playHitEntitySound() {
         playSound(SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 0.8F + rand.nextFloat() * 0.4F);
+    }
+
+    @Override
+    public void writeEntityToNBT(NBTTagCompound compound) {
+        super.writeEntityToNBT(compound);
+        if (!weaponStack.isEmpty()) {
+            compound.setTag("TG_Weapon", weaponStack.serializeNBT());
+        }
+        if (shooterUuid != null) {
+            compound.setUniqueId("TG_Shooter", shooterUuid);
+        }
+        compound.setInteger("TG_MaxBounces", maxBounces);
+        compound.setFloat("TG_BounceRange", bounceRange);
+        compound.setFloat("TG_ComboBonus", comboBonus);
+        compound.setInteger("TG_BounceCount", bounceCount);
+        compound.setBoolean("TG_Returning", returning);
+        compound.setInteger("TG_HitCount", hitCount);
+        compound.setInteger("TG_TotalHits", totalHitCount);
+        compound.setDouble("TG_BaseDamage", baseDamage);
+        compound.setString("TG_ToolId", toolId);
+        compound.setString("TG_WeaponUuid", weaponUuid);
+    }
+
+    @Override
+    public void readEntityFromNBT(NBTTagCompound compound) {
+        super.readEntityFromNBT(compound);
+        if (compound.hasKey("TG_Weapon")) {
+            weaponStack = new ItemStack(compound.getCompoundTag("TG_Weapon"));
+        }
+        if (compound.hasUniqueId("TG_Shooter")) {
+            shooterUuid = compound.getUniqueId("TG_Shooter");
+        }
+        maxBounces = compound.getInteger("TG_MaxBounces");
+        bounceRange = compound.getFloat("TG_BounceRange");
+        comboBonus = compound.getFloat("TG_ComboBonus");
+        bounceCount = compound.getInteger("TG_BounceCount");
+        returning = compound.getBoolean("TG_Returning");
+        hitCount = compound.getInteger("TG_HitCount");
+        totalHitCount = compound.getInteger("TG_TotalHits");
+        baseDamage = compound.getDouble("TG_BaseDamage");
+        toolId = compound.getString("TG_ToolId");
+        weaponUuid = compound.getString("TG_WeaponUuid");
     }
 
     @Override
