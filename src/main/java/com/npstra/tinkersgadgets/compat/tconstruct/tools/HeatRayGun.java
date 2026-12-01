@@ -158,9 +158,6 @@ public class HeatRayGun extends TinkerToolCore {
                 int chargeTicks = getChargeTicks(stack);
                 if (useTime >= chargeTicks) {
                     entityPlayer.stopActiveHand();
-                    if (entityPlayer.world.isRemote) {
-                        spawnClientParticles(entityPlayer.world, entityPlayer, stack);
-                    }
                 }
             }
         }
@@ -174,7 +171,10 @@ public class HeatRayGun extends TinkerToolCore {
             int useDuration = getMaxItemUseDuration(stack) - timeLeft;
             int chargeTicks = getChargeTicks(stack);
             if (useDuration < chargeTicks) return;
-            if (checkOverheat(stack, player)) return;
+            if (checkOverheat(stack, player)) {
+                spawnShotParticles(worldIn, player, false);
+                return;
+            }
             int fuel = getFuel(stack);
             int fuelCost = getFuelCost(stack);
             if (fuel < fuelCost) {
@@ -185,6 +185,7 @@ public class HeatRayGun extends TinkerToolCore {
             if (fuel < fuelCost) {
                 player.world.playSound(null, player.posX, player.posY, player.posZ,
                         SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 1.0F, 1.0F);
+                spawnShotParticles(worldIn, player, false);
                 return;
             }
             setFuel(stack, fuel - fuelCost);
@@ -289,6 +290,7 @@ public class HeatRayGun extends TinkerToolCore {
     private void shootRay(World world, EntityPlayer player, ItemStack stack) {
         world.playSound(null, player.posX, player.posY, player.posZ,
                 SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        spawnShotParticles(world, player, true);
         Vec3d eyePos = player.getPositionEyes(1.0F);
         Vec3d lookVec = player.getLookVec();
         Vec3d rayEnd = eyePos.add(lookVec.scale(MAX_RANGE));
@@ -333,39 +335,21 @@ public class HeatRayGun extends TinkerToolCore {
         }
     }
 
-    private void spawnClientParticles(World world, EntityPlayer player, ItemStack stack) {
-        if (!world.isRemote) return;
-        int fuel = getFuel(stack);
-        int fuelCost = getFuelCost(stack);
-        boolean hasFuel = fuel >= fuelCost;
-        boolean overheated = false;
-        NBTTagCompound itemTag = stack.getTagCompound();
-        if (itemTag != null && itemTag.hasKey("OverheatEndTick")) {
-            long overheatEnd = itemTag.getLong("OverheatEndTick");
-            if (world.getTotalWorldTime() < overheatEnd) {
-                overheated = true;
-            }
-        }
+    private void spawnShotParticles(World world, EntityPlayer player, boolean fired) {
+        if (!(world instanceof WorldServer)) return;
+        WorldServer server = (WorldServer) world;
         Vec3d eyePos = player.getPositionEyes(1.0F);
         Vec3d lookVec = player.getLookVec();
         Vec3d muzzlePos = eyePos.add(lookVec.scale(1.5));
-        if (!hasFuel || overheated) {
-            for (int i = 0; i < 4; i++) {
-                world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL,
-                        muzzlePos.x + (world.rand.nextDouble() - 0.5) * 0.5,
-                        muzzlePos.y + (world.rand.nextDouble() - 0.5) * 0.5,
-                        muzzlePos.z + (world.rand.nextDouble() - 0.5) * 0.5,
-                        0, 0.02, 0);
-            }
+        if (!fired) {
+            server.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, false,
+                    muzzlePos.x, muzzlePos.y, muzzlePos.z, 4,
+                    0.25D, 0.25D, 0.25D, 0.02D);
             return;
         }
-        for (int i = 0; i < 2; i++) {
-            world.spawnParticle(EnumParticleTypes.FLAME,
-                    muzzlePos.x + (world.rand.nextDouble() - 0.5) * 0.5,
-                    muzzlePos.y + (world.rand.nextDouble() - 0.5) * 0.5,
-                    muzzlePos.z + (world.rand.nextDouble() - 0.5) * 0.5,
-                    0, 0.02, 0);
-        }
+        server.spawnParticle(EnumParticleTypes.FLAME, false,
+                muzzlePos.x, muzzlePos.y, muzzlePos.z, 2,
+                0.25D, 0.25D, 0.25D, 0.02D);
         Vec3d rayEnd = eyePos.add(lookVec.scale(MAX_RANGE));
         RayTraceResult hitBlock = world.rayTraceBlocks(eyePos, rayEnd, false, true, false);
         if (hitBlock != null) rayEnd = hitBlock.hitVec;
@@ -374,12 +358,9 @@ public class HeatRayGun extends TinkerToolCore {
         for (int i = 0; i <= steps; i++) {
             double t = (double) i / steps;
             Vec3d pathPos = eyePos.add(lookVec.scale(distance * t));
-            world.spawnParticle(EnumParticleTypes.FLAME,
-                    pathPos.x, pathPos.y, pathPos.z, 0, 0.01, 0);
-            if (i % 4 == 0 && world.rand.nextInt(2) == 0) {
-                world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL,
-                        pathPos.x, pathPos.y, pathPos.z, 0, 0.005, 0);
-            }
+            server.spawnParticle(EnumParticleTypes.FLAME, false,
+                    pathPos.x, pathPos.y, pathPos.z, 1,
+                    0, 0, 0, 0.01D);
         }
     }
 
