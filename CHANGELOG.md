@@ -10,7 +10,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ### Changed
 - The disabledMaterials config option now also applies to patched materials (slime, blueslime, magma slime), matching its documented behavior.
-- Small cleanups: the Shatter trait no longer rescans the tool's enchantments twice per held tick, and the chain blade renderer no longer allocates a fallback vector every frame.
+- Reduced redundant processing for Shatter tools and chain blade rendering.
 
 ## [0.7.6] - Unreleased
 
