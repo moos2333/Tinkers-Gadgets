@@ -21,8 +21,8 @@ public class HeatRayEmitterMaterialStats extends AbstractMaterialStats {
 
     @Override
     public List<String> getLocalizedInfo() {
-        int chargePercent = (int)((1.5f / chargeTime - 1.0f) * 100);
-        int powerPercent = (int)((power - 1.0f) * 100);
+        int chargePercent = Math.round((1.5f / chargeTime - 1.0f) * 100);
+        int powerPercent = Math.round((power - 1.0f) * 100);
 
         return ImmutableList.of(
                 Util.translateFormatted("stat.heat_ray_emitter.charge_time.name", percentPart(chargePercent) + TextFormatting.RESET),

@@ -25,6 +25,7 @@ import java.nio.FloatBuffer;
 public class RenderChainBlade extends Render<EntityChainBlade> {
 
     private static final ItemStack STICK = new ItemStack(net.minecraft.init.Items.STICK);
+    private static final Vec3d DEFAULT_LOOK = new Vec3d(0.0D, 0.0D, 1.0D);
 
     private final RenderItem itemRenderer = Minecraft.getMinecraft().getRenderItem();
     private final FloatBuffer matrixBuffer = BufferUtils.createFloatBuffer(16);
@@ -95,7 +96,7 @@ public class RenderChainBlade extends Render<EntityChainBlade> {
         GlStateManager.scale(0.6F, 0.6F, 0.6F);
 
         net.minecraft.entity.Entity view = Minecraft.getMinecraft().getRenderViewEntity();
-        Vec3d look = view != null ? view.getLookVec() : new Vec3d(0, 0, 1);
+        Vec3d look = view != null ? view.getLookVec() : DEFAULT_LOOK;
         double hx = look.x;
         double hz = look.z;
         double hlen = Math.sqrt(hx * hx + hz * hz);

@@ -3,6 +3,15 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.7] - Unreleased
+
+### Fixed
+- Fuel tank and heat ray emitter stat percentages now round correctly instead of truncating, so displayed values match the actual bonus (a glass fuel tank now reads -20% instead of -19%, a stone emitter -100% instead of -99%).
+
+### Changed
+- The disabledMaterials config option now also applies to patched materials (slime, blueslime, magma slime), matching its documented behavior.
+- Small cleanups: the Shatter trait no longer rescans the tool's enchantments twice per held tick, and the chain blade renderer no longer allocates a fallback vector every frame.
+
 ## [0.7.6] - Unreleased
 
 ### Fixed

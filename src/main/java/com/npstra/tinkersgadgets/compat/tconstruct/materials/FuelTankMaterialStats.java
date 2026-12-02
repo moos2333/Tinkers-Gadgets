@@ -23,7 +23,7 @@ public class FuelTankMaterialStats extends AbstractMaterialStats {
 
     @Override
     public List<String> getLocalizedInfo() {
-        int effPercent = (int)((efficiency - 1.0f) * 100);
+        int effPercent = Math.round((efficiency - 1.0f) * 100);
 
         return ImmutableList.of(
                 Util.translateFormatted("stat.fuel_tank.max_fuel.name", TextFormatting.GOLD + String.valueOf(maxFuel) + TextFormatting.RESET),

@@ -230,6 +230,9 @@ public class MaterialRegister {
         Material mat;
         boolean grafted = false;
         if (def.isPatch()) {
+            if (!isMaterialEnabled(def.id)) {
+                return;
+            }
             mat = TinkerRegistry.getMaterial(def.id);
             if (mat == Material.UNKNOWN) {
                 return;
