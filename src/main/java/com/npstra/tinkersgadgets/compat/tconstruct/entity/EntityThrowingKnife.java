@@ -77,6 +77,7 @@ public class EntityThrowingKnife extends EntityProjectileBase {
 
     @Override
     protected void playHitEntitySound() {
+        if (world.isRemote) return;
         playSound(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 1.2F / (rand.nextFloat() * 0.2F + 0.9F));
     }
 

@@ -3,7 +3,24 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.7] - Unreleased
+## [0.7.8] - Unreleased
+
+### Fixed
+- Boomerangs with the Bouncing trait no longer repeatedly strike an entity they are merely overlapping with; only the entity a bounce was actively redirected toward can be hit again.
+- Guided throwing knives no longer home in on targets they cannot damage, such as other players with PvP disabled or their owner's pets.
+- The heat ray gun's ray now always hits the entity closest along the beam instead of the one closest to the shooter, and its overheat state no longer gets stuck when changing dimensions.
+- Chain blades no longer bounce toward their owner's tamed pets.
+- Projectile hit sounds are no longer played twice for everyone nearby.
+- Fully charging a throwing knife now reliably releases the throw on screen as well.
+- The pistol sword's follow-up melee bonus is no longer applied to shots fired from the offhand, where it could never be consumed; pierce ammo now deals its full damage when the target is still invulnerable from a recent hit, matching the melee path.
+- Shatter respects block protection events, and the heat ray gun no longer consumes fuel items in creative mode.
+- Thrown boomerangs, shards and chain blades keep their shooter identity through a chunk save/reload, so shards now fly back instead of disappearing.
+
+### Changed
+- The guide book's crafting page now shows the connector part with its correct iron tint.
+- Kinetic stacks now build up for offhand throws as well.
+
+## [0.7.7] - 2026-12-03
 
 ### Fixed
 - Fuel tank and heat ray emitter stat percentages now round correctly instead of truncating, so displayed values match the actual bonus (a glass fuel tank now reads -20% instead of -19%, a stone emitter -100% instead of -99%).

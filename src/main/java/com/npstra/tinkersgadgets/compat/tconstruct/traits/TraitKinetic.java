@@ -87,6 +87,10 @@ public class TraitKinetic extends AbstractProjectileTrait {
         if (!main.isEmpty() && TinkerUtil.hasTrait(TagUtil.getTagSafe(main), getModifierIdentifier())) {
             return main;
         }
+        ItemStack off = entity.getHeldItemOffhand();
+        if (!off.isEmpty() && TinkerUtil.hasTrait(TagUtil.getTagSafe(off), getModifierIdentifier())) {
+            return off;
+        }
         return ItemStack.EMPTY;
     }
 }

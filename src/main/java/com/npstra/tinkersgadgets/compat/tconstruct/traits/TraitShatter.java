@@ -10,6 +10,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.world.BlockEvent;
 import slimeknights.tconstruct.library.TinkerRegistry;
 import slimeknights.tconstruct.library.modifiers.IModifier;
 import slimeknights.tconstruct.library.modifiers.ModifierAspect;
@@ -81,8 +83,10 @@ public class TraitShatter extends ProjectileModifierTrait implements IBoomerangT
             return false;
         }
 
-        state.getBlock().harvestBlock(world, player, pos, state, world.getTileEntity(pos), stack);
-        world.destroyBlock(pos, false);
+        if (!MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(world, pos, state, player))) {
+            state.getBlock().harvestBlock(world, player, pos, state, world.getTileEntity(pos), stack);
+            world.destroyBlock(pos, false);
+        }
         return false;
     }
 

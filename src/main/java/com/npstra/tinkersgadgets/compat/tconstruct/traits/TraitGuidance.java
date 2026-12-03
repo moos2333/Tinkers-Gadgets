@@ -2,6 +2,7 @@ package com.npstra.tinkersgadgets.compat.tconstruct.traits;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -35,11 +36,14 @@ public class TraitGuidance extends ProjectileModifierTrait {
         if (!(shooter instanceof EntityLivingBase)) return;
         EntityLivingBase shooterLiving = (EntityLivingBase) shooter;
         if (!(shooterLiving instanceof EntityPlayer)) return;
+        EntityPlayer shooterPlayer = (EntityPlayer) shooterLiving;
 
         AxisAlignedBB aabb = projectile.getEntityBoundingBox().grow(MAX_RANGE);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, aabb,
-                e -> e != shooterLiving && e.isEntityAlive()
-                        && !(e instanceof EntityPlayer && ((EntityPlayer) e).isSpectator()));
+                e -> e != shooterLiving && e.isEntityAlive() && e.canBeAttackedWithItem()
+                        && !(e instanceof EntityPlayer && ((EntityPlayer) e).isSpectator())
+                        && !(e instanceof EntityPlayer && !shooterPlayer.canAttackPlayer((EntityPlayer) e))
+                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == shooterLiving));
 
         if (targets.isEmpty()) return;
 

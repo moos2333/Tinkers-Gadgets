@@ -39,9 +39,11 @@ public class TraitBouncing extends ProjectileModifierTrait implements IBoomerang
     @Override
     public boolean onBoomerangHitEntity(EntityBoomerang boomerang, Entity target) {
         if (boomerang.world.isRemote) return false;
-        int count = boomerang.getInitialBounceCount() - boomerang.getBounceCount();
-        float mult = Math.max(0.0F, 1.0F - DECAY_PER_BOUNCE * count);
-        target.getEntityData().setFloat(KEY_DAMAGE_MULT, mult);
+        if (target instanceof EntityLivingBase) {
+            int count = boomerang.getInitialBounceCount() - boomerang.getBounceCount();
+            float mult = Math.max(0.0F, 1.0F - DECAY_PER_BOUNCE * count);
+            target.getEntityData().setFloat(KEY_DAMAGE_MULT, mult);
+        }
         return false;
     }
 

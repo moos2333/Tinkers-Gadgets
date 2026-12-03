@@ -9,7 +9,7 @@
       {
         "id": "tinkersgadgets:connector",
         "nbt": {
-          "material": "iron"
+          "Material": "iron"
         }
       }
     ]

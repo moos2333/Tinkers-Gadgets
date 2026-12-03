@@ -63,6 +63,7 @@ public class EntityBoomerang extends EntityProjectileBase {
     private boolean consumedAmmo;
     private UUID shooterUuid;
     private int orphanTicks;
+    private UUID redirectTargetId;
 
     private boolean piercing;
     private int pierceCount;
@@ -406,9 +407,10 @@ public class EntityBoomerang extends EntityProjectileBase {
             if (trait.onBoomerangHitEntity(this, entityHit)) return;
         }
 
-        boolean allowRehit = bounceCount > 0;
+        boolean allowRehit = redirectTargetId != null && entityHit.getUniqueID().equals(redirectTargetId);
         if (!allowRehit && hitEntities.contains(entityHit.getUniqueID())) return;
 
+        redirectTargetId = null;
         hitEntities.add(entityHit.getUniqueID());
         if (allowRehit && entityHit instanceof EntityLivingBase) {
             entityHit.hurtResistantTime = 0;
@@ -470,6 +472,7 @@ public class EntityBoomerang extends EntityProjectileBase {
     }
 
     public void redirectToTarget(Entity target) {
+        redirectTargetId = target.getUniqueID();
         double dx = target.posX - posX;
         double dy = (target.posY + target.height / 2) - posY;
         double dz = target.posZ - posZ;
@@ -572,6 +575,7 @@ public class EntityBoomerang extends EntityProjectileBase {
 
     @Override
     protected void playHitEntitySound() {
+        if (world.isRemote) return;
         this.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 1.2F / (this.rand.nextFloat() * 0.2F + 0.9F));
     }
 }

@@ -157,6 +157,9 @@ public class Boomerang extends ProjectileCore {
 
     public static String getToolId(ItemStack stack) {
         NBTTagCompound root = TagUtil.getTagSafe(stack);
+        if (stack.getTagCompound() == null) {
+            stack.setTagCompound(root);
+        }
         String id = root.getString(TAG_TOOL_UUID);
         if (id.isEmpty()) {
             id = UUID.randomUUID().toString();

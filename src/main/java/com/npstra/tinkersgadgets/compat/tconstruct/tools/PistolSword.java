@@ -184,7 +184,9 @@ public class PistolSword extends TinkerToolCore {
 
         byte fired = ammo[0];
         setAmmo(stack, Arrays.copyOfRange(ammo, 1, ammo.length));
-        setPending(stack, fired);
+        if (hand == EnumHand.MAIN_HAND) {
+            setPending(stack, fired);
+        }
         fireShot(world, player, stack, fired);
         player.getCooldownTracker().setCooldown(stack.getItem(), getShotCooldown(stack));
         return new ActionResult<>(EnumActionResult.SUCCESS, stack);
@@ -221,6 +223,7 @@ public class PistolSword extends TinkerToolCore {
             }
             ChainBlade.attackWithTraits(stack, player, hit, null, damage);
         } else if (fired == AMMO_PIERCE) {
+            hit.hurtResistantTime = 0;
             hit.attackEntityFrom(buildPierceDamage(player), damage);
         } else {
             ChainBlade.attackWithTraits(stack, player, hit, null, damage);

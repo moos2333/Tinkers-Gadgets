@@ -82,7 +82,7 @@ public class ThrowingKnife extends ProjectileCore {
             EntityPlayer entityPlayer = (EntityPlayer) player;
             int useTime = this.getMaxItemUseDuration(stack) - count;
             int required = getChargeTime(stack, entityPlayer.isSneaking());
-            if (useTime >= required && !entityPlayer.world.isRemote) {
+            if (useTime >= required) {
                 entityPlayer.stopActiveHand();
             }
         }

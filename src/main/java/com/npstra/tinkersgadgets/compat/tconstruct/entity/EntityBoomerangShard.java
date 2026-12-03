@@ -52,6 +52,8 @@ public class EntityBoomerangShard extends EntityProjectileBase {
 
     private boolean piercing;
     private int pierceCount;
+    private UUID shooterUuid;
+    private int orphanTicks;
 
     public EntityBoomerangShard(World world) {
         super(world);
@@ -62,6 +64,7 @@ public class EntityBoomerangShard extends EntityProjectileBase {
         super(world, shooter, speed, inaccuracy, 1.0f, damageStack.copy(), ItemStack.EMPTY);
         this.renderStack = renderStack.isEmpty() ? new ItemStack(Items.STICK) : renderStack.copy();
         this.ignoreEntityId = ignoreId;
+        this.shooterUuid = shooter.getUniqueID();
         pickupStatus = PickupStatus.ALLOWED;
         setDamage(damage);
         this.initialSpeed = speed;
@@ -104,6 +107,7 @@ public class EntityBoomerangShard extends EntityProjectileBase {
     public void onUpdate() {
         super.onUpdate();
         if (isDead) return;
+        if (!world.isRemote) resolveShooter();
 
         double deltaX = posX - prevPosX;
         double deltaY = posY - prevPosY;
@@ -156,9 +160,19 @@ public class EntityBoomerangShard extends EntityProjectileBase {
                 } else {
                     stuckTicks = 0;
                 }
+            } else if (shooterUuid != null) {
+                if (++orphanTicks > STUCK_TIMEOUT) setDead();
             } else {
                 setDead();
             }
+        }
+    }
+
+    private void resolveShooter() {
+        if (shootingEntity != null || shooterUuid == null) return;
+        EntityPlayer player = world.getPlayerEntityByUUID(shooterUuid);
+        if (player != null) {
+            shootingEntity = player;
         }
     }
 
@@ -262,6 +276,9 @@ public class EntityBoomerangShard extends EntityProjectileBase {
         if (ignoreEntityId != null) {
             compound.setUniqueId("TG_Ignore", ignoreEntityId);
         }
+        if (shooterUuid != null) {
+            compound.setUniqueId("TG_Shooter", shooterUuid);
+        }
     }
 
     @Override
@@ -278,6 +295,9 @@ public class EntityBoomerangShard extends EntityProjectileBase {
         }
         if (compound.hasUniqueId("TG_Ignore")) {
             ignoreEntityId = compound.getUniqueId("TG_Ignore");
+        }
+        if (compound.hasUniqueId("TG_Shooter")) {
+            shooterUuid = compound.getUniqueId("TG_Shooter");
         }
     }
 

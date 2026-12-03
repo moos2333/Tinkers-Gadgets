@@ -440,6 +440,9 @@ public class ChainBlade extends ProjectileCore {
 
     private static String getToolId(ItemStack stack) {
         NBTTagCompound tag = TagUtil.getTagSafe(stack);
+        if (stack.getTagCompound() == null) {
+            stack.setTagCompound(tag);
+        }
         String id = tag.getString(TAG_TOOL_UUID);
         if (id.isEmpty()) {
             id = UUID.randomUUID().toString();

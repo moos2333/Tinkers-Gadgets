@@ -2,6 +2,8 @@
     "textures": {
         "throwing_knife": "tinkersgadgets:items/tools/throwing_knife/modifiers/mod_beheading",
         "boomerang": "tinkersgadgets:items/tools/boomerang/modifiers/mod_beheading",
-        "chain_blade": "tinkersgadgets:items/tools/chain_blade/modifiers/mod_beheading"
+        "chain_blade": "tinkersgadgets:items/tools/chain_blade/modifiers/mod_beheading",
+        "heat_ray_gun": "tinkersgadgets:items/tools/heat_ray_gun/modifiers/mod_beheading",
+        "pistol_sword": "tinkersgadgets:items/tools/pistol_sword/modifiers/mod_beheading"
     }
 }

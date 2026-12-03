@@ -3,6 +3,7 @@ package com.npstra.tinkersgadgets.compat.tconstruct.entity;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
@@ -320,7 +321,8 @@ public class EntityChainBlade extends EntityProjectileBase {
                 posX + bounceRange, posY + bounceRange, posZ + bounceRange
         );
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != shooter && !hitEntities.contains(e.getUniqueID()) && e.isEntityAlive());
+                e -> e != shooter && !hitEntities.contains(e.getUniqueID()) && e.isEntityAlive()
+                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == shooter));
         EntityLivingBase nearest = null;
         double nearestDist = Double.MAX_VALUE;
         for (EntityLivingBase target : targets) {

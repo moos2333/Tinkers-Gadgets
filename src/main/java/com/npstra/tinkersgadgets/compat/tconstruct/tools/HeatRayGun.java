@@ -266,9 +266,11 @@ public class HeatRayGun extends TinkerToolCore {
             if (burnTime <= 0) continue;
             int newFuel = Math.min(currentFuel + burnTime, maxFuel);
             if (!world.isRemote) {
-                ItemStack copy = invStack.copy();
-                copy.shrink(1);
-                player.inventory.setInventorySlotContents(i, copy.isEmpty() ? ItemStack.EMPTY : copy);
+                if (!player.capabilities.isCreativeMode) {
+                    ItemStack copy = invStack.copy();
+                    copy.shrink(1);
+                    player.inventory.setInventorySlotContents(i, copy.isEmpty() ? ItemStack.EMPTY : copy);
+                }
                 setFuel(stack, newFuel);
                 world.playSound(null, player.posX, player.posY, player.posZ,
                         SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 0.8F, 1.2F);
@@ -301,13 +303,16 @@ public class HeatRayGun extends TinkerToolCore {
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
                 e -> e != player);
         if (!targets.isEmpty()) {
-            targets.sort((a, b) -> Double.compare(a.getDistance(player), b.getDistance(player)));
+            double closestDistSq = Double.MAX_VALUE;
             for (EntityLivingBase target : targets) {
                 AxisAlignedBB entityBox = target.getEntityBoundingBox().grow(0.3);
                 RayTraceResult entityHit = entityBox.calculateIntercept(eyePos, rayEnd);
                 if (entityHit != null) {
-                    hitEntity = target;
-                    break;
+                    double distSq = eyePos.squareDistanceTo(entityHit.hitVec);
+                    if (distSq < closestDistSq) {
+                        closestDistSq = distSq;
+                        hitEntity = target;
+                    }
                 }
             }
         }
@@ -369,6 +374,11 @@ public class HeatRayGun extends TinkerToolCore {
         if (itemTag == null) return false;
         long overheatEnd = itemTag.getLong("OverheatEndTick");
         long currentTime = player.world.getTotalWorldTime();
+        if (overheatEnd - currentTime > 200L) {
+            itemTag.removeTag("OverheatEndTick");
+            setShotCount(stack, 0);
+            return false;
+        }
         if (currentTime < overheatEnd) return true;
         if (itemTag.hasKey("OverheatEndTick")) {
             itemTag.removeTag("OverheatEndTick");
@@ -419,7 +429,7 @@ public class HeatRayGun extends TinkerToolCore {
 
     @Override
     public float damagePotential() {
-        return 1.25f;
+        return 1.0f;
     }
 
     @Override
