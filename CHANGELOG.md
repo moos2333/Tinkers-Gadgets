@@ -17,6 +17,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 - Thrown boomerangs, shards and chain blades keep their shooter identity through a chunk save/reload, so shards now fly back instead of disappearing.
 
 ### Changed
+- The heat ray gun's ray damage formula has been corrected: the beam now deals twice the tool's listed attack damage, and the damage bonus from attack modifiers such as quartz and diamond is now scaled at the gun's normal damage potential instead of the previous inflated value.
 - The guide book's crafting page now shows the connector part with its correct iron tint.
 - Kinetic stacks now build up for offhand throws as well.
 
