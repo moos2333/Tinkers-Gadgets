@@ -317,8 +317,7 @@ public class HeatRayGun extends TinkerToolCore {
             }
         }
         float power = getPowerMultiplier(stack);
-        ToolNBT data = new ToolNBT(TagUtil.getToolTag(stack));
-        float baseDamage = data.attack;
+        float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
         float finalDamage = baseDamage * 2.0f * power;
         if (hitEntity != null) {
             IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
@@ -440,6 +439,7 @@ public class HeatRayGun extends TinkerToolCore {
     @Override
     public ToolNBT buildTagData(List<Material> materials) {
         ToolNBT data = buildDefaultTag(materials);
+        data.attack += 1f;
         NBTTagCompound tag = data.get();
         if (materials.size() > 2) {
             Material fuelMat = materials.get(2);
