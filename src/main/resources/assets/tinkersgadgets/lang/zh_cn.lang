@@ -124,4 +124,4 @@ stat.gun_barrel.damage.desc=远程射击的伤害倍率
 stat.gun_barrel.durability.name=额外耐久: %s
 stat.gun_barrel.durability.desc=额外耐久加成
 modifier.bouncy_boomerang.name=弹力
-modifier.bouncy_boomerang.desc=§oQ弹！§r\n回力镖：每10个粘液球+1次撞墙弹射（至多7次）\n链刃：每级+0.5弹射范围，满级额外+1弹射次数
+modifier.bouncy_boomerang.desc=§oQ弹！§r\n回力镖：撞墙后弹射\n链刃：每级+0.5弹射范围，满级额外+1弹射次数

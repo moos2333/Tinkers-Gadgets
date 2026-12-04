@@ -33,4 +33,4 @@ modifiers.power_heatraygun.effects=热射线枪：每级+15%伤害\n枪刃：每
 modifiers.rapid_heatraygun.text=快一点总没坏处。射线转得更勤，链子抽得更急，掷出去的刃也少让你等一会儿。
 modifiers.rapid_heatraygun.effects=热射线枪：每级+15%速率\n链刃：最多+60%速率\n投掷武器：每级缩短20%蓄力
 modifiers.bouncy_boomerang.text=粘液记得自己的形状。墙不再是掷出的终点，只是又一次转向。
-modifiers.bouncy_boomerang.effects=回力镖：每10个粘液球+1次撞墙弹射，至多7次\n链刃：每级+0.5弹射范围，满级额外+1弹射次数
+modifiers.bouncy_boomerang.effects=回力镖：撞墙后弹射\n链刃：每级+0.5弹射范围，满级额外+1弹射次数

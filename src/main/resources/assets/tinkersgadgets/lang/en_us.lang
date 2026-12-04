@@ -124,4 +124,4 @@ stat.gun_barrel.damage.desc=Damage multiplier for ranged shots
 stat.gun_barrel.durability.name=Bonus Durability: %s
 stat.gun_barrel.durability.desc=Additional durability
 modifier.bouncy_boomerang.name=Bouncy
-modifier.bouncy_boomerang.desc=§oBoing! Boing!§r\nBoomerang: +1 wall ricochet per 10 slime balls (up to 7)\nChain Blade: +0.5 bounce range per level, +1 max bounce at max level
+modifier.bouncy_boomerang.desc=§oBoing! Boing!§r\nBoomerang: ricochets off walls\nChain Blade: +0.5 bounce range per level, +1 max bounce at max level
