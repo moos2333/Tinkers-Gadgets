@@ -2,10 +2,8 @@ package com.npstra.tinkersgadgets.compat.tconstruct.traits;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import slimeknights.tconstruct.library.entity.EntityProjectileBase;
@@ -17,7 +15,6 @@ public class TraitBouncing extends ProjectileModifierTrait implements IBoomerang
 
     private static final String KEY_DAMAGE_MULT = "bouncing_mult";
     private static final int BOUNCE_COUNT = 3;
-    private static final int WALL_BOUNCE_COUNT = 3;
     private static final float DECAY_PER_BOUNCE = 0.25F;
 
     public static final String ID = "bouncing_boomerang";
@@ -36,31 +33,7 @@ public class TraitBouncing extends ProjectileModifierTrait implements IBoomerang
     public void onLaunch(EntityProjectileBase projectile, World world, EntityLivingBase shooter) {
         if (projectile instanceof EntityBoomerang) {
             ((EntityBoomerang) projectile).setBounceCount(BOUNCE_COUNT);
-            ((EntityBoomerang) projectile).setWallBounceCount(WALL_BOUNCE_COUNT);
         }
-    }
-
-    @Override
-    public boolean onBoomerangHitBlock(EntityBoomerang boomerang, RayTraceResult hit) {
-        if (boomerang.isReturning() || boomerang.getWallBounceCount() <= 0) return false;
-        switch (hit.sideHit.getAxis()) {
-            case X:
-                boomerang.motionX = -boomerang.motionX;
-                break;
-            case Y:
-                boomerang.motionY = -boomerang.motionY;
-                break;
-            case Z:
-                boomerang.motionZ = -boomerang.motionZ;
-                break;
-        }
-        boomerang.decrementWallBounceCount();
-        boomerang.resetBounceDistance();
-        boomerang.resetStuckTicks();
-        if (!boomerang.world.isRemote) {
-            boomerang.playSound(SoundEvents.ENTITY_SMALL_SLIME_SQUISH, 0.6F, 1.0F);
-        }
-        return true;
     }
 
     @Override

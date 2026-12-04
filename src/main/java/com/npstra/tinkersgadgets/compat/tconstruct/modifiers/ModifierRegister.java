@@ -13,6 +13,7 @@ public class ModifierRegister {
     private static ModRapid RAPID;
     private static ModPower POWER;
     private static ModEfficiency EFFICIENCY;
+    private static ModBouncy BOUNCY;
 
     public static void preInit(FMLPreInitializationEvent event) {
         if (Config.enableCapacity) {
@@ -26,6 +27,9 @@ public class ModifierRegister {
         }
         if (Config.enableEfficiency) {
             EFFICIENCY = new ModEfficiency();
+        }
+        if (Config.enableBouncy) {
+            BOUNCY = new ModBouncy();
         }
     }
 

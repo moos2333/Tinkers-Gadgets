@@ -7,12 +7,11 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ### Added
 - Modifier overlay textures (diamond, sharpness, fiery and more) can now be rendered on the tools. Disabled by default; enable the client config option "enableModifierOverlays" (requires a restart) to turn them on.
+- A new Bouncy modifier (slime balls) can be applied to Boomerangs and Chain Blades. On the Boomerang it grants wall ricochets, +1 for every 10 slime balls up to 7; on the Chain Blade it increases bounce range by 0.5 per level, with +1 max bounce at the third level.
 
 ### Changed
 - The Burst trait's splash damage has been increased from 25% to 33% of the original hit.
-- Boomerangs with the Bouncing trait now ricochet off walls and keep flying along the reflected path before returning.
 - Boomerangs now return to their owner immediately upon touching them in flight.
-- The Bouncing trait's wall ricochet has its own count of three bounces, separate from the bounces between enemies.
 
 ### Fixed
 - The Burst splash no longer damages the shooter's own pets or armor stands, and now respects PvP settings and spectator players.

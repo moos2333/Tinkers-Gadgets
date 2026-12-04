@@ -70,7 +70,6 @@ public class EntityBoomerang extends EntityProjectileBase {
     private int bounceCount;
     private int initialBounceCount;
     private int wallBounceCount;
-    private int initialWallBounceCount;
     private final Set<UUID> hitEntities = new HashSet<>();
     private boolean interactUsed;
 
@@ -88,6 +87,10 @@ public class EntityBoomerang extends EntityProjectileBase {
         pickupStatus = PickupStatus.ALLOWED;
         this.initialSpeed = speed;
         this.shooterUuid = player.getUniqueID();
+        NBTTagCompound toolTag = TagUtil.getToolTag(stack);
+        if (toolTag.hasKey("wallBounces")) {
+            this.wallBounceCount = Math.max(0, toolTag.getInteger("wallBounces"));
+        }
     }
 
     public void setPiercing(boolean piercing) { this.piercing = piercing; }
@@ -104,7 +107,6 @@ public class EntityBoomerang extends EntityProjectileBase {
     public void decrementBounceCount() { this.bounceCount--; }
     public void setWallBounceCount(int count) {
         this.wallBounceCount = count;
-        this.initialWallBounceCount = count;
     }
     public int getWallBounceCount() { return this.wallBounceCount; }
     public void decrementWallBounceCount() { this.wallBounceCount--; }
@@ -390,7 +392,31 @@ public class EntityBoomerang extends EntityProjectileBase {
         for (IBoomerangTrait trait : getBoomerangTraits()) {
             if (trait.onBoomerangHitBlock(this, raytraceResult)) return;
         }
+        if (!returning && wallBounceCount > 0) {
+            bounceOffBlock(raytraceResult);
+            return;
+        }
         beginReturn();
+    }
+
+    private void bounceOffBlock(RayTraceResult hit) {
+        switch (hit.sideHit.getAxis()) {
+            case X:
+                motionX = -motionX;
+                break;
+            case Y:
+                motionY = -motionY;
+                break;
+            case Z:
+                motionZ = -motionZ;
+                break;
+        }
+        wallBounceCount--;
+        resetBounceDistance();
+        resetStuckTicks();
+        if (!world.isRemote) {
+            playSound(SoundEvents.ENTITY_SMALL_SLIME_SQUISH, 0.6F, 1.0F);
+        }
     }
 
     @Override
@@ -539,7 +565,6 @@ public class EntityBoomerang extends EntityProjectileBase {
         compound.setInteger("TG_BounceCount", bounceCount);
         compound.setInteger("TG_InitBounce", initialBounceCount);
         compound.setInteger("TG_WallBounce", wallBounceCount);
-        compound.setInteger("TG_InitWallBounce", initialWallBounceCount);
         compound.setDouble("TG_TotalDist", totalDistanceTraveled);
         compound.setDouble("TG_InitSpeed", initialSpeed);
         compound.setString("TG_ToolId", toolId);
@@ -559,7 +584,6 @@ public class EntityBoomerang extends EntityProjectileBase {
         bounceCount = compound.getInteger("TG_BounceCount");
         initialBounceCount = compound.getInteger("TG_InitBounce");
         wallBounceCount = compound.getInteger("TG_WallBounce");
-        initialWallBounceCount = compound.getInteger("TG_InitWallBounce");
         totalDistanceTraveled = compound.getDouble("TG_TotalDist");
         initialSpeed = compound.getDouble("TG_InitSpeed");
         toolId = compound.getString("TG_ToolId");
@@ -577,8 +601,7 @@ public class EntityBoomerang extends EntityProjectileBase {
         data.writeInt(pierceCount);
         data.writeInt(bounceCount);
         data.writeInt(wallBounceCount);
-        data.writeBoolean(split);
-        data.writeDouble(totalDistanceTraveled);
+        data.writeBoolean(split);        data.writeDouble(totalDistanceTraveled);
         data.writeDouble(initialSpeed);
     }
 

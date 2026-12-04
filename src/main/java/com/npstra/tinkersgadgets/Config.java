@@ -14,6 +14,7 @@ public class Config {
     public static boolean enableRapid = true;
     public static boolean enablePower = true;
     public static boolean enableEfficiency = true;
+    public static boolean enableBouncy = true;
     public static boolean enablePistolSword = true;
     public static String[] disabledMaterials = new String[0];
     public static String[] disabledTraits = new String[0];
@@ -49,6 +50,8 @@ public class Config {
                 "Enable the Power modifier (Heat Ray Gun, Chain Blade, Pistol Sword).");
         enableEfficiency = config.getBoolean("enableEfficiency", general, true,
                 "Enable the Efficiency modifier (Heat Ray Gun, Chain Blade, Boomerang).");
+        enableBouncy = config.getBoolean("enableBouncy", general, true,
+                "Enable the Bouncy modifier (Boomerang, Chain Blade).");
 
         disabledMaterials = config.getStringList("disabledMaterials", "materials",
                 new String[0],
