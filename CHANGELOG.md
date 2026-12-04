@@ -8,6 +8,10 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ### Added
 - Modifier overlay textures (diamond, sharpness, fiery and more) can now be rendered on the tools. Disabled by default; enable the client config option "enableModifierOverlays" (requires a restart) to turn them on.
 
+### Fixed
+- The Burst splash no longer damages the shooter's own pets or armor stands, and now respects PvP settings and spectator players.
+- The Vortex pull no longer drags the shooter's own pets into the fight.
+
 ## [0.7.8] - 2026-12-04
 
 ### Fixed

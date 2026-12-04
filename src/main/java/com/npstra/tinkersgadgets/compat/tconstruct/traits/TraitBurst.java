@@ -1,6 +1,8 @@
 package com.npstra.tinkersgadgets.compat.tconstruct.traits;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityArmorStand;
+import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
@@ -28,9 +30,13 @@ public class TraitBurst extends AbstractTrait {
         float baseDamage = ToolHelper.getActualAttack(tool) + 1.0f;
         float splashDamage = baseDamage * SPLASH_DAMAGE_RATIO;
         AxisAlignedBB aabb = target.getEntityBoundingBox().grow(SPLASH_RADIUS);
-        List<EntityLivingBase> nearby = target.world.getEntitiesWithinAABB(EntityLivingBase.class, aabb,
-                e -> e != target && e != player && e.isEntityAlive());
         EntityPlayer shooter = (EntityPlayer) player;
+        List<EntityLivingBase> nearby = target.world.getEntitiesWithinAABB(EntityLivingBase.class, aabb,
+                e -> e != target && e != player && e.isEntityAlive() && e.canBeAttackedWithItem()
+                        && !(e instanceof EntityPlayer && ((EntityPlayer) e).isSpectator())
+                        && !(e instanceof EntityPlayer && !shooter.canAttackPlayer((EntityPlayer) e))
+                        && !(e instanceof EntityArmorStand)
+                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == player));
         DamageSource source = DamageSource.causePlayerDamage(shooter);
         for (EntityLivingBase entity : nearby) {
             entity.attackEntityFrom(source, splashDamage);
