@@ -17,7 +17,7 @@ public class Config {
     public static boolean enablePistolSword = true;
     public static String[] disabledMaterials = new String[0];
     public static String[] disabledTraits = new String[0];
-    // public static boolean hideModifierOverlays = false;
+    public static boolean enableModifierOverlays = false;
 
     private static Configuration config;
 
@@ -63,10 +63,10 @@ public class Config {
                         + "ebb_chainblade, seasoned_chainblade, pressurized_heatraygun. "
                         + "See the guide book for the full list.");
 
-        // hideModifierOverlays = config.getBoolean("hideModifierOverlays", "client", false,
-        //         "Hide modifier overlay textures (diamond, sharpness, reinforced, emerald, "
-        //                 + "haste, luck, ...) on tools, keeping the tools' clean look. "
-        //                 + "Modifiers still work; this is purely visual. Requires a game restart.");
+        enableModifierOverlays = config.getBoolean("enableModifierOverlays", "client", false,
+                "Render modifier overlay textures (diamond, sharpness, reinforced, emerald, "
+                        + "haste, luck, fiery, beheading, necrotic) on the tools. "
+                        + "Purely visual. Requires a game restart.");
 
         if (config.hasChanged()) {
             config.save();

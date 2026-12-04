@@ -185,7 +185,7 @@ public class GadgetsRegister {
             registerToolWithPart(pistolSword, gunBarrel);
         }
 
-        // ModifierRegister.registerModifierModels();
+        ModifierRegister.registerModifierModels();
     }
 
     private static void registerToolWithPart(ToolCore tool, ToolPart... parts) {

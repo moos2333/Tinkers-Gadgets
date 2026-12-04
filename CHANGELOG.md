@@ -3,7 +3,12 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.8] - Unreleased
+## [0.7.9] - Unreleased
+
+### Added
+- Modifier overlay textures (diamond, sharpness, fiery and more) can now be rendered on the tools. Disabled by default; enable the client config option "enableModifierOverlays" (requires a restart) to turn them on.
+
+## [0.7.8] - 2026-12-04
 
 ### Fixed
 - Boomerangs with the Bouncing trait no longer repeatedly strike an entity they are merely overlapping with; only the entity a bounce was actively redirected toward can be hit again.

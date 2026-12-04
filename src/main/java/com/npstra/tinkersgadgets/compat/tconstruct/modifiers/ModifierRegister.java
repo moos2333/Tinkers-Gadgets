@@ -29,26 +29,27 @@ public class ModifierRegister {
         }
     }
 
-    // @SideOnly(Side.CLIENT)
-    // public static void registerModifierModels() {
-    //     // overlay textures are kept under textures/items/tools/<tool>/modifiers/
-    //     // and the model JSONs under models/item/modifiers/, but registration is
-    //     // deferred until the overlay set is finalized
-    //     // registerVanillaOverlay(TinkerModifiers.modDiamond, "diamond");
-    //     // registerVanillaOverlay(TinkerModifiers.modSharpness, "sharpness");
-    //     // registerVanillaOverlay(TinkerModifiers.modReinforced, "reinforced");
-    //     // registerVanillaOverlay(TinkerModifiers.modEmerald, "emerald");
-    //     // registerVanillaOverlay(TinkerModifiers.modHaste, "haste");
-    //     // registerVanillaOverlay(TinkerModifiers.modLuck, "luck");
-    //     // registerVanillaOverlay(TinkerModifiers.modFiery, "fiery");
-    //     // registerVanillaOverlay(TinkerModifiers.modBeheading, "beheading");
-    // }
+    @SideOnly(Side.CLIENT)
+    public static void registerModifierModels() {
+        if (!Config.enableModifierOverlays) {
+            return;
+        }
+        registerVanillaOverlay(TinkerModifiers.modDiamond, "diamond");
+        registerVanillaOverlay(TinkerModifiers.modSharpness, "sharpness");
+        registerVanillaOverlay(TinkerModifiers.modReinforced, "reinforced");
+        registerVanillaOverlay(TinkerModifiers.modEmerald, "emerald");
+        registerVanillaOverlay(TinkerModifiers.modHaste, "haste");
+        registerVanillaOverlay(TinkerModifiers.modLuck, "luck");
+        registerVanillaOverlay(TinkerModifiers.modFiery, "fiery");
+        registerVanillaOverlay(TinkerModifiers.modBeheading, "beheading");
+        registerVanillaOverlay(TinkerModifiers.modNecrotic, "necrotic");
+    }
 
-    // @SideOnly(Side.CLIENT)
-    // private static void registerVanillaOverlay(slimeknights.tconstruct.library.modifiers.IModifier mod, String name) {
-    //     if (mod != null) {
-    //         ModelRegisterUtil.registerModifierModel(mod,
-    //                 new ResourceLocation(com.npstra.tinkersgadgets.TinkersGadgets.MOD_ID, "models/item/modifiers/" + name));
-    //     }
-    // }
+    @SideOnly(Side.CLIENT)
+    private static void registerVanillaOverlay(slimeknights.tconstruct.library.modifiers.IModifier mod, String name) {
+        if (mod != null) {
+            ModelRegisterUtil.registerModifierModel(mod,
+                    new ResourceLocation(com.npstra.tinkersgadgets.TinkersGadgets.MOD_ID, "models/item/modifiers/" + name));
+        }
+    }
 }
