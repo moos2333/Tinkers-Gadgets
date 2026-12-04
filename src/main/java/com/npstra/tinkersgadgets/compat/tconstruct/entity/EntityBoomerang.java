@@ -69,6 +69,8 @@ public class EntityBoomerang extends EntityProjectileBase {
     private int pierceCount;
     private int bounceCount;
     private int initialBounceCount;
+    private int wallBounceCount;
+    private int initialWallBounceCount;
     private final Set<UUID> hitEntities = new HashSet<>();
     private boolean interactUsed;
 
@@ -100,6 +102,12 @@ public class EntityBoomerang extends EntityProjectileBase {
     public int getBounceCount() { return this.bounceCount; }
     public int getInitialBounceCount() { return this.initialBounceCount; }
     public void decrementBounceCount() { this.bounceCount--; }
+    public void setWallBounceCount(int count) {
+        this.wallBounceCount = count;
+        this.initialWallBounceCount = count;
+    }
+    public int getWallBounceCount() { return this.wallBounceCount; }
+    public void decrementWallBounceCount() { this.wallBounceCount--; }
     public void resetBounceDistance() { this.totalDistanceTraveled = 0.0D; }
     public void resetStuckTicks() { this.stuckTicks = 0; }
     public boolean isReturning() { return this.returning; }
@@ -389,6 +397,14 @@ public class EntityBoomerang extends EntityProjectileBase {
     public void onHitEntity(RayTraceResult raytraceResult) {
         Entity entityHit = raytraceResult.entityHit;
 
+        if (entityHit == shootingEntity) {
+            if (!world.isRemote && shootingEntity instanceof EntityPlayer) {
+                tryRefundAmmo((EntityPlayer) shootingEntity);
+            }
+            setDead();
+            return;
+        }
+
         if (returning) {
             if (returnHitsLeft > 0 && entityHit != shootingEntity) {
                 boolean oldBounce = this.bounceOnNoDamage;
@@ -522,6 +538,8 @@ public class EntityBoomerang extends EntityProjectileBase {
         compound.setInteger("TG_PierceCount", pierceCount);
         compound.setInteger("TG_BounceCount", bounceCount);
         compound.setInteger("TG_InitBounce", initialBounceCount);
+        compound.setInteger("TG_WallBounce", wallBounceCount);
+        compound.setInteger("TG_InitWallBounce", initialWallBounceCount);
         compound.setDouble("TG_TotalDist", totalDistanceTraveled);
         compound.setDouble("TG_InitSpeed", initialSpeed);
         compound.setString("TG_ToolId", toolId);
@@ -540,6 +558,8 @@ public class EntityBoomerang extends EntityProjectileBase {
         pierceCount = compound.getInteger("TG_PierceCount");
         bounceCount = compound.getInteger("TG_BounceCount");
         initialBounceCount = compound.getInteger("TG_InitBounce");
+        wallBounceCount = compound.getInteger("TG_WallBounce");
+        initialWallBounceCount = compound.getInteger("TG_InitWallBounce");
         totalDistanceTraveled = compound.getDouble("TG_TotalDist");
         initialSpeed = compound.getDouble("TG_InitSpeed");
         toolId = compound.getString("TG_ToolId");
@@ -556,6 +576,7 @@ public class EntityBoomerang extends EntityProjectileBase {
         data.writeBoolean(piercing);
         data.writeInt(pierceCount);
         data.writeInt(bounceCount);
+        data.writeInt(wallBounceCount);
         data.writeBoolean(split);
         data.writeDouble(totalDistanceTraveled);
         data.writeDouble(initialSpeed);
@@ -568,6 +589,7 @@ public class EntityBoomerang extends EntityProjectileBase {
         piercing = data.readBoolean();
         pierceCount = data.readInt();
         bounceCount = data.readInt();
+        wallBounceCount = data.readInt();
         split = data.readBoolean();
         totalDistanceTraveled = data.readDouble();
         initialSpeed = data.readDouble();

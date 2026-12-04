@@ -17,6 +17,7 @@ public class TraitBouncing extends ProjectileModifierTrait implements IBoomerang
 
     private static final String KEY_DAMAGE_MULT = "bouncing_mult";
     private static final int BOUNCE_COUNT = 3;
+    private static final int WALL_BOUNCE_COUNT = 3;
     private static final float DECAY_PER_BOUNCE = 0.25F;
 
     public static final String ID = "bouncing_boomerang";
@@ -35,12 +36,13 @@ public class TraitBouncing extends ProjectileModifierTrait implements IBoomerang
     public void onLaunch(EntityProjectileBase projectile, World world, EntityLivingBase shooter) {
         if (projectile instanceof EntityBoomerang) {
             ((EntityBoomerang) projectile).setBounceCount(BOUNCE_COUNT);
+            ((EntityBoomerang) projectile).setWallBounceCount(WALL_BOUNCE_COUNT);
         }
     }
 
     @Override
     public boolean onBoomerangHitBlock(EntityBoomerang boomerang, RayTraceResult hit) {
-        if (boomerang.isReturning() || boomerang.getBounceCount() <= 0) return false;
+        if (boomerang.isReturning() || boomerang.getWallBounceCount() <= 0) return false;
         switch (hit.sideHit.getAxis()) {
             case X:
                 boomerang.motionX = -boomerang.motionX;
@@ -52,7 +54,7 @@ public class TraitBouncing extends ProjectileModifierTrait implements IBoomerang
                 boomerang.motionZ = -boomerang.motionZ;
                 break;
         }
-        boomerang.decrementBounceCount();
+        boomerang.decrementWallBounceCount();
         boomerang.resetBounceDistance();
         boomerang.resetStuckTicks();
         if (!boomerang.world.isRemote) {
