@@ -24,13 +24,13 @@ tools.chain_blade.text=一条拴在柄上的链子，在敌人之间弹射，把
 tools.pistol_sword.text=两把武器合在一起：近战挥砍集弹，右键远程射出。\n枪管决定载弹量与远程伤害；近战则信任剑刃。
 
 // 强化页
-modifiers.capacity_heatraygun.text=砌得越高，库房越宽敞。燃料、弹药、充能各自分到了新房间，房租全免，搬进去也从不喊重。这买卖稳赚不赔。
+modifiers.capacity_heatraygun.text=砌得越高，库房越宽敞。囤什么都装得下，房租还全免。
 modifiers.capacity_heatraygun.effects=热射线枪：每级+2000燃料、+1热容\n枪刃：每级+1载弹量\n链刃：每级+10充能上限\n回力镖：每级+1活动弹射物
 modifiers.efficiency_heatraygun.text=老话说得好，效率就是生命。同样的燃料烧得更久，同样的充能办更多的事，至于浪费？不存在的。
 modifiers.efficiency_heatraygun.effects=热射线枪：每级+45%燃料效率\n链刃：每级-2强化横扫所需充能\n回力镖：每级+25%弹药返还概率
-modifiers.power_heatraygun.text=火候到了，分量自然就上来了。热量转了个方向，全数落在了刀刃该落的地方，一分都没浪费在速度上。
+modifiers.power_heatraygun.text=火候到了，分量自然就上来了。热量全数落在该落的地方，一分都没白烧。
 modifiers.power_heatraygun.effects=热射线枪：每级+15%伤害\n枪刃：每级+15%远程伤害\n链刃：每级+2%连击增幅
-modifiers.rapid_heatraygun.text=甜食果然让人手脚麻利。射线转得更勤，链子甩得更急，东西出手的时候，后悔都追不上。
+modifiers.rapid_heatraygun.text=甜食果然让人手脚麻利。转得更勤，甩得更急，出手快得连后悔都追不上。
 modifiers.rapid_heatraygun.effects=热射线枪：每级+15%速率\n链刃：最多+60%速率\n投掷武器：每级缩短20%蓄力
 modifiers.bouncy_boomerang.text=粘液摔不坏，全靠弹回来。墙也就顺势当了个免费陪练。弹！
 modifiers.bouncy_boomerang.effects=回力镖：撞墙后弹射\n链刃：每级+0.5弹射范围，满级额外+1弹射次数
