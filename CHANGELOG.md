@@ -10,6 +10,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ### Changed
 - The Burst trait's splash damage has been increased from 25% to 33% of the original hit.
+- Boomerangs with the Bouncing trait now ricochet off walls and keep flying along the reflected path before returning.
 
 ### Fixed
 - The Burst splash no longer damages the shooter's own pets or armor stands, and now respects PvP settings and spectator players.
