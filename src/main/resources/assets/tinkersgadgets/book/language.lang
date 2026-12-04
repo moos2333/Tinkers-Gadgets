@@ -24,13 +24,13 @@ tools.chain_blade.text=A chain on a handle that ricochets between enemies and dr
 tools.pistol_sword.text=Two weapons in one. Slash in melee to gather bullets; right-click fires the loaded one.\nThe Gun Barrel sets ammo and ranged damage. For melee, trust the Sword Blade.
 
 // Modifier pages
-modifiers.capacity_heatraygun.text=More bricks, more room. Fuel, ammo, charge - everything gets a little more space to stretch out. Your tools will not get any heavier, though. Convenient, right?
+modifiers.capacity_heatraygun.text=Bigger walls, bigger rooms. Fuel, ammo and charge each get some extra space, and the rent is free. The tools never feel any heavier, either. A good deal, if you ask me.
 modifiers.capacity_heatraygun.effects=Heat Ray Gun: +2000 fuel, +1 heat\nPistol Sword: +1 ammo\nChain Blade: +10 charge\nBoomerang: +1 active boomerang
 modifiers.efficiency_heatraygun.text=Waste not, want not. The same fuel burns longer, the same charge does more, and less of everything ends up as smoke. Frugality, weaponized.
 modifiers.efficiency_heatraygun.effects=Heat Ray Gun: +45% fuel efficiency\nChain Blade: -2 charge for a sweep\nBoomerang: +25% chance to refund ammo
-modifiers.power_heatraygun.text=All that heat, finally pointed at something useful. Each level hits a little harder. Try not to look too smug about it.
+modifiers.power_heatraygun.text=Turn the heat toward what actually matters. Every level lands a little heavier. Just try to keep a straight face while doing it.
 modifiers.power_heatraygun.effects=Heat Ray Gun: +15% damage\nPistol Sword: +15% ranged damage\nChain Blade: +2% combo bonus
-modifiers.rapid_heatraygun.text=Sugar makes everything faster. The ray cycles quicker, the chain whips quicker, and the blade leaves your hand before you can change your mind.
+modifiers.rapid_heatraygun.text=A little sugar goes a long way. The ray cycles faster, the chain snaps faster, and the blade is gone before you can second-guess yourself.
 modifiers.rapid_heatraygun.effects=Heat Ray Gun: +15% rate\nChain Blade: up to +60% rate\nThrown weapons: 20% shorter charge
-modifiers.bouncy_boomerang.text=Slime remembers its shape, and walls are just sparring partners. Boing!
+modifiers.bouncy_boomerang.text=Slime always bounces back, and walls turn out to make decent sparring partners. Boing!
 modifiers.bouncy_boomerang.effects=Boomerang: ricochets off walls\nChain Blade: +0.5 bounce range per level, +1 max bounce at max level
