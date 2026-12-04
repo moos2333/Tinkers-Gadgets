@@ -15,7 +15,7 @@ import java.util.List;
 
 public class TraitBurst extends AbstractTrait {
     private static final float SPLASH_RADIUS = 1.5f;
-    private static final float SPLASH_DAMAGE_RATIO = 0.25f;
+    private static final float SPLASH_DAMAGE_RATIO = 0.33f;
 
     public static final String ID = "burst_heatraygun";
 
