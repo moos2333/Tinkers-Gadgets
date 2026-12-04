@@ -32,3 +32,5 @@ modifiers.power_heatraygun.text=Heat aimed at damage instead of speed. Each leve
 modifiers.power_heatraygun.effects=Heat Ray Gun: +15% damage\nPistol Sword: +15% ranged damage\nChain Blade: +2% combo bonus
 modifiers.rapid_heatraygun.text=Faster is usually better. Each level the ray cycles quicker, the chain whips quicker and a thrown blade leaves your hand sooner.
 modifiers.rapid_heatraygun.effects=Heat Ray Gun: +15% rate\nChain Blade: up to +60% rate\nThrown weapons: 20% shorter charge
+modifiers.bouncy_boomerang.text=Slime remembers its shape. A wall stops being the end of a throw and becomes just another turn.
+modifiers.bouncy_boomerang.effects=Boomerang: +1 wall ricochet per 10 slime balls, up to 7\nChain Blade: +0.5 bounce range per level, +1 max bounce at max level
