@@ -8,6 +8,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ### Added
 - Modifier overlay textures (diamond, sharpness, fiery and more) can now be rendered on the tools. Disabled by default; enable the client config option "enableModifierOverlays" (requires a restart) to turn them on.
 - A new Bouncy modifier (slime balls) can be applied to Boomerangs and Chain Blades. On the Boomerang it grants wall ricochets, +1 for every 10 slime balls up to 7; on the Chain Blade it increases bounce range by 0.5 per level, with +1 max bounce at the third level.
+- Magma slime can now be used for the heat ray gun's fuel tank, granting high fuel efficiency and heat tolerance.
 
 ### Changed
 - The Burst trait's splash damage has been increased from 25% to 33% of the original hit.
