@@ -137,7 +137,7 @@ public class MaterialRegister {
             new MaterialDef("magmaslime")
                     .stat(new ConnectorMaterialStats())
                     .stat(new GripMaterialStats())
-                    .stat(new FuelTankMaterialStats(12000, 18, 1.5f))
+                    .stat(new FuelTankMaterialStats(12000, 18, 1.1f))
                     .stat(new ChainMaterialStats(3, 3.0f, 15, 0.0f, 0.05f))
                     .stat(new HeatRayEmitterMaterialStats(2.0f, 1.5f))
                     .stat(new GunBarrelMaterialStats(1, 1.5f, 150))
