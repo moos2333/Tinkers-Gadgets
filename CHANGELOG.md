@@ -3,12 +3,19 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.9] - Unreleased
+## [0.7.11] - Unreleased
+
+### Changed
+- The magma slime fuel tank no longer grants the Conduction trait, and its fuel efficiency has been raised slightly.
+
+## [0.7.10] - 2026-12-05
 
 ### Added
 - Modifier overlay textures (diamond, sharpness, fiery and more) can now be rendered on the tools. Disabled by default; enable the client config option "enableModifierOverlays" (requires a restart) to turn them on.
 - A new Bouncy modifier (slime balls) can be applied to Boomerangs and Chain Blades. On the Boomerang it grants wall ricochets, +1 for every 10 slime balls up to 7; on the Chain Blade it increases bounce range by 0.5 per level, with +1 max bounce at the third level.
 - Magma slime can now be used for the heat ray gun's fuel tank, granting high fuel efficiency and heat tolerance.
+
+## [0.7.9] - 2026-12-05
 
 ### Changed
 - The Burst trait's splash damage has been increased from 25% to 33% of the original hit.
