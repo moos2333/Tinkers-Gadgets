@@ -1,0 +1,7 @@
+{
+  "maxBounces": 4,
+  "bounceRange": 5.0,
+  "ammoBonus": 20,
+  "speedRate": 0.25,
+  "comboBonus": 0.03
+}

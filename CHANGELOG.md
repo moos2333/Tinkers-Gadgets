@@ -3,7 +3,12 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.11] - Unreleased
+## [0.7.12] - Unreleased
+
+### Added
+- Existing Tinkers' Construct materials can be adapted to this mod's parts through JSON files in config/tinkersgadgets/materials/, one part folder and one material file each. Stats are only added where absent, and no files means no change to the game.
+
+## [0.7.11] - 2026-12-06
 
 ### Changed
 - The magma slime fuel tank no longer grants the Conduction trait, and its fuel efficiency has been raised slightly.

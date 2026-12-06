@@ -204,7 +204,12 @@ public class MaterialRegister {
         }
     }
 
+    public static void loadJson(FMLPreInitializationEvent event) {
+        MaterialJsonLoader.preInit(event, disabledMaterialSet, disabledTraitSet);
+    }
+
     public static void init(FMLInitializationEvent event) {
+        MaterialJsonLoader.retryPending();
         if (materialsInitialized) {
             return;
         }

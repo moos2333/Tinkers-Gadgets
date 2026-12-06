@@ -28,6 +28,7 @@ public class TinkersGadgets {
         proxy.registerRenderers();
         MaterialRegister.preInit(event);
         ModifierRegister.preInit(event);
+        MaterialRegister.loadJson(event);
     }
 
     @Mod.EventHandler
