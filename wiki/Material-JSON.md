@@ -1,3 +1,5 @@
+English | [中文](Material-JSON-zh)
+
 # Material JSON
 
 This mod's six custom parts normally only accept the materials defined by the mod. You can give **any existing Tinkers' Construct material** access to one or more of these parts by dropping a JSON file into the config folder. No new material is created - the existing material simply gains the extra stat type.

@@ -1,3 +1,5 @@
+English | [中文](Troubleshooting-zh)
+
 # Troubleshooting
 
 ## How to confirm a file was loaded

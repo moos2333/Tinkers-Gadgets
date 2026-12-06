@@ -1,0 +1,72 @@
+[English](Material-JSON) | 中文
+
+# 材料 JSON
+
+本模组的六种自定义部件通常只接受模组定义的材料。只要在配置文件夹放入一个 JSON 文件，就能让**任意已有的匠魂材料**使用其中一个或多个部件。不会创建新材料——已有材料只是获得新的属性类型。
+
+没有文件时完全不产生任何变化。文件只在启动时读取，新增、修改或删除后都需要重启。
+
+## 文件夹结构
+
+```
+config/tinkersgadgets/materials/
+├── clasp/<材料ID>.json
+├── grip/<材料ID>.json
+├── fuel_tank/<材料ID>.json
+├── heat_ray_emitter/<材料ID>.json
+├── chain/<材料ID>.json
+└── barrel/<材料ID>.json
+```
+
+**文件夹名决定适配哪个部件**，**文件名（不含 `.json`）是材料 ID**，例如 `manyullyn.json`。只有 `.json` 文件会被读取，文件夹里的其它文件会被忽略。
+
+只需要建立你想改动的部件文件夹和文件，不会自动生成或覆盖任何东西。
+
+## 文件内容
+
+每个文件只包含该部件的属性值，以及可选的 `traits` 列表。字段由文件夹决定：
+
+| 文件夹 | 部件 | 必填字段 |
+|---|---|---|
+| `clasp` | 扣环 | 无（用 `{}` 或只写 `traits`） |
+| `grip` | 裹柄 | 无（用 `{}` 或只写 `traits`） |
+| `fuel_tank` | 燃料仓 | `maxFuel`、`heatCapacity`、`efficiency` |
+| `heat_ray_emitter` | 热射线发射器 | `chargeTime`、`power` |
+| `chain` | 链节 | `maxBounces`、`bounceRange`、`ammoBonus`、`speedRate`、`comboBonus` |
+| `barrel` | 枪管 | `ammoBonus`、`rangedDamage`、`durabilityBonus` |
+
+数值会经过校验。未知字段被忽略；字段缺失或超出范围会导致该文件报错并输出日志警告，不会应用任何部分属性。
+
+示例：
+
+```json
+// config/tinkersgadgets/materials/fuel_tank/manyullyn.json
+{
+  "maxFuel": 15000,
+  "heatCapacity": 20,
+  "efficiency": 1.4
+}
+```
+
+```json
+// config/tinkersgadgets/materials/clasp/manyullyn.json
+{
+  "traits": ["inertia_throwingknife"]
+}
+```
+
+```json
+// config/tinkersgadgets/materials/grip/manyullyn.json
+{}
+```
+
+`traits` 是可选的特性 ID 数组。未知 ID 会跳过并警告，重复项会去重，该部件类型上已有的特性不会重复添加。配置中禁用的特性会被忽略。
+
+## 规则
+
+- **只填空**：材料已有该部件属性时整个文件被跳过（包括 `traits`）。已有材料和工具永远不会被修改，故意不支持覆盖属性。
+- **材料必须已存在**：尚未注册的材料 ID 会在初始化阶段重试一次；若仍未知则跳过并警告。这照顾了较晚注册材料的附属模组。
+- **配置优先**：`disabledMaterials` / `disabledTraits` 中列出的 ID 会被忽略。
+- **无热重载**：新增或改动文件都需要重启游戏。
+
+如何确认文件是否生效，见[问题排查](Troubleshooting-zh)。

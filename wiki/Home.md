@@ -1,3 +1,5 @@
+English | [中文](Home-zh)
+
 # Tinkers' Gadgets
 
 A lightweight Tinkers' Construct 2 addon that adds five tools, six custom parts, a set of projectile traits, five modifiers, and its own guide book.

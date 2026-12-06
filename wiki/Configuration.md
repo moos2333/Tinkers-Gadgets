@@ -1,3 +1,5 @@
+English | [中文](Configuration-zh)
+
 # Configuration
 
 All options live in `config/tinkersgadgets.cfg`. The file is created on first launch. Changes are read at startup, so restart the game after editing.
