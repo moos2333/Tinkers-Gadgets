@@ -64,7 +64,7 @@ Examples:
 
 ## Rules
 
-- **Fill only.** If the material already has stats for that part, the whole file is skipped, including its `traits`. Existing materials and tools are never modified. Overriding stats is intentionally not supported.
+- **Fill only.** If the material already has stats for that part, the whole file is skipped, including its `traits`. Overriding existing stats is not supported yet, but may be added later.
 - **The material must already exist.** A material ID that is not registered yet is retried once during initialization; if still unknown, the file is skipped with a warning. This covers addons that register materials late.
 - **Config wins.** Material and trait IDs listed in `disabledMaterials` / `disabledTraits` are ignored.
 - **No hot reload.** Adding or changing a file needs a game restart.

@@ -10,7 +10,7 @@
 |---|---|
 | `Applied <stat> stats from <file> to <material>` | 文件已加载，该材料现在可以使用此部件。 |
 | `Deferring <stat> stats for <material> from <file>` | 材料当时还未注册，初始化阶段会重试。若之后仍看不到 `Applied`，说明材料不存在。 |
-| `Skipping <file>: <material> already has <stat> stats`（debug 级，默认隐藏） | 材料已有该属性类型，文件被忽略。属性永远不会被覆盖。 |
+| `Skipping <file>: <material> already has <stat> stats`（debug 级，默认隐藏） | 材料已有该属性类型，文件被忽略。暂不支持覆盖属性。 |
 | `Could not read material JSON <file>: <reason>` | JSON 无效、字段缺失或超出范围、或文件无法读取。该文件的属性未应用。 |
 | `Invalid material id in file name: <file>` | 文件名不是有效的材料 ID。请使用小写的匠魂 ID，如 `manyullyn.json`（玛玉灵）。 |
 | `Unknown trait id: <id>` | `traits` 数组中的特性 ID 未注册。属性仍然会被应用。 |

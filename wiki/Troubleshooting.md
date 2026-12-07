@@ -10,7 +10,7 @@ Start the game with the log visible and search for these messages from `TinkersG
 |---|---|
 | `Applied <stat> stats from <file> to <material>` | The file was loaded and the material can now use that part. |
 | `Deferring <stat> stats for <material> from <file>` | The material was not registered yet. It is retried once during initialization. If you never see an `Applied` message for it afterwards, the material does not exist. |
-| `Skipping <file>: <material> already has <stat> stats` (debug level, hidden by default) | The material already has that stat type, so the file was ignored. Stats are never overridden. |
+| `Skipping <file>: <material> already has <stat> stats` (debug level, hidden by default) | The material already has that stat type, so the file was ignored. Overriding existing stats is not supported yet. |
 | `Could not read material JSON <file>: <reason>` | Invalid JSON, missing or out-of-range field, or an unreadable file. No stats from this file were applied. |
 | `Invalid material id in file name: <file>` | The file name is not a valid material ID. Use the lowercase Tinkers' ID, e.g. `manyullyn.json`. |
 | `Unknown trait id: <id>` | The trait ID in the `traits` array is not registered. The stats were still applied. |

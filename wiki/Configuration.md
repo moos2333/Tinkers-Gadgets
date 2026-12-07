@@ -57,4 +57,3 @@ disabledTraits = <
 |---|---|---|
 | `enableModifierOverlays` | `false` | Render the vanilla modifier overlay textures (diamond, sharpness, reinforced, emerald, haste, luck, fiery, beheading, necrotic) on tools. Purely visual and off by default. Requires a restart. |
 
-Overlay textures are drawn from this mod's own assets and do not replace or alter the original Tinkers' Construct textures on other tools.
