@@ -26,7 +26,7 @@ You only need the folders and files for the parts you want to change. Nothing is
 
 Each file contains the stat values for that one part, plus an optional `traits` list. Fields are specific to the folder and can be omitted to keep the material's current value (or the code default if it has none):
 
-| Folder | Part | Required fields |
+| Folder | Part | Fields |
 |---|---|---|
 | `clasp` | Clasp | none (use `{}` or only `traits`) |
 | `grip` | Grip | none (use `{}` or only `traits`) |
@@ -35,7 +35,7 @@ Each file contains the stat values for that one part, plus an optional `traits` 
 | `chain` | Chain Link | `maxBounces`, `bounceRange`, `ammoBonus`, `speedRate`, `comboBonus` |
 | `barrel` | Gun Barrel | `ammoBonus`, `rangedDamage`, `durabilityBonus` |
 
-Values are validated. Unknown fields are ignored; an out-of-range value makes that file fail with a log warning, and no stats from it are applied.
+Values are validated. Unknown fields are ignored; an out-of-range value makes that file fail with a log warning, and no stats from it are applied. All fields are optional.
 
 Examples:
 
@@ -44,6 +44,15 @@ Examples:
 {
   "maxFuel": 15000,
   "heatCapacity": 20,
+  "efficiency": 1.4
+}
+```
+
+A material that already has that stat type can be tuned by writing only the fields to change. Here only the efficiency is replaced; capacity and heat tolerance keep their current values:
+
+```json
+// config/tinkersgadgets/materials/fuel_tank/iron.json
+{
   "efficiency": 1.4
 }
 ```
@@ -60,7 +69,17 @@ Examples:
 {}
 ```
 
-`traits` is an optional array of registered trait IDs. Unknown IDs are skipped with a warning, duplicates are removed, and a trait already present on that part type is not added again. Disabled traits from the config are ignored.
+Every folder accepts an optional `traits` array alongside its stat fields. Use the trait's registered ID, for example `inertia_throwingknife` from this mod or `superheat` from Tinkers' Construct. The in-game guide book lists trait IDs, and a wrong ID is reported in the log without affecting the stats:
+
+```json
+// config/tinkersgadgets/materials/chain/cobalt.json
+{
+  "maxBounces": 5,
+  "traits": ["kinetic_boomerang", "superheat"]
+}
+```
+
+Unknown IDs are skipped with a warning, duplicates are removed, and a trait already present on that part type is not added again. Disabled traits from the config are ignored. To add traits without changing stats, use an empty object with a `traits` array, or `{}` by itself to only grant the part.
 
 ## Rules
 

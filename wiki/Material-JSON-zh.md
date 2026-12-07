@@ -26,7 +26,7 @@ config/tinkersgadgets/materials/
 
 每个文件只包含该部件的属性值，以及可选的 `traits` 列表。字段由文件夹决定，未写的字段沿用材料当前值（没有则取代码默认值）：
 
-| 文件夹 | 部件 | 必填字段 |
+| 文件夹 | 部件 | 字段 |
 |---|---|---|
 | `clasp` | 扣环 | 无（用 `{}` 或只写 `traits`） |
 | `grip` | 裹柄 | 无（用 `{}` 或只写 `traits`） |
@@ -35,7 +35,7 @@ config/tinkersgadgets/materials/
 | `chain` | 链节 | `maxBounces`、`bounceRange`、`ammoBonus`、`speedRate`、`comboBonus` |
 | `barrel` | 枪管 | `ammoBonus`、`rangedDamage`、`durabilityBonus` |
 
-数值会经过校验。未知字段被忽略；字段超出范围会导致该文件报错并输出日志警告，不会应用任何属性。
+数值会经过校验。未知字段被忽略；字段超出范围会导致该文件报错并输出日志警告，不会应用任何属性。所有字段均可省略。
 
 示例：
 
@@ -44,6 +44,15 @@ config/tinkersgadgets/materials/
 {
   "maxFuel": 15000,
   "heatCapacity": 20,
+  "efficiency": 1.4
+}
+```
+
+对已有该属性的材料，只写要改的字段即可。下例只替换燃料效率，容量和热量上限保持当前值：
+
+```json
+// config/tinkersgadgets/materials/fuel_tank/iron.json
+{
   "efficiency": 1.4
 }
 ```
@@ -60,7 +69,17 @@ config/tinkersgadgets/materials/
 {}
 ```
 
-`traits` 是可选的特性 ID 数组。未知 ID 会跳过并警告，重复项会去重，该部件类型上已有的特性不会重复添加。配置中禁用的特性会被忽略。
+每个文件夹都可在属性字段之外写可选的 `traits` 数组，填特性的注册 ID，例如本模组的 `inertia_throwingknife` 或匠魂的 `superheat`。游戏内指南书可查特性 ID；写错只会在日志里警告，不影响属性：
+
+```json
+// config/tinkersgadgets/materials/chain/cobalt.json
+{
+  "maxBounces": 5,
+  "traits": ["kinetic_boomerang", "superheat"]
+}
+```
+
+未知 ID 会跳过并警告，重复项会去重，该部件类型上已有的特性不会重复添加。配置中禁用的特性会被忽略。只想加特性而不改属性时，写 `{}` 加 `traits` 数组即可；单独写 `{}` 则只让材料获得该部件。
 
 ## 规则
 
