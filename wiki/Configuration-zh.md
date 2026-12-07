@@ -15,8 +15,8 @@
 | `enablePistolSword` | `true` | 枪刃工具与枪管部件。 |
 | `enableCapacity` | `true` | 扩容强化。 |
 | `enableRapid` | `true` | 高频强化。 |
-| `enablePower` | `true` | 威力强化。 |
-| `enableEfficiency` | `true` | 效率强化。 |
+| `enablePower` | `true` | 高热强化。 |
+| `enableEfficiency` | `true` | 节能强化。 |
 | `enableBouncy` | `true` | 弹力强化。 |
 
 禁用工具或强化后，其部件与配方也会从指南书中移除——书籍由实时注册表生成。
@@ -55,6 +55,6 @@ disabledTraits = <
 
 | 选项 | 默认值 | 作用 |
 |---|---|---|
-| `enableModifierOverlays` | `false` | 在工具上渲染原版强化覆盖层材质（钻石、锋利、强化、绿宝石、急迫、幸运、火焰、斩首、坏死）。纯视觉效果，默认关闭，需要重启。 |
+| `enableModifierOverlays` | `false` | 在工具上渲染原版强化覆盖层材质（钻石、锐利、耐久、绿宝石、急速、时运、炽热、斩首、生命窃取）。纯视觉效果，默认关闭，需要重启。 |
 
 覆盖层材质来自本模组自身资源，不会替换或改变其它匠魂工具上的原版材质。
