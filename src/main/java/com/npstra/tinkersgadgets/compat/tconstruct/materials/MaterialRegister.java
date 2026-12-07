@@ -96,7 +96,7 @@ public class MaterialRegister {
                     .stat(new ConnectorMaterialStats())
                     .stat(new GripMaterialStats())
                     .stat(new FuelTankMaterialStats(5000, 8, 0.95f))
-                    .stat(new GunBarrelMaterialStats(0, 1.05f, 0))
+                    .stat(new GunBarrelMaterialStats(0, 1.1f, 0))
                     .stat(new HeatRayEmitterMaterialStats(1.5f, 0.9f))
                     .trait(TraitsRegistry.SHATTER, CONNECTOR)
                     .trait(TraitsRegistry.CONDENSATION, FUEL_TANK)
