@@ -10,7 +10,7 @@
 |---|---|
 | `Applied <stat> stats from <file> to <material>` | 文件已加载，该材料现在可以使用此部件。 |
 | `Deferring <stat> stats for <material> from <file>` | 材料当时还未注册，初始化阶段会重试。若之后仍看不到 `Applied`，说明材料不存在。 |
-| `Skipping <file>: <material> already has <stat> stats`（debug 级，默认隐藏） | 材料已有该属性类型，文件被忽略。暂不支持覆盖属性。 |
+| `Overrode <stat> stats from <file> to <material>` | 材料已有该属性类型，写出的字段已替换旧值。 |
 | `Could not read material JSON <file>: <reason>` | JSON 无效、字段缺失或超出范围、或文件无法读取。该文件的属性未应用。 |
 | `Invalid material id in file name: <file>` | 文件名不是有效的材料 ID。请使用小写的匠魂 ID，如 `manyullyn.json`（玛玉灵）。 |
 | `Unknown trait id: <id>` | `traits` 数组中的特性 ID 未注册。属性仍然会被应用。 |
@@ -22,9 +22,9 @@
 
 **加了文件但没反应。** 重启游戏。文件只在启动时读取。
 
-**该材料仍不能合成部件。** 确认文件放在正确的文件夹、文件名是准确的材料 ID，且日志显示 `Applied`。本模组已支持的材料会被按预期跳过。
+**该材料仍不能合成部件。** 确认文件放在正确的文件夹、文件名是准确的材料 ID，且日志显示 `Applied` 或 `Overrode`。
 
-**文件里的特性没生效。** 确认特性 ID 已注册且未被 `disabledTraits` 禁用。特性只会随新属性一起添加；因属性已存在而被跳过的文件也不会添加特性。
+**文件里的特性没生效。** 确认特性 ID 已注册且未被 `disabledTraits` 禁用。特性缺失时会补上。
 
 **强化覆盖层不显示。** 默认关闭。在 `tinkersgadgets.cfg` 的 `[client]` 段设置 `enableModifierOverlays = true` 并重启。这是纯客户端视觉选项。
 

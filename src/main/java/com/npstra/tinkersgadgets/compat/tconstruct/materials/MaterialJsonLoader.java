@@ -127,10 +127,9 @@ public final class MaterialJsonLoader {
                 throw new JsonParseException("Expected a JSON object");
             }
             JsonObject json = parsed.getAsJsonObject();
-            IMaterialStats stats = part.factory.create(json);
             List<ITrait> fileTraits = readTraits(json, traits);
+            Entry entry = new Entry(id, part, json, fileTraits, file);
             Material material = TinkerRegistry.getMaterial(id);
-            Entry entry = new Entry(id, part, stats, fileTraits, file);
             if (material == Material.UNKNOWN) {
                 PENDING.add(entry);
                 LOGGER.info("Deferring {} stats for {} from {}", part.statType, id, name);
@@ -179,14 +178,26 @@ public final class MaterialJsonLoader {
     }
 
     private static void apply(Material material, Entry entry) {
-        if (material.hasStats(entry.part.statType)) {
-            LOGGER.debug("Skipping {}: {} already has {} stats", entry.file.getName(), entry.id, entry.part.statType);
+        IMaterialStats base = material.getStats(entry.part.statType);
+        if (base == null || !entry.part.defaultStats.getClass().isInstance(base)) {
+            base = entry.part.defaultStats;
+        }
+        IMaterialStats stats;
+        try {
+            stats = entry.part.factory.create(entry.json, base);
+        } catch (JsonParseException e) {
+            LOGGER.warn("Could not apply material JSON {}: {}", entry.file.getName(), e.getMessage());
             return;
         }
-        TinkerRegistry.addMaterialStats(material, entry.stats);
-        if (!material.hasStats(entry.part.statType)) {
-            LOGGER.warn("Stats {} from {} were rejected for {}", entry.part.statType, entry.file.getName(), entry.id);
-            return;
+        boolean overwrite = material.hasStats(entry.part.statType);
+        if (overwrite) {
+            material.addStats(stats);
+        } else {
+            TinkerRegistry.addMaterialStats(material, stats);
+            if (!material.hasStats(entry.part.statType)) {
+                LOGGER.warn("Stats {} from {} were rejected for {}", entry.part.statType, entry.file.getName(), entry.id);
+                return;
+            }
         }
         for (ITrait trait : entry.traits) {
             boolean present = false;
@@ -200,19 +211,23 @@ public final class MaterialJsonLoader {
                 material.addTrait(trait, entry.part.statType);
             }
         }
-        LOGGER.info("Applied {} stats from {} to {}", entry.part.statType, entry.file.getName(), entry.id);
+        LOGGER.info("{} {} stats from {} to {}", overwrite ? "Overrode" : "Applied",
+                entry.part.statType, entry.file.getName(), entry.id);
     }
 
-    private static JsonElement requireNumber(JsonObject json, String key) {
-        JsonElement element = json.get(key);
+    private static JsonElement requireNumber(JsonElement element, String key) {
         if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
             throw new JsonParseException("Missing or invalid number: " + key);
         }
         return element;
     }
 
-    private static int readInt(JsonObject json, String key, int min, int max) {
-        double value = requireNumber(json, key).getAsDouble();
+    private static int readInt(JsonObject json, String key, int min, int max, int fallback) {
+        JsonElement element = json.get(key);
+        if (element == null) {
+            return fallback;
+        }
+        double value = requireNumber(element, key).getAsDouble();
         if (!Double.isFinite(value) || value != Math.rint(value)) {
             throw new JsonParseException(key + " must be a finite integer");
         }
@@ -222,8 +237,12 @@ public final class MaterialJsonLoader {
         return (int) value;
     }
 
-    private static float readFloat(JsonObject json, String key, float min, float max) {
-        double value = requireNumber(json, key).getAsDouble();
+    private static float readFloat(JsonObject json, String key, float min, float max, float fallback) {
+        JsonElement element = json.get(key);
+        if (element == null) {
+            return fallback;
+        }
+        double value = requireNumber(element, key).getAsDouble();
         if (!Double.isFinite(value) || value < min || value > max) {
             throw new JsonParseException(key + " must be between " + min + " and " + max);
         }
@@ -232,37 +251,54 @@ public final class MaterialJsonLoader {
 
     @FunctionalInterface
     private interface StatFactory {
-        IMaterialStats create(JsonObject json) throws JsonParseException;
+        IMaterialStats create(JsonObject json, IMaterialStats base) throws JsonParseException;
     }
 
     private enum Part {
-        CLASP("clasp", ConnectorPartType.CONNECTOR, json -> new ConnectorMaterialStats()),
-        GRIP("grip", GripPartType.GRIP, json -> new GripMaterialStats()),
-        FUEL_TANK("fuel_tank", FuelTankPartType.FUEL_TANK, json -> new FuelTankMaterialStats(
-                readInt(json, "maxFuel", 1, 1000000),
-                readInt(json, "heatCapacity", 1, 100000),
-                readFloat(json, "efficiency", 0.1f, 2.0f))),
-        HEAT_RAY_EMITTER("heat_ray_emitter", HeatRayEmitterPartType.HEAT_RAY_EMITTER, json -> new HeatRayEmitterMaterialStats(
-                readFloat(json, "chargeTime", 0.05f, 3600.0f),
-                readFloat(json, "power", 0.01f, 100.0f))),
-        CHAIN("chain", ChainPartType.CHAIN, json -> new ChainMaterialStats(
-                readInt(json, "maxBounces", 0, 100),
-                readFloat(json, "bounceRange", 0.0f, 100.0f),
-                readInt(json, "ammoBonus", -10000, 10000),
-                readFloat(json, "speedRate", -100.0f, 100.0f),
-                readFloat(json, "comboBonus", -100.0f, 100.0f))),
-        BARREL("barrel", GunBarrelPartType.GUN_BARREL, json -> new GunBarrelMaterialStats(
-                readInt(json, "ammoBonus", -10000, 10000),
-                readFloat(json, "rangedDamage", 0.01f, 100.0f),
-                readInt(json, "durabilityBonus", -100000, 100000)));
+        CLASP("clasp", ConnectorPartType.CONNECTOR, new ConnectorMaterialStats(),
+                (json, base) -> new ConnectorMaterialStats()),
+        GRIP("grip", GripPartType.GRIP, new GripMaterialStats(),
+                (json, base) -> new GripMaterialStats()),
+        FUEL_TANK("fuel_tank", FuelTankPartType.FUEL_TANK, FuelTankMaterialStats.UNKNOWN, (json, base) -> {
+            FuelTankMaterialStats old = (FuelTankMaterialStats) base;
+            return new FuelTankMaterialStats(
+                    readInt(json, "maxFuel", 1, 1000000, old.maxFuel),
+                    readInt(json, "heatCapacity", 1, 100000, old.heatCapacity),
+                    readFloat(json, "efficiency", 0.1f, 2.0f, old.efficiency));
+        }),
+        HEAT_RAY_EMITTER("heat_ray_emitter", HeatRayEmitterPartType.HEAT_RAY_EMITTER,
+                HeatRayEmitterMaterialStats.UNKNOWN, (json, base) -> {
+            HeatRayEmitterMaterialStats old = (HeatRayEmitterMaterialStats) base;
+            return new HeatRayEmitterMaterialStats(
+                    readFloat(json, "chargeTime", 0.05f, 3600.0f, old.chargeTime),
+                    readFloat(json, "power", 0.01f, 100.0f, old.power));
+        }),
+        CHAIN("chain", ChainPartType.CHAIN, ChainMaterialStats.UNKNOWN, (json, base) -> {
+            ChainMaterialStats old = (ChainMaterialStats) base;
+            return new ChainMaterialStats(
+                    readInt(json, "maxBounces", 0, 100, old.maxBounces),
+                    readFloat(json, "bounceRange", 0.0f, 100.0f, old.bounceRange),
+                    readInt(json, "ammoBonus", -10000, 10000, old.ammoBonus),
+                    readFloat(json, "speedRate", -100.0f, 100.0f, old.speedRate),
+                    readFloat(json, "comboBonus", -100.0f, 100.0f, old.comboBonus));
+        }),
+        BARREL("barrel", GunBarrelPartType.GUN_BARREL, GunBarrelMaterialStats.UNKNOWN, (json, base) -> {
+            GunBarrelMaterialStats old = (GunBarrelMaterialStats) base;
+            return new GunBarrelMaterialStats(
+                    readInt(json, "ammoBonus", -10000, 10000, old.ammoBonus),
+                    readFloat(json, "rangedDamage", 0.01f, 100.0f, old.rangedDamage),
+                    readInt(json, "durabilityBonus", -100000, 100000, old.durabilityBonus));
+        });
 
         private final String folder;
         private final String statType;
+        private final IMaterialStats defaultStats;
         private final StatFactory factory;
 
-        Part(String folder, String statType, StatFactory factory) {
+        Part(String folder, String statType, IMaterialStats defaultStats, StatFactory factory) {
             this.folder = folder;
             this.statType = statType;
+            this.defaultStats = defaultStats;
             this.factory = factory;
         }
     }
@@ -270,14 +306,14 @@ public final class MaterialJsonLoader {
     private static final class Entry {
         private final String id;
         private final Part part;
-        private final IMaterialStats stats;
+        private final JsonObject json;
         private final List<ITrait> traits;
         private final File file;
 
-        private Entry(String id, Part part, IMaterialStats stats, List<ITrait> traits, File file) {
+        private Entry(String id, Part part, JsonObject json, List<ITrait> traits, File file) {
             this.id = id;
             this.part = part;
-            this.stats = stats;
+            this.json = json;
             this.traits = traits;
             this.file = file;
         }

@@ -4,7 +4,7 @@ English | [中文](Material-JSON-zh)
 
 This mod's six custom parts normally only accept the materials defined by the mod. You can give **any existing Tinkers' Construct material** access to one or more of these parts by dropping a JSON file into the config folder. No new material is created - the existing material simply gains the extra stat type.
 
-No files means no change at all. Files are read once at startup; restarting is required after adding, editing or removing them.
+No files means no change at all. This also works for materials already supported by the mod. Files are read once at startup; restarting is required after adding, editing or removing them.
 
 ## Folder layout
 
@@ -24,7 +24,7 @@ You only need the folders and files for the parts you want to change. Nothing is
 
 ## File contents
 
-Each file contains the stat values for that one part, plus an optional `traits` list. Fields are specific to the folder:
+Each file contains the stat values for that one part, plus an optional `traits` list. Fields are specific to the folder and can be omitted to keep the material's current value (or the code default if it has none):
 
 | Folder | Part | Required fields |
 |---|---|---|
@@ -35,7 +35,7 @@ Each file contains the stat values for that one part, plus an optional `traits` 
 | `chain` | Chain Link | `maxBounces`, `bounceRange`, `ammoBonus`, `speedRate`, `comboBonus` |
 | `barrel` | Gun Barrel | `ammoBonus`, `rangedDamage`, `durabilityBonus` |
 
-Values are validated. Unknown fields are ignored; a missing or out-of-range value makes that file fail with a log warning, and no partial stats are applied.
+Values are validated. Unknown fields are ignored; an out-of-range value makes that file fail with a log warning, and no stats from it are applied.
 
 Examples:
 
@@ -64,7 +64,7 @@ Examples:
 
 ## Rules
 
-- **Fill only.** If the material already has stats for that part, the whole file is skipped, including its `traits`. Overriding existing stats is not supported yet, but may be added later.
+- **Override.** If the material already has stats for that part, only the fields you write are replaced; omitted fields keep their current values. Traits are still added where missing.
 - **The material must already exist.** A material ID that is not registered yet is retried once during initialization; if still unknown, the file is skipped with a warning. This covers addons that register materials late.
 - **Config wins.** Material and trait IDs listed in `disabledMaterials` / `disabledTraits` are ignored.
 - **No hot reload.** Adding or changing a file needs a game restart.

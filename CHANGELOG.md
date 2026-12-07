@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.13] - Unreleased
+
+### Changed
+- JSON material files can now override stats already assigned to a material. Omitted fields keep the material's current values, or the code defaults when the material has none.
+
 ## [0.7.12] - 2026-12-06
 
 ### Added
