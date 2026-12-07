@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 import slimeknights.tconstruct.library.entity.EntityProjectileBase;
@@ -79,6 +80,20 @@ public class EntityThrowingKnife extends EntityProjectileBase {
     protected void playHitEntitySound() {
         if (world.isRemote) return;
         playSound(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 1.2F / (rand.nextFloat() * 0.2F + 0.9F));
+    }
+
+    @Override
+    public void writeEntityToNBT(NBTTagCompound compound) {
+        super.writeEntityToNBT(compound);
+        compound.setBoolean("TG_PermanentlyDefused", permanentlyDefused);
+        compound.setBoolean("TG_Defused", defused);
+    }
+
+    @Override
+    public void readEntityFromNBT(NBTTagCompound compound) {
+        super.readEntityFromNBT(compound);
+        permanentlyDefused = compound.getBoolean("TG_PermanentlyDefused");
+        defused = compound.getBoolean("TG_Defused") || permanentlyDefused;
     }
 
     @Override

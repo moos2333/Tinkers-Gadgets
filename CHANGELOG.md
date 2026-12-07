@@ -3,7 +3,14 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.13] - Unreleased
+## [0.7.14] - Unreleased
+
+### Fixed
+- Knives spawned by the Rebound trait no longer deal damage again after a chunk reload.
+- Chain blades no longer vanish visually after a chunk reload while they are still in flight.
+- The Deflect trait's ricochet is now decided by the server, so a deflected projectile no longer bounces twice or drifts off course.
+
+## [0.7.13] - 2026-12-07
 
 ### Changed
 - JSON material files can now override stats already assigned to a material. Omitted fields keep the material's current values, or the code defaults when the material has none.

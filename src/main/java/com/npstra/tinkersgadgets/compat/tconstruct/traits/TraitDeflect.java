@@ -43,11 +43,11 @@ public class TraitDeflect extends ProjectileModifierTrait implements IBoomerangT
     @Override
     public boolean onBoomerangHitEntity(EntityBoomerang boomerang, Entity target) {
         if (boomerang.isReturning()) return false;
-        if (isDeflectable(target)) {
+        if (!isDeflectable(target)) return false;
+        if (!boomerang.world.isRemote) {
             deflect(target);
-            return true;
         }
-        return false;
+        return true;
     }
 
     private boolean isDeflectable(Entity entity) {

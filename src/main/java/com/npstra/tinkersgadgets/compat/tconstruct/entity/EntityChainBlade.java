@@ -153,9 +153,7 @@ public class EntityChainBlade extends EntityProjectileBase {
         super.onUpdate();
         if (isDead) return;
 
-        if (!world.isRemote) {
-            resolveShooter();
-        }
+        resolveShooter();
 
         if (ticksExisted > MAX_ALIVE) {
             returning = true;
