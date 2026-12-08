@@ -3,7 +3,13 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.14] - Unreleased
+## [0.7.15] - Unreleased
+
+### Fixed
+- Chain blades now follow their bounce path on screen, so the blade you see tracks the enemies it is actually hitting.
+- Boomerangs now show the correct flight path when the Piercing, Fracture or Bouncy trait activates, instead of appearing to turn back early.
+
+## [0.7.14] - 2026-12-07
 
 ### Fixed
 - Knives spawned by the Rebound trait no longer deal damage again after a chunk reload.

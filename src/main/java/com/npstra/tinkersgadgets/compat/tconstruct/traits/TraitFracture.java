@@ -25,14 +25,15 @@ public class TraitFracture extends ProjectileModifierTrait implements IBoomerang
 
     @Override
     public boolean onBoomerangAfterHitEntity(EntityBoomerang boomerang, Entity target, Vec3d savedMotion) {
-        if (boomerang.world.isRemote) return false;
         if (boomerang.isReturning()) return false;
         if (boomerang.hasSplit()) return false;
         if (!(target instanceof EntityLivingBase)) return false;
-        boomerang.split((EntityLivingBase) target);
-        boomerang.world.playSound(null, target.posX, target.posY, target.posZ,
-                SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS,
-                1.0F, 0.9F + boomerang.world.rand.nextFloat() * 0.2F);
+        if (!boomerang.world.isRemote) {
+            boomerang.split((EntityLivingBase) target);
+            boomerang.world.playSound(null, target.posX, target.posY, target.posZ,
+                    SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS,
+                    1.0F, 0.9F + boomerang.world.rand.nextFloat() * 0.2F);
+        }
         return true;
     }
 }

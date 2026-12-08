@@ -32,6 +32,9 @@ public class EntityChainBlade extends EntityProjectileBase {
     private static final float PULL_STRENGTH_RETURN = 1.0f;
     private static final int STUCK_TIMEOUT = 80;
     private static final int COMBO_MAX_STACKS = 10;
+    private static final double BOUNCE_SPEED_BASE = 1.2D;
+    private static final double BOUNCE_SPEED_RANGE = 0.3D;
+    private static final double BOUNCE_SPEED_STEP = 0.6180339887D;
 
     private EntityPlayer shooter;
     private UUID shooterUuid;
@@ -275,20 +278,25 @@ public class EntityChainBlade extends EntityProjectileBase {
     public void onHitEntity(RayTraceResult result) {
         Entity target = result.entityHit;
         if (target == shooter) return;
-        if (world.isRemote) return;
         UUID id = target.getUniqueID();
         if (hitEntities.contains(id)) return;
         if (!(shootingEntity instanceof EntityLivingBase)) return;
 
-        ItemStack actual = resolveWeapon();
-        ChainBlade.attackWithTraits(actual, shooter, target, this, calculateDamage());
+        if (!world.isRemote) {
+            ItemStack actual = resolveWeapon();
+            ChainBlade.attackWithTraits(actual, shooter, target, this, calculateDamage());
+        }
+
         hitCount++;
         totalHitCount++;
         hitEntities.add(id);
-        if (target instanceof EntityLivingBase) {
-            pullEntityTowardsPlayer((EntityLivingBase) target, shooter, PULL_STRENGTH_HIT);
+
+        if (!world.isRemote) {
+            if (target instanceof EntityLivingBase) {
+                pullEntityTowardsPlayer((EntityLivingBase) target, shooter, PULL_STRENGTH_HIT);
+            }
+            playHitEntitySound();
         }
-        playHitEntitySound();
 
         if (bounceCount < maxBounces) {
             EntityLivingBase next = findNextTarget();
@@ -299,7 +307,7 @@ public class EntityChainBlade extends EntityProjectileBase {
                         next.posY + next.getEyeHeight() * 0.5 - posY,
                         next.posZ - posZ
                 ).normalize();
-                double speed = 1.2D + rand.nextDouble() * 0.3D;
+                double speed = BOUNCE_SPEED_BASE + (bounceCount * BOUNCE_SPEED_STEP % 1.0D) * BOUNCE_SPEED_RANGE;
                 motionX = dir.x * speed;
                 motionY = dir.y * speed + 0.1D;
                 motionZ = dir.z * speed;

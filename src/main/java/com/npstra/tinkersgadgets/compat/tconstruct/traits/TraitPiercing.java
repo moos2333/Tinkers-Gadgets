@@ -42,7 +42,6 @@ public class TraitPiercing extends ProjectileModifierTrait implements IBoomerang
 
     @Override
     public boolean onBoomerangAfterHitEntity(EntityBoomerang boomerang, Entity target, Vec3d savedMotion) {
-        if (boomerang.world.isRemote) return false;
         if (boomerang.isReturning()) return false;
         if (!boomerang.isPiercing()) return false;
         boomerang.motionX = savedMotion.x;
