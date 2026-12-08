@@ -3,7 +3,7 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.15] - Unreleased
+## [0.7.15] - 2026-12-08
 
 ### Fixed
 - Chain blades now follow their bounce path on screen, so the blade you see tracks the enemies it is actually hitting.
