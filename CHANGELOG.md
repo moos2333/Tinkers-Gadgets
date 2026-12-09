@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.16] - Unreleased
+
+### Fixed
+- Boomerangs and chain blades left in unloaded chunks count towards the limit on how many can be in flight at once again, so that limit no longer resets when you travel away and come back.
+
 ## [0.7.15] - 2026-12-08
 
 ### Fixed

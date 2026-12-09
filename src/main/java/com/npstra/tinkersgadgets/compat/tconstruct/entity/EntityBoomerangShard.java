@@ -299,6 +299,17 @@ public class EntityBoomerangShard extends EntityProjectileBase {
         if (compound.hasUniqueId("TG_Shooter")) {
             shooterUuid = compound.getUniqueId("TG_Shooter");
         }
+        if (world != null && !world.isRemote && !toolId.isEmpty()) {
+            Boomerang.addActiveBoomerang(toolId, this);
+        }
+    }
+
+    @Override
+    public void onRemovedFromWorld() {
+        if (world != null && !world.isRemote && !toolId.isEmpty()) {
+            Boomerang.removeActiveBoomerang(toolId, this);
+        }
+        super.onRemovedFromWorld();
     }
 
     @Override

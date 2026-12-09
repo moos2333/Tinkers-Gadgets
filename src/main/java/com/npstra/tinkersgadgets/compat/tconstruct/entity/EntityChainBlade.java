@@ -465,6 +465,17 @@ public class EntityChainBlade extends EntityProjectileBase {
         baseDamage = compound.getDouble("TG_BaseDamage");
         toolId = compound.getString("TG_ToolId");
         weaponUuid = compound.getString("TG_WeaponUuid");
+        if (world != null && !world.isRemote && !toolId.isEmpty()) {
+            ChainBlade.addActiveChainBlade(toolId, this);
+        }
+    }
+
+    @Override
+    public void onRemovedFromWorld() {
+        if (world != null && !world.isRemote && !toolId.isEmpty()) {
+            ChainBlade.removeActiveChainBlade(toolId, this);
+        }
+        super.onRemovedFromWorld();
     }
 
     @Override
