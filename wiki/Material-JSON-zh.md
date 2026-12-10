@@ -37,6 +37,24 @@ config/tinkersgadgets/materials/
 
 数值会经过校验。未知字段被忽略；字段超出范围会导致该文件报错并输出日志警告，不会应用任何属性。所有字段均可省略。
 
+| 文件夹 | 字段 | 有效范围 |
+|---|---|---|
+| `fuel_tank` | `maxFuel` | 1 到 1000000 |
+| `fuel_tank` | `heatCapacity` | 1 到 100000 |
+| `fuel_tank` | `efficiency` | 0.1 到 2.0 |
+| `heat_ray_emitter` | `chargeTime` | 0.5 到 3600.0 |
+| `heat_ray_emitter` | `power` | 0.001 到 100.0 |
+| `chain` | `maxBounces` | 1 到 10 |
+| `chain` | `bounceRange` | 1.0 到 6.0 |
+| `chain` | `ammoBonus` | 0 到 999 |
+| `chain` | `speedRate` | -0.99 到 1.0 |
+| `chain` | `comboBonus` | -0.09 到 0.1 |
+| `barrel` | `ammoBonus` | -5 到 10 |
+| `barrel` | `rangedDamage` | 0.01 到 10.0 |
+| `barrel` | `durabilityBonus` | 0 到 9999 |
+
+落在范围内的数值一定会按你写的原样生效。
+
 示例：
 
 ```json

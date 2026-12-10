@@ -73,7 +73,7 @@ public class HeatRayGun extends TinkerToolCore {
         int threshold = toolTag.hasKey("heatCapacity") ? toolTag.getInteger("heatCapacity") : 10;
         float efficiency = toolTag.hasKey("fuelEfficiency") ? toolTag.getFloat("fuelEfficiency") : 1.0f;
         float power = toolTag.hasKey("powerMultiplier") ? toolTag.getFloat("powerMultiplier") : 1.0f;
-        int chargeTicks = toolTag.hasKey("chargeTime") ? toolTag.getInteger("chargeTime") : 30;
+        int chargeTicks = getChargeTicks(stack);
         int fuel = itemTag.hasKey("Fuel") ? itemTag.getInteger("Fuel") : 0;
         int shots = itemTag.hasKey("ShotCount") ? itemTag.getInteger("ShotCount") : 0;
 

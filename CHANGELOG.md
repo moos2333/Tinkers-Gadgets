@@ -3,7 +3,14 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.16] - Unreleased
+## [0.7.17] - Unreleased
+
+### Fixed
+- Material JSON files now accept the exact lowest value of a field, such as an efficiency of 0.1, which was refused before.
+- Material JSON values outside the range the game can actually use are now reported in the log instead of being silently adjusted to something else.
+- The heat ray gun now shows its real fire rate, so a Rapid upgrade that the gun cannot fully use is no longer counted as if it were always active.
+
+## [0.7.16] - 2026-12-09
 
 ### Fixed
 - Boomerangs and chain blades left in unloaded chunks count towards the limit on how many can be in flight at once again, so that limit no longer resets when you travel away and come back.

@@ -9,6 +9,17 @@ import com.npstra.tinkersgadgets.compat.tconstruct.parts.ChainPartType;
 import java.util.List;
 
 public class ChainMaterialStats extends AbstractMaterialStats {
+    public static final int MIN_MAX_BOUNCES = 1;
+    public static final int MAX_MAX_BOUNCES = 10;
+    public static final float MIN_BOUNCE_RANGE = 1.0f;
+    public static final float MAX_BOUNCE_RANGE = 6.0f;
+    public static final int MIN_AMMO_BONUS = 0;
+    public static final int MAX_AMMO_BONUS = 999;
+    public static final float MIN_SPEED_RATE = -0.99f;
+    public static final float MAX_SPEED_RATE = 1.0f;
+    public static final float MIN_COMBO_BONUS = -0.09f;
+    public static final float MAX_COMBO_BONUS = 0.1f;
+
     public static final ChainMaterialStats UNKNOWN = new ChainMaterialStats(3, 4.0f, 0, 0.0f, 0.0f);
     public final int maxBounces;
     public final float bounceRange;
@@ -18,11 +29,11 @@ public class ChainMaterialStats extends AbstractMaterialStats {
 
     public ChainMaterialStats(int maxBounces, float bounceRange, int ammoBonus, float speedRate, float comboBonus) {
         super(ChainPartType.CHAIN);
-        this.maxBounces = Math.max(1, Math.min(10, maxBounces));
-        this.bounceRange = Math.max(1.0f, Math.min(6.0f, bounceRange));
-        this.ammoBonus = Math.max(0, Math.min(999, ammoBonus));
-        this.speedRate = Math.max(-0.99f, Math.min(1.0f, speedRate));
-        this.comboBonus = Math.max(-0.09f, Math.min(0.1f, comboBonus));
+        this.maxBounces = Math.max(MIN_MAX_BOUNCES, Math.min(MAX_MAX_BOUNCES, maxBounces));
+        this.bounceRange = Math.max(MIN_BOUNCE_RANGE, Math.min(MAX_BOUNCE_RANGE, bounceRange));
+        this.ammoBonus = Math.max(MIN_AMMO_BONUS, Math.min(MAX_AMMO_BONUS, ammoBonus));
+        this.speedRate = Math.max(MIN_SPEED_RATE, Math.min(MAX_SPEED_RATE, speedRate));
+        this.comboBonus = Math.max(MIN_COMBO_BONUS, Math.min(MAX_COMBO_BONUS, comboBonus));
     }
 
     private String formatPercent(String locKey, float value) {

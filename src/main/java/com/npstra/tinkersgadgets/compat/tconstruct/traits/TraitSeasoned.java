@@ -23,7 +23,7 @@ public class TraitSeasoned extends AbstractTrait {
 
     @Override
     public int onToolDamage(ItemStack tool, int damage, int newDamage, EntityLivingBase entity) {
-        if (entity.world.isRemote) return newDamage;
+        if (entity == null || entity.world.isRemote) return newDamage;
         if (newDamage <= 0) return newDamage;
         NBTTagCompound tag = TinkerUtil.getModifierTag(tool, getModifierIdentifier());
         int stacks = tag.getInteger(TAG_STACKS);

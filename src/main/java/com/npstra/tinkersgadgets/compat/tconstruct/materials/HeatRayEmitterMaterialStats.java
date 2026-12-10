@@ -9,14 +9,19 @@ import com.npstra.tinkersgadgets.compat.tconstruct.parts.HeatRayEmitterPartType;
 import java.util.List;
 
 public class HeatRayEmitterMaterialStats extends AbstractMaterialStats {
+    public static final float MIN_CHARGE_TIME = 0.5f;
+    public static final float MAX_CHARGE_TIME = 3600.0f;
+    public static final float MIN_POWER = 0.001f;
+    public static final float MAX_POWER = 100.0f;
+
     public static final HeatRayEmitterMaterialStats UNKNOWN = new HeatRayEmitterMaterialStats(1.5f, 1.0f);
     public final float chargeTime;
     public final float power;
 
     public HeatRayEmitterMaterialStats(float chargeTime, float power) {
         super(HeatRayEmitterPartType.HEAT_RAY_EMITTER);
-        this.chargeTime = Math.max(0.5f, chargeTime);
-        this.power = Math.max(0.001f, power);
+        this.chargeTime = Math.max(MIN_CHARGE_TIME, Math.min(MAX_CHARGE_TIME, chargeTime));
+        this.power = Math.max(MIN_POWER, Math.min(MAX_POWER, power));
     }
 
     @Override

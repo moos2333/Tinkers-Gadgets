@@ -400,6 +400,10 @@ public class EntityBoomerang extends EntityProjectileBase {
     }
 
     private void bounceOffBlock(RayTraceResult hit) {
+        if (hit.sideHit == null) {
+            beginReturn();
+            return;
+        }
         switch (hit.sideHit.getAxis()) {
             case X:
                 motionX = -motionX;

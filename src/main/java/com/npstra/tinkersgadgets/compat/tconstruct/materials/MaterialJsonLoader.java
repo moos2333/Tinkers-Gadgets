@@ -243,10 +243,14 @@ public final class MaterialJsonLoader {
             return fallback;
         }
         double value = requireNumber(element, key).getAsDouble();
-        if (!Double.isFinite(value) || value < min || value > max) {
+        if (!Double.isFinite(value)) {
+            throw new JsonParseException(key + " must be a finite number");
+        }
+        float parsed = (float) value;
+        if (parsed < min || parsed > max) {
             throw new JsonParseException(key + " must be between " + min + " and " + max);
         }
-        return (float) value;
+        return parsed;
     }
 
     @FunctionalInterface
@@ -264,30 +268,41 @@ public final class MaterialJsonLoader {
             return new FuelTankMaterialStats(
                     readInt(json, "maxFuel", 1, 1000000, old.maxFuel),
                     readInt(json, "heatCapacity", 1, 100000, old.heatCapacity),
-                    readFloat(json, "efficiency", 0.1f, 2.0f, old.efficiency));
+                    readFloat(json, "efficiency", FuelTankMaterialStats.MIN_EFFICIENCY,
+                            FuelTankMaterialStats.MAX_EFFICIENCY, old.efficiency));
         }),
         HEAT_RAY_EMITTER("heat_ray_emitter", HeatRayEmitterPartType.HEAT_RAY_EMITTER,
                 HeatRayEmitterMaterialStats.UNKNOWN, (json, base) -> {
             HeatRayEmitterMaterialStats old = (HeatRayEmitterMaterialStats) base;
             return new HeatRayEmitterMaterialStats(
-                    readFloat(json, "chargeTime", 0.05f, 3600.0f, old.chargeTime),
-                    readFloat(json, "power", 0.01f, 100.0f, old.power));
+                    readFloat(json, "chargeTime", HeatRayEmitterMaterialStats.MIN_CHARGE_TIME,
+                            HeatRayEmitterMaterialStats.MAX_CHARGE_TIME, old.chargeTime),
+                    readFloat(json, "power", HeatRayEmitterMaterialStats.MIN_POWER,
+                            HeatRayEmitterMaterialStats.MAX_POWER, old.power));
         }),
         CHAIN("chain", ChainPartType.CHAIN, ChainMaterialStats.UNKNOWN, (json, base) -> {
             ChainMaterialStats old = (ChainMaterialStats) base;
             return new ChainMaterialStats(
-                    readInt(json, "maxBounces", 0, 100, old.maxBounces),
-                    readFloat(json, "bounceRange", 0.0f, 100.0f, old.bounceRange),
-                    readInt(json, "ammoBonus", -10000, 10000, old.ammoBonus),
-                    readFloat(json, "speedRate", -100.0f, 100.0f, old.speedRate),
-                    readFloat(json, "comboBonus", -100.0f, 100.0f, old.comboBonus));
+                    readInt(json, "maxBounces", ChainMaterialStats.MIN_MAX_BOUNCES,
+                            ChainMaterialStats.MAX_MAX_BOUNCES, old.maxBounces),
+                    readFloat(json, "bounceRange", ChainMaterialStats.MIN_BOUNCE_RANGE,
+                            ChainMaterialStats.MAX_BOUNCE_RANGE, old.bounceRange),
+                    readInt(json, "ammoBonus", ChainMaterialStats.MIN_AMMO_BONUS,
+                            ChainMaterialStats.MAX_AMMO_BONUS, old.ammoBonus),
+                    readFloat(json, "speedRate", ChainMaterialStats.MIN_SPEED_RATE,
+                            ChainMaterialStats.MAX_SPEED_RATE, old.speedRate),
+                    readFloat(json, "comboBonus", ChainMaterialStats.MIN_COMBO_BONUS,
+                            ChainMaterialStats.MAX_COMBO_BONUS, old.comboBonus));
         }),
         BARREL("barrel", GunBarrelPartType.GUN_BARREL, GunBarrelMaterialStats.UNKNOWN, (json, base) -> {
             GunBarrelMaterialStats old = (GunBarrelMaterialStats) base;
             return new GunBarrelMaterialStats(
-                    readInt(json, "ammoBonus", -10000, 10000, old.ammoBonus),
-                    readFloat(json, "rangedDamage", 0.01f, 100.0f, old.rangedDamage),
-                    readInt(json, "durabilityBonus", -100000, 100000, old.durabilityBonus));
+                    readInt(json, "ammoBonus", GunBarrelMaterialStats.MIN_AMMO_BONUS,
+                            GunBarrelMaterialStats.MAX_AMMO_BONUS, old.ammoBonus),
+                    readFloat(json, "rangedDamage", GunBarrelMaterialStats.MIN_RANGED_DAMAGE,
+                            GunBarrelMaterialStats.MAX_RANGED_DAMAGE, old.rangedDamage),
+                    readInt(json, "durabilityBonus", GunBarrelMaterialStats.MIN_DURABILITY_BONUS,
+                            GunBarrelMaterialStats.MAX_DURABILITY_BONUS, old.durabilityBonus));
         });
 
         private final String folder;

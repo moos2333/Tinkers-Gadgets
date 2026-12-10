@@ -14,6 +14,13 @@ public class GunBarrelMaterialStats extends AbstractMaterialStats {
     private static final String LOC_DAMAGE = "stat.gun_barrel.damage";
     private static final String LOC_DURABILITY = "stat.gun_barrel.durability";
 
+    public static final int MIN_AMMO_BONUS = -5;
+    public static final int MAX_AMMO_BONUS = 10;
+    public static final float MIN_RANGED_DAMAGE = 0.01f;
+    public static final float MAX_RANGED_DAMAGE = 10.0f;
+    public static final int MIN_DURABILITY_BONUS = 0;
+    public static final int MAX_DURABILITY_BONUS = 9999;
+
     public static final GunBarrelMaterialStats UNKNOWN = new GunBarrelMaterialStats(0, 1.0f, 0);
 
     public final int ammoBonus;
@@ -22,9 +29,9 @@ public class GunBarrelMaterialStats extends AbstractMaterialStats {
 
     public GunBarrelMaterialStats(int ammoBonus, float rangedDamage, int durabilityBonus) {
         super(GunBarrelPartType.GUN_BARREL);
-        this.ammoBonus = Math.max(-5, Math.min(10, ammoBonus));
-        this.rangedDamage = Math.max(0.01f, Math.min(10.0f, rangedDamage));
-        this.durabilityBonus = Math.max(0, Math.min(9999, durabilityBonus));
+        this.ammoBonus = Math.max(MIN_AMMO_BONUS, Math.min(MAX_AMMO_BONUS, ammoBonus));
+        this.rangedDamage = Math.max(MIN_RANGED_DAMAGE, Math.min(MAX_RANGED_DAMAGE, rangedDamage));
+        this.durabilityBonus = Math.max(MIN_DURABILITY_BONUS, Math.min(MAX_DURABILITY_BONUS, durabilityBonus));
     }
 
     @Override
