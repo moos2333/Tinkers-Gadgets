@@ -301,7 +301,7 @@ public class HeatRayGun extends TinkerToolCore {
         EntityLivingBase hitEntity = null;
         AxisAlignedBB checkBox = new AxisAlignedBB(eyePos, rayEnd).grow(0.5);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
-                e -> e != player);
+                e -> e != player && e.isEntityAlive());
         if (!targets.isEmpty()) {
             double closestDistSq = Double.MAX_VALUE;
             for (EntityLivingBase target : targets) {

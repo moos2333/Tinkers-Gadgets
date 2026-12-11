@@ -3,7 +3,12 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.17] - Unreleased
+## [0.7.18] - Unreleased
+
+### Fixed
+- The heat ray gun no longer loses its damage when a dead body is in its path, it now hits the first living target beyond the corpse.
+
+## [0.7.17] - 2026-12-11
 
 ### Fixed
 - Material JSON files now accept the exact lowest value of a field, such as an efficiency of 0.1, which was refused before.
