@@ -3,7 +3,12 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.18] - Unreleased
+## [0.7.19] - Unreleased
+
+### Fixed
+- Custom chain materials now apply their exact configured combo bonus, including negative values, instead of having large penalties reduced.
+
+## [0.7.18] - 2026-12-11
 
 ### Fixed
 - The heat ray gun no longer loses its damage when a dead body is in its path, it now hits the first living target beyond the corpse.

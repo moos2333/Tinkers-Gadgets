@@ -15,6 +15,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import slimeknights.tconstruct.library.entity.EntityProjectileBase;
 import slimeknights.tconstruct.library.utils.TagUtil;
+import com.npstra.tinkersgadgets.compat.tconstruct.materials.ChainMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.tools.ChainBlade;
 
 import javax.annotation.Nullable;
@@ -78,14 +79,14 @@ public class EntityChainBlade extends EntityProjectileBase {
                 this.bounceRange = Math.max(0.5f, bounceRange);
             }
             if (toolTag.hasKey("comboBonus")) {
-                this.comboBonus = Math.max(-0.05f, Math.min(0.1f, toolTag.getFloat("comboBonus")));
+                this.comboBonus = Math.max(ChainMaterialStats.MIN_COMBO_BONUS, Math.min(ChainMaterialStats.MAX_COMBO_BONUS, toolTag.getFloat("comboBonus")));
             } else {
-                this.comboBonus = Math.max(-0.05f, Math.min(0.1f, comboBonus));
+                this.comboBonus = Math.max(ChainMaterialStats.MIN_COMBO_BONUS, Math.min(ChainMaterialStats.MAX_COMBO_BONUS, comboBonus));
             }
         } else {
             this.maxBounces = Math.max(1, maxBounces);
             this.bounceRange = Math.max(0.5f, bounceRange);
-            this.comboBonus = Math.max(-0.05f, Math.min(0.1f, comboBonus));
+            this.comboBonus = Math.max(ChainMaterialStats.MIN_COMBO_BONUS, Math.min(ChainMaterialStats.MAX_COMBO_BONUS, comboBonus));
         }
         this.shootingEntity = shooter;
         this.shooterUuid = shooter.getUniqueID();
