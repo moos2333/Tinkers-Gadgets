@@ -6,7 +6,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ## [0.7.20] - Unreleased
 
 ### Changed
-- Green and blue slime can now be used for the heat ray emitter, offering a fast-charging, lower-damage option for the early game.
+- Green and blue slime can now be used for the heat ray emitter, adding two early-game emitter options with distinct stat trade-offs.
 - Prismarine crystal and nether brick gun barrels deal more damage than before.
 
 ### Fixed
