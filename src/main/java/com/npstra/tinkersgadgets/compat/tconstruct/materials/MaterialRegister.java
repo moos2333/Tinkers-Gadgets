@@ -96,7 +96,7 @@ public class MaterialRegister {
                     .stat(new ConnectorMaterialStats())
                     .stat(new GripMaterialStats())
                     .stat(new FuelTankMaterialStats(5000, 8, 0.95f))
-                    .stat(new GunBarrelMaterialStats(0, 1.1f, 0))
+                    .stat(new GunBarrelMaterialStats(0, 1.2f, 0))
                     .stat(new HeatRayEmitterMaterialStats(1.5f, 0.9f))
                     .trait(TraitsRegistry.SHATTER, CONNECTOR)
                     .trait(TraitsRegistry.CONDENSATION, FUEL_TANK)
@@ -109,7 +109,7 @@ public class MaterialRegister {
 
             new MaterialDef("netherbrick", 0x49282e, new ItemStack(Items.NETHERBRICK), Material.VALUE_Ingot)
                     .stat(new FuelTankMaterialStats(10000, 15, 1.0f))
-                    .stat(new GunBarrelMaterialStats(0, 0.8f, 0))
+                    .stat(new GunBarrelMaterialStats(0, 0.95f, 0))
                     .trait(TraitsRegistry.PRESSURIZED, FUEL_TANK, GUN_BARREL),
     };
 
