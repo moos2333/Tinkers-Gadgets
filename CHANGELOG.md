@@ -3,7 +3,12 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.19] - Unreleased
+## [0.7.20] - Unreleased
+
+### Fixed
+- The guide book's first page now counts all five modifiers instead of four.
+
+## [0.7.19] - 2026-12-12
 
 ### Changed
 - Custom fuel tank materials now accept efficiencies from 1% to 300%, up from 10% to 200%.
