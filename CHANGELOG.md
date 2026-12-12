@@ -5,6 +5,10 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ## [0.7.20] - Unreleased
 
+### Changed
+- Green and blue slime can now be used for the heat ray emitter, offering a fast-charging, lower-damage option for the early game.
+- Prismarine crystal and nether brick gun barrels deal more damage than before.
+
 ### Fixed
 - The guide book's first page now counts all five modifiers instead of four.
 

@@ -120,6 +120,7 @@ public class MaterialRegister {
                     .stat(new FuelTankMaterialStats(3000, 18, 0.7f))
                     .stat(new ChainMaterialStats(5, 3.0f, 35, 0.0f, 0.0f))
                     .stat(new GunBarrelMaterialStats(3, 0.8f, 350))
+                    .stat(new HeatRayEmitterMaterialStats(0.75f, 0.65f))
                     .trait(TraitsRegistry.BOUNCING, CONNECTOR)
                     .trait(TraitsRegistry.REBOUND, GRIP)
                     .trait(TraitsRegistry.CONDUCTION, FUEL_TANK, CHAIN, GUN_BARREL),
@@ -130,6 +131,7 @@ public class MaterialRegister {
                     .stat(new FuelTankMaterialStats(2000, 12, 1.3f))
                     .stat(new ChainMaterialStats(4, 5.0f, 20, 0.0f, 0.0f))
                     .stat(new GunBarrelMaterialStats(4, 0.75f, 200))
+                    .stat(new HeatRayEmitterMaterialStats(1.0f, 0.75f))
                     .trait(TraitsRegistry.DEFLECT, CONNECTOR)
                     .trait(TraitsRegistry.REBOUND, GRIP)
                     .trait(TraitsRegistry.CONDUCTION, FUEL_TANK, CHAIN, GUN_BARREL),
