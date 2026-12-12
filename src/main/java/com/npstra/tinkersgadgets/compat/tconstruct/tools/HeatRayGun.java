@@ -245,8 +245,8 @@ public class HeatRayGun extends TinkerToolCore {
     }
 
     private int getFuelCost(ItemStack stack) {
-        float efficiency = Math.max(0.05f, getFuelEfficiency(stack));
-        return (int) (BASE_FUEL_PER_SHOT / efficiency);
+        float efficiency = Math.max(FuelTankMaterialStats.MIN_EFFICIENCY, getFuelEfficiency(stack));
+        return Math.max(1, (int) (BASE_FUEL_PER_SHOT / efficiency));
     }
 
     private boolean reloadFuel(World world, EntityPlayer player, ItemStack stack, boolean stopHandOnFullOrFail) {

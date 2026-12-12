@@ -41,12 +41,12 @@ Values are validated. Unknown fields are ignored; an out-of-range value makes th
 |---|---|---|
 | `fuel_tank` | `maxFuel` | 1 to 1000000 |
 | `fuel_tank` | `heatCapacity` | 1 to 100000 |
-| `fuel_tank` | `efficiency` | 0.1 to 2.0 |
+| `fuel_tank` | `efficiency` | 0.01 to 3.0 |
 | `heat_ray_emitter` | `chargeTime` | 0.5 to 3600.0 |
 | `heat_ray_emitter` | `power` | 0.001 to 100.0 |
 | `chain` | `maxBounces` | 1 to 10 |
 | `chain` | `bounceRange` | 1.0 to 6.0 |
-| `chain` | `ammoBonus` | 0 to 999 |
+| `chain` | `ammoBonus` | -999 to 999 |
 | `chain` | `speedRate` | -0.99 to 1.0 |
 | `chain` | `comboBonus` | -0.09 to 0.1 |
 | `barrel` | `ammoBonus` | -5 to 10 |

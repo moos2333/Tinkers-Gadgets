@@ -9,8 +9,8 @@ import com.npstra.tinkersgadgets.compat.tconstruct.parts.FuelTankPartType;
 import java.util.List;
 
 public class FuelTankMaterialStats extends AbstractMaterialStats {
-    public static final float MIN_EFFICIENCY = 0.1f;
-    public static final float MAX_EFFICIENCY = 2.0f;
+    public static final float MIN_EFFICIENCY = 0.01f;
+    public static final float MAX_EFFICIENCY = 3.0f;
 
     public static final FuelTankMaterialStats UNKNOWN = new FuelTankMaterialStats(0, 0, 1.0f);
     public final int maxFuel;

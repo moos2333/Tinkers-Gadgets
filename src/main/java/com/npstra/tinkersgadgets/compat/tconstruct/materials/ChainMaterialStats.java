@@ -13,7 +13,7 @@ public class ChainMaterialStats extends AbstractMaterialStats {
     public static final int MAX_MAX_BOUNCES = 10;
     public static final float MIN_BOUNCE_RANGE = 1.0f;
     public static final float MAX_BOUNCE_RANGE = 6.0f;
-    public static final int MIN_AMMO_BONUS = 0;
+    public static final int MIN_AMMO_BONUS = -999;
     public static final int MAX_AMMO_BONUS = 999;
     public static final float MIN_SPEED_RATE = -0.99f;
     public static final float MAX_SPEED_RATE = 1.0f;

@@ -41,12 +41,12 @@ config/tinkersgadgets/materials/
 |---|---|---|
 | `fuel_tank` | `maxFuel` | 1 到 1000000 |
 | `fuel_tank` | `heatCapacity` | 1 到 100000 |
-| `fuel_tank` | `efficiency` | 0.1 到 2.0 |
+| `fuel_tank` | `efficiency` | 0.01 到 3.0 |
 | `heat_ray_emitter` | `chargeTime` | 0.5 到 3600.0 |
 | `heat_ray_emitter` | `power` | 0.001 到 100.0 |
 | `chain` | `maxBounces` | 1 到 10 |
 | `chain` | `bounceRange` | 1.0 到 6.0 |
-| `chain` | `ammoBonus` | 0 到 999 |
+| `chain` | `ammoBonus` | -999 到 999 |
 | `chain` | `speedRate` | -0.99 到 1.0 |
 | `chain` | `comboBonus` | -0.09 到 0.1 |
 | `barrel` | `ammoBonus` | -5 到 10 |

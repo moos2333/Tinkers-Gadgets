@@ -5,6 +5,10 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ## [0.7.19] - Unreleased
 
+### Changed
+- Custom fuel tank materials now accept efficiencies from 1% to 300%, up from 10% to 200%.
+- Chain link materials can now use negative ammo bonuses down to -999, lowering a tool's durability to a minimum of 1.
+
 ### Fixed
 - Custom chain materials now apply their exact configured combo bonus, including negative values, instead of having large penalties reduced.
 

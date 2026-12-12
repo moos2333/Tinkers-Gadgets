@@ -422,6 +422,7 @@ public class ChainBlade extends ProjectileCore {
         ProjectileNBT data = new ProjectileNBT(tag);
         data.accuracy = 0.9f;
         data.durability += stats.ammoBonus * 10;
+        data.durability = Math.max(1, data.durability);
         data.write(tag);
         return data;
     }
