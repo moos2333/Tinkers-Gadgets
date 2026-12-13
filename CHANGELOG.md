@@ -3,11 +3,16 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.20] - Unreleased
+## [0.7.21] - Unreleased
+
+### Changed
+- The popped chorus heat ray emitter pierces through up to three extra enemies at reduced damage, and popped chorus gains a fuel tank part carrying its echo trait.
+- Slime family heat ray emitter parts now use their own dedicated textures.
+
+## [0.7.20] - 2026-12-12
 
 ### Changed
 - Green and blue slime can now be used for the heat ray emitter, adding two early-game emitter options with distinct stat trade-offs.
-- The popped chorus heat ray emitter pierces through up to three extra enemies at reduced damage, and popped chorus gains a fuel tank part carrying its echo trait.
 - Prismarine crystal and nether brick gun barrels deal more damage than before.
 
 ### Fixed
