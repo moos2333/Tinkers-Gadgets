@@ -4,6 +4,7 @@ import com.npstra.tinkersgadgets.compat.tconstruct.parts.FuelTankPartType;
 import com.npstra.tinkersgadgets.compat.tconstruct.parts.HeatRayEmitterPartType;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.FuelTankMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.HeatRayEmitterMaterialStats;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitPiercing;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitPulse;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -39,6 +40,7 @@ import slimeknights.tconstruct.library.utils.ToolHelper;
 import slimeknights.tconstruct.tools.TinkerTools;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -208,6 +210,10 @@ public class HeatRayGun extends TinkerToolCore {
         return TinkerUtil.hasTrait(TagUtil.getTagSafe(stack), TraitPulse.ID);
     }
 
+    private boolean hasPiercingTrait(ItemStack stack) {
+        return TinkerUtil.hasTrait(TagUtil.getTagSafe(stack), TraitPiercing.ID);
+    }
+
     private float getPowerMultiplier(ItemStack stack) {
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
         if (toolTag != null && toolTag.hasKey("powerMultiplier")) return toolTag.getFloat("powerMultiplier");
@@ -298,43 +304,45 @@ public class HeatRayGun extends TinkerToolCore {
         Vec3d rayEnd = eyePos.add(lookVec.scale(MAX_RANGE));
         RayTraceResult hitBlock = world.rayTraceBlocks(eyePos, rayEnd, false, true, false);
         if (hitBlock != null) rayEnd = hitBlock.hitVec;
-        EntityLivingBase hitEntity = null;
         AxisAlignedBB checkBox = new AxisAlignedBB(eyePos, rayEnd).grow(0.5);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
                 e -> e != player && e.isEntityAlive());
-        if (!targets.isEmpty()) {
-            double closestDistSq = Double.MAX_VALUE;
-            for (EntityLivingBase target : targets) {
-                AxisAlignedBB entityBox = target.getEntityBoundingBox().grow(0.3);
-                RayTraceResult entityHit = entityBox.calculateIntercept(eyePos, rayEnd);
-                if (entityHit != null) {
-                    double distSq = eyePos.squareDistanceTo(entityHit.hitVec);
-                    if (distSq < closestDistSq) {
-                        closestDistSq = distSq;
-                        hitEntity = target;
-                    }
-                }
-            }
+        List<EntityLivingBase> hitTargets = new ArrayList<>();
+        List<Double> hitDistances = new ArrayList<>();
+        for (EntityLivingBase target : targets) {
+            AxisAlignedBB entityBox = target.getEntityBoundingBox().grow(0.3);
+            RayTraceResult entityHit = entityBox.calculateIntercept(eyePos, rayEnd);
+            if (entityHit == null) continue;
+            double distSq = eyePos.squareDistanceTo(entityHit.hitVec);
+            int insertIdx = 0;
+            while (insertIdx < hitDistances.size() && hitDistances.get(insertIdx) <= distSq) insertIdx++;
+            hitDistances.add(insertIdx, distSq);
+            hitTargets.add(insertIdx, target);
         }
         float power = getPowerMultiplier(stack);
         float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
-        float finalDamage = baseDamage * 2.0f * power;
-        if (hitEntity != null) {
-            IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
-            double currentAttack = attackAttr.getAttributeValue();
-            float cooldown = player.getCooledAttackStrength(0.5F);
-            float cooldownFactor = 0.2F + cooldown * cooldown * 0.8F;
-            float modifierAmount = (float)(finalDamage / cooldownFactor - currentAttack);
+        boolean piercing = hasPiercingTrait(stack);
+        int maxTargets = piercing ? 4 : 1;
+        int hitCount = Math.min(hitTargets.size(), maxTargets);
+        IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
+        double currentAttack = attackAttr.getAttributeValue();
+        float cooldown = player.getCooledAttackStrength(0.5F);
+        float cooldownFactor = 0.2F + cooldown * cooldown * 0.8F;
+        for (int i = 0; i < hitCount; i++) {
+            EntityLivingBase target = hitTargets.get(i);
+            float damage = baseDamage * 2.0f * power;
+            if (piercing) damage *= 1.0f - 0.25f * i;
+            float modifierAmount = (float)(damage / cooldownFactor - currentAttack);
             AttributeModifier damageMod = new AttributeModifier(DAMAGE_BONUS_UUID, "HeatRay damage bonus", modifierAmount, 0);
             attackAttr.removeModifier(damageMod);
             attackAttr.applyModifier(damageMod);
             try {
-                ToolHelper.attackEntity(stack, this, player, hitEntity);
+                ToolHelper.attackEntity(stack, this, player, target);
             } finally {
                 attackAttr.removeModifier(damageMod);
             }
-            hitEntity.setFire(4);
-            world.playSound(null, hitEntity.posX, hitEntity.posY, hitEntity.posZ,
+            target.setFire(4);
+            world.playSound(null, target.posX, target.posY, target.posZ,
                     SoundEvents.ENTITY_PLAYER_HURT_ON_FIRE, SoundCategory.PLAYERS, 0.7F, 0.9F);
         }
     }

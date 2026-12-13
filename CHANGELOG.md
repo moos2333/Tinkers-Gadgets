@@ -7,6 +7,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ### Changed
 - Green and blue slime can now be used for the heat ray emitter, adding two early-game emitter options with distinct stat trade-offs.
+- The popped chorus heat ray emitter pierces through up to three extra enemies at reduced damage, and popped chorus gains a fuel tank part carrying its echo trait.
 - Prismarine crystal and nether brick gun barrels deal more damage than before.
 
 ### Fixed

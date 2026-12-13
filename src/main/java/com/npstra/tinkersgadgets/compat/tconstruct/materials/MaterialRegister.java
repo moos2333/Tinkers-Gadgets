@@ -39,12 +39,13 @@ public class MaterialRegister {
             new MaterialDef("popped_chorus", 0xb78db7, new ItemStack(Items.CHORUS_FRUIT_POPPED), Material.VALUE_Ingot)
                     .stat(new ConnectorMaterialStats())
                     .stat(new GripMaterialStats())
+                    .stat(new FuelTankMaterialStats(8000, 10, 0.95f))
                     .stat(new HeatRayEmitterMaterialStats(1.5f, 0.95f))
                     .stat(new ChainMaterialStats(2, 2.0f, 0, 0.0f, 0.04f))
                     .stat(new GunBarrelMaterialStats(0, 1.1f, 0))
-                    .trait(TraitsRegistry.PIERCING, CONNECTOR)
-                    .trait(TinkerTraits.enderference, CONNECTOR, GRIP, HEAT_RAY_EMITTER, CHAIN, GUN_BARREL)
-                    .trait(TraitsRegistry.ECHO, GRIP, HEAT_RAY_EMITTER, CHAIN, GUN_BARREL),
+                    .trait(TraitsRegistry.PIERCING, CONNECTOR, HEAT_RAY_EMITTER)
+                    .trait(TinkerTraits.enderference, CONNECTOR, GRIP, HEAT_RAY_EMITTER, CHAIN, GUN_BARREL, FUEL_TANK)
+                    .trait(TraitsRegistry.ECHO, GRIP, CHAIN, GUN_BARREL, FUEL_TANK),
 
             new MaterialDef("nether_quartz", 0xe5dfd6, new ItemStack(Items.QUARTZ), Material.VALUE_Ingot)
                     .stat(new ConnectorMaterialStats())
