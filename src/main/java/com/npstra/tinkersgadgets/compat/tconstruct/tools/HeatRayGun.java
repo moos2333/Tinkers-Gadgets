@@ -326,12 +326,12 @@ public class HeatRayGun extends TinkerToolCore {
         int hitCount = Math.min(hitTargets.size(), maxTargets);
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
         double currentAttack = attackAttr.getAttributeValue();
-        float cooldown = player.getCooledAttackStrength(0.5F);
-        float cooldownFactor = 0.2F + cooldown * cooldown * 0.8F;
         for (int i = 0; i < hitCount; i++) {
             EntityLivingBase target = hitTargets.get(i);
             float damage = baseDamage * 2.0f * power;
             if (piercing) damage *= 1.0f - 0.25f * i;
+            float cooldown = player.getCooledAttackStrength(0.5F);
+            float cooldownFactor = 0.2F + cooldown * cooldown * 0.8F;
             float modifierAmount = (float)(damage / cooldownFactor - currentAttack);
             AttributeModifier damageMod = new AttributeModifier(DAMAGE_BONUS_UUID, "HeatRay damage bonus", modifierAmount, 0);
             attackAttr.removeModifier(damageMod);
