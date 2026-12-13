@@ -6,8 +6,8 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ## [0.7.21] - Unreleased
 
 ### Changed
-- The popped chorus heat ray emitter pierces through up to three extra enemies at reduced damage, and popped chorus gains a fuel tank part carrying its echo trait.
-- Slime family heat ray emitter parts now use their own dedicated textures.
+- The piercing trait now works on the heat ray gun, piercing through up to three extra enemies with each hit dealing less damage. The popped chorus heat ray emitter now uses it, and the echo trait has moved to the new popped chorus fuel tank part.
+- Redrew the slime series heat ray emitter part textures.
 
 ## [0.7.20] - 2026-12-12
 
