@@ -7,6 +7,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ### Changed
 - The Bouncy modifier now grants the boomerang 3 wall bounces per level (3/6/9), instead of a base bounce plus 2 per level.
+- The Conduction trait is now a general-purpose trait: it no longer adds extra heat to the heat ray gun, and its max damage bonus is +50% on all tools.
 
 ### Removed
 - Removed the Enduring trait. Existing tools that had it simply lose it, with no side effects.

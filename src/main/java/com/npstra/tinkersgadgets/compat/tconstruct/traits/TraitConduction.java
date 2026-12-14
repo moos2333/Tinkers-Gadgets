@@ -12,21 +12,16 @@ import slimeknights.tconstruct.library.utils.TagUtil;
 
 public class TraitConduction extends AbstractTrait {
 
-    private static final int MAX_STACKS_NORMAL = 5;
-    private static final int MAX_STACKS_HEATRAY = 10;
+    private static final int MAX_STACKS = 5;
     private static final float BONUS_PER_STACK = 0.10f;
     private static final int BURN_INTERVAL = 20;
     private static final int DECAY_INTERVAL = 100;
     private static final long RESET_THRESHOLD = 200;
-    private static final int OVERHEAT_DURATION = 100;
 
     private static final String KEY_STACKS = "conduction_stacks";
     private static final String KEY_LAST_CHANGE = "conduction_last_change";
-    private static final String TAG_HEAT_CAPACITY = "heatCapacity";
-    private static final String TAG_SHOT_COUNT = "ShotCount";
-    private static final String TAG_OVERHEAT_END = "OverheatEndTick";
 
-    public static final String ID = "conduction_heatraygun";
+    public static final String ID = "conduction";
 
     public TraitConduction() {
         super(ID, TextFormatting.GOLD);
@@ -63,8 +58,7 @@ public class TraitConduction extends AbstractTrait {
         if (player.isBurning()) {
             long gained = elapsed / BURN_INTERVAL;
             if (gained <= 0) return;
-            int max = isHeatRayGun(tool) ? MAX_STACKS_HEATRAY : MAX_STACKS_NORMAL;
-            stacks = (int) Math.min(max, stacks + gained);
+            stacks = (int) Math.min(MAX_STACKS, stacks + gained);
             tag.setInteger(KEY_STACKS, stacks);
             tag.setLong(KEY_LAST_CHANGE, now);
             TagUtil.setToolTag(tool, tag);
@@ -77,42 +71,5 @@ public class TraitConduction extends AbstractTrait {
             tag.setLong(KEY_LAST_CHANGE, now);
             TagUtil.setToolTag(tool, tag);
         }
-    }
-
-    @Override
-    public void afterHit(ItemStack tool, EntityLivingBase player, EntityLivingBase target,
-                         float damageDealt, boolean wasCritical, boolean wasHit) {
-        if (!wasHit || player.world.isRemote) return;
-        if (!player.isBurning()) return;
-        if (!isHeatRayGun(tool)) return;
-
-        NBTTagCompound root = tool.getTagCompound();
-        if (root == null) return;
-
-        int shotCount = root.getInteger(TAG_SHOT_COUNT);
-        int threshold = getHeatThreshold(tool);
-        if (threshold <= 0) return;
-
-        int newShotCount = shotCount + 1;
-        if (newShotCount >= threshold) {
-            root.setLong(TAG_OVERHEAT_END, player.world.getTotalWorldTime() + OVERHEAT_DURATION);
-            root.setInteger(TAG_SHOT_COUNT, 0);
-        } else {
-            root.setInteger(TAG_SHOT_COUNT, newShotCount);
-        }
-    }
-
-    private boolean isHeatRayGun(ItemStack tool) {
-        NBTTagCompound toolTag = TagUtil.getToolTag(tool);
-        return toolTag != null && toolTag.hasKey(TAG_HEAT_CAPACITY);
-    }
-
-    private int getHeatThreshold(ItemStack stack) {
-        NBTTagCompound toolTag = TagUtil.getToolTag(stack);
-        if (toolTag != null && toolTag.hasKey(TAG_HEAT_CAPACITY)) {
-            int threshold = toolTag.getInteger(TAG_HEAT_CAPACITY);
-            return threshold > 0 ? threshold : 10;
-        }
-        return 10;
     }
 }
