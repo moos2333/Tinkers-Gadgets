@@ -40,7 +40,7 @@ public class ModBouncy extends ModifierTrait {
         if (toolTag.hasKey("bounceRange")) {
             applyChainBlade(toolTag, modData.current);
         } else {
-            toolTag.setInteger(TAG_WALL_BOUNCES, 1 + modData.current * BOUNCES_PER_LEVEL / POINTS_PER_LEVEL);
+            toolTag.setInteger(TAG_WALL_BOUNCES, modData.current * BOUNCES_PER_LEVEL / POINTS_PER_LEVEL);
         }
         TagUtil.setToolTag(rootCompound, toolTag);
     }
