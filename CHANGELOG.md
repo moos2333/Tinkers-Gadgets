@@ -3,7 +3,7 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.23] - Unreleased
+## [0.7.23] - 2026-12-14
 
 ### Changed
 - The Bouncy modifier now grants the boomerang 3 wall bounces per level (3/6/9), instead of a base bounce plus 2 per level.
