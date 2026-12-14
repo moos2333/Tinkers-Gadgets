@@ -304,12 +304,12 @@ public class HeatRayGun extends TinkerToolCore {
         RayTraceResult hitBlock = world.rayTraceBlocks(eyePos, rayEnd, false, true, false);
         if (hitBlock != null) rayEnd = hitBlock.hitVec;
         spawnShotParticles(world, player, true);
-        spawnBeamParticles(world, player, rayEnd);
         AxisAlignedBB checkBox = new AxisAlignedBB(eyePos, rayEnd).grow(0.5);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
                 e -> e != player && e.isEntityAlive());
         List<EntityLivingBase> hitTargets = new ArrayList<>();
         List<Double> hitDistances = new ArrayList<>();
+        List<Vec3d> hitPoints = new ArrayList<>();
         for (EntityLivingBase target : targets) {
             AxisAlignedBB entityBox = target.getEntityBoundingBox().grow(0.3);
             RayTraceResult entityHit = entityBox.calculateIntercept(eyePos, rayEnd);
@@ -319,12 +319,15 @@ public class HeatRayGun extends TinkerToolCore {
             while (insertIdx < hitDistances.size() && hitDistances.get(insertIdx) <= distSq) insertIdx++;
             hitDistances.add(insertIdx, distSq);
             hitTargets.add(insertIdx, target);
+            hitPoints.add(insertIdx, entityHit.hitVec);
         }
         float power = getPowerMultiplier(stack);
         float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
         boolean piercing = hasPiercingTrait(stack);
         int maxTargets = piercing ? 4 : 1;
         int hitCount = Math.min(hitTargets.size(), maxTargets);
+        Vec3d beamEnd = hitCount > 0 ? hitPoints.get(hitCount - 1) : rayEnd;
+        spawnBeamParticles(world, player, beamEnd);
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
         double currentAttack = attackAttr.getAttributeValue();
         for (int i = 0; i < hitCount; i++) {
