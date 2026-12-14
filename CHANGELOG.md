@@ -3,6 +3,14 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.23] - Unreleased
+
+### Changed
+- The Bouncy modifier now grants the boomerang 3 wall bounces per level (3/6/9), instead of a base bounce plus 2 per level.
+
+### Removed
+- Removed the Enduring trait. Existing tools that had it simply lose it, with no side effects.
+
 ## [0.7.22] - 2026-12-14
 
 ### Changed
