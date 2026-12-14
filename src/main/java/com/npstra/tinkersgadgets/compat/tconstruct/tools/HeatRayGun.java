@@ -298,12 +298,13 @@ public class HeatRayGun extends TinkerToolCore {
     private void shootRay(World world, EntityPlayer player, ItemStack stack) {
         world.playSound(null, player.posX, player.posY, player.posZ,
                 SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1.0F, 1.0F);
-        spawnShotParticles(world, player, true);
         Vec3d eyePos = player.getPositionEyes(1.0F);
         Vec3d lookVec = player.getLookVec();
         Vec3d rayEnd = eyePos.add(lookVec.scale(MAX_RANGE));
         RayTraceResult hitBlock = world.rayTraceBlocks(eyePos, rayEnd, false, true, false);
         if (hitBlock != null) rayEnd = hitBlock.hitVec;
+        spawnShotParticles(world, player, true);
+        spawnBeamParticles(world, player, rayEnd);
         AxisAlignedBB checkBox = new AxisAlignedBB(eyePos, rayEnd).grow(0.5);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
                 e -> e != player && e.isEntityAlive());
@@ -350,21 +351,22 @@ public class HeatRayGun extends TinkerToolCore {
     private void spawnShotParticles(World world, EntityPlayer player, boolean fired) {
         if (!(world instanceof WorldServer)) return;
         WorldServer server = (WorldServer) world;
+        Vec3d muzzlePos = player.getPositionEyes(1.0F).add(player.getLookVec().scale(1.5));
+        server.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, false,
+                muzzlePos.x, muzzlePos.y, muzzlePos.z, 4,
+                0.25D, 0.25D, 0.25D, 0.02D);
+        if (fired) {
+            server.spawnParticle(EnumParticleTypes.FLAME, false,
+                    muzzlePos.x, muzzlePos.y, muzzlePos.z, 2,
+                    0.25D, 0.25D, 0.25D, 0.02D);
+        }
+    }
+
+    private void spawnBeamParticles(World world, EntityPlayer player, Vec3d rayEnd) {
+        if (!(world instanceof WorldServer)) return;
+        WorldServer server = (WorldServer) world;
         Vec3d eyePos = player.getPositionEyes(1.0F);
         Vec3d lookVec = player.getLookVec();
-        Vec3d muzzlePos = eyePos.add(lookVec.scale(1.5));
-        if (!fired) {
-            server.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, false,
-                    muzzlePos.x, muzzlePos.y, muzzlePos.z, 4,
-                    0.25D, 0.25D, 0.25D, 0.02D);
-            return;
-        }
-        server.spawnParticle(EnumParticleTypes.FLAME, false,
-                muzzlePos.x, muzzlePos.y, muzzlePos.z, 2,
-                0.25D, 0.25D, 0.25D, 0.02D);
-        Vec3d rayEnd = eyePos.add(lookVec.scale(MAX_RANGE));
-        RayTraceResult hitBlock = world.rayTraceBlocks(eyePos, rayEnd, false, true, false);
-        if (hitBlock != null) rayEnd = hitBlock.hitVec;
         double distance = eyePos.distanceTo(rayEnd);
         int steps = Math.max(1, (int) (distance * 0.8));
         for (int i = 0; i <= steps; i++) {
