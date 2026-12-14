@@ -14,7 +14,7 @@ public class ModBouncy extends ModifierTrait {
 
     private static final int MAX_LEVEL = 3;
     private static final int POINTS_PER_LEVEL = 20;
-    private static final int POINTS_PER_BOUNCE = 10;
+    private static final int BOUNCES_PER_LEVEL = 3;
     private static final float RANGE_PER_POINT = 0.025F;
     private static final int POINTS_FOR_EXTRA_BOUNCE = 60;
 
@@ -40,7 +40,7 @@ public class ModBouncy extends ModifierTrait {
         if (toolTag.hasKey("bounceRange")) {
             applyChainBlade(toolTag, modData.current);
         } else {
-            toolTag.setInteger(TAG_WALL_BOUNCES, 1 + modData.current / POINTS_PER_BOUNCE);
+            toolTag.setInteger(TAG_WALL_BOUNCES, 1 + modData.current * BOUNCES_PER_LEVEL / POINTS_PER_LEVEL);
         }
         TagUtil.setToolTag(rootCompound, toolTag);
     }
