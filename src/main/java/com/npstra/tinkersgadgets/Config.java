@@ -63,7 +63,7 @@ public class Config {
                 new String[0],
                 "List of trait IDs to prevent materials from obtaining. "
                         + "Examples: fracture_boomerang, bouncing_boomerang, vortex_throwingknife, "
-                        + "ebb_chainblade, seasoned_chainblade, pressurized_heatraygun. "
+                        + "ebb_chainblade, pressurized_heatraygun. "
                         + "See the guide book for the full list.");
 
         enableModifierOverlays = config.getBoolean("enableModifierOverlays", "client", false,
