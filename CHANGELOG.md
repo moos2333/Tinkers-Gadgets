@@ -3,7 +3,12 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.21] - Unreleased
+## [0.7.22] - 2026-12-14
+
+### Changed
+- The heat ray beam now ends at the last enemy it hits instead of continuing behind them.
+
+## [0.7.21] - 2026-12-13
 
 ### Changed
 - The piercing trait now works on the heat ray gun, piercing through up to three extra enemies with each hit dealing less damage.
