@@ -25,6 +25,11 @@ public class HeatRayEmitterMaterialStats extends AbstractMaterialStats {
     }
 
     @Override
+    public String getLocalizedName() {
+        return Util.translate("item.tinkersgadgets.heat_ray_emitter.name");
+    }
+
+    @Override
     public List<String> getLocalizedInfo() {
         int chargePercent = Math.round((1.5f / chargeTime - 1.0f) * 100);
         int powerPercent = Math.round((power - 1.0f) * 100);

@@ -36,6 +36,11 @@ public class ChainMaterialStats extends AbstractMaterialStats {
         this.comboBonus = Math.max(MIN_COMBO_BONUS, Math.min(MAX_COMBO_BONUS, comboBonus));
     }
 
+    @Override
+    public String getLocalizedName() {
+        return Util.translate("item.tinkersgadgets.chain.name");
+    }
+
     private String formatPercent(String locKey, float value) {
         String sign = value >= 0 ? "+" : "-";
         String percent = String.format("%.0f", Math.abs(value * 100));

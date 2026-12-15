@@ -15,12 +15,17 @@ public class ConnectorMaterialStats extends AbstractMaterialStats {
     }
 
     @Override
+    public String getLocalizedName() {
+        return Util.translate("item.tinkersgadgets.connector.name");
+    }
+
+    @Override
     public List<String> getLocalizedInfo() {
-        return ImmutableList.of(TextFormatting.GRAY + Util.translate("stat.connector.none"));
+        return ImmutableList.of(TextFormatting.GRAY + Util.translate("stat.part.none"));
     }
 
     @Override
     public List<String> getLocalizedDesc() {
-        return ImmutableList.of(Util.translate("stat.connector.desc"));
+        return ImmutableList.of(Util.translate("stat.part.traits_only"));
     }
 }

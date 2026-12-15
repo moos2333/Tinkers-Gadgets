@@ -25,6 +25,11 @@ public class FuelTankMaterialStats extends AbstractMaterialStats {
     }
 
     @Override
+    public String getLocalizedName() {
+        return Util.translate("item.tinkersgadgets.fuel_tank.name");
+    }
+
+    @Override
     public List<String> getLocalizedInfo() {
         int effPercent = Math.round((efficiency - 1.0f) * 100);
 

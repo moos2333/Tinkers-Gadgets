@@ -35,6 +35,11 @@ public class GunBarrelMaterialStats extends AbstractMaterialStats {
     }
 
     @Override
+    public String getLocalizedName() {
+        return Util.translate("item.tinkersgadgets.gun_barrel.name");
+    }
+
+    @Override
     public List<String> getLocalizedInfo() {
         return ImmutableList.of(
                 formatAmmo(LOC_AMMO + ".name", ammoBonus),
