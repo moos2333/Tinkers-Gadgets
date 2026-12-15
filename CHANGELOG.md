@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.24] - 2026-12-15
+
+### Changed
+- The magma slime fuel tank now has the Conduction trait again.
+
 ## [0.7.23] - 2026-12-14
 
 ### Changed

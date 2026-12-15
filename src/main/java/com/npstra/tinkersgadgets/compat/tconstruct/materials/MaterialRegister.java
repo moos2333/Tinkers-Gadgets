@@ -145,7 +145,7 @@ public class MaterialRegister {
                     .stat(new HeatRayEmitterMaterialStats(2.0f, 1.5f))
                     .stat(new GunBarrelMaterialStats(1, 1.5f, 150))
                     .trait(TraitsRegistry.BOUNCING, CONNECTOR)
-                    .trait(TraitsRegistry.CONDUCTION, CONNECTOR, GRIP)
+                    .trait(TraitsRegistry.CONDUCTION, CONNECTOR, GRIP, FUEL_TANK)
                     .trait(TraitsRegistry.REBOUND, GRIP)
                     .trait(TraitsRegistry.KINETIC, CHAIN),
 
