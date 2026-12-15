@@ -53,6 +53,7 @@ public class MaterialRegister {
                     .stat(new FuelTankMaterialStats(20000, 10, 1.0f))
                     .stat(new ChainMaterialStats(1, 1.0f, 0, 0.0f, 0.03f))
                     .stat(new GunBarrelMaterialStats(-2, 1.0f, 0))
+                    .stat(new HeatRayEmitterMaterialStats(2.0f, 1.5f))
                     .trait(TraitsRegistry.TRAUMA),
 
             new MaterialDef("shulker_shell", 0x976997, new ItemStack(Items.SHULKER_SHELL), Material.VALUE_Ingot)

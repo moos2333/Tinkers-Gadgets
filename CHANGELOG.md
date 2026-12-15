@@ -3,10 +3,13 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.25] - Unreleased
+## [0.7.25] - 2026-12-15
 
 ### Changed
 - The magma slime heat ray emitter now charges 25% faster, with its power bonus reduced from +50% to +40%.
+
+### Added
+- Nether quartz can now be used for the heat ray emitter. It inherits the slow, hard-hitting role the magma slime emitter gave up, and its Trauma trait rewards consecutive hits on the same target.
 
 ## [0.7.24] - 2026-12-15
 
