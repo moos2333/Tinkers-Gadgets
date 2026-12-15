@@ -6,7 +6,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ## [0.7.25] - Unreleased
 
 ### Changed
-- The magma slime heat ray emitter now charges 25% faster, with its power bonus reduced from +50% to +25%.
+- The magma slime heat ray emitter now charges 25% faster, with its power bonus reduced from +50% to +40%.
 
 ## [0.7.24] - 2026-12-15
 
