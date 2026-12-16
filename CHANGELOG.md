@@ -3,7 +3,7 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.26] - Unreleased
+## [0.7.26] - 2026-12-16
 
 ### Added
 - The Pistol Sword can now be reloaded manually: sneak-right-click loads bullets, consuming gunpowder plus iron nuggets, spider eyes, or prismarine shards (one pair per bullet).
