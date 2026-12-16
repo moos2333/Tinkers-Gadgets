@@ -8,6 +8,9 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ### Added
 - The Pistol Sword can now be reloaded manually: sneak-right-click loads bullets, consuming gunpowder plus iron nuggets, spider eyes, or prismarine shards (one pair per bullet).
 
+### Changed
+- Polished the tool descriptions in the guide book.
+
 ## [0.7.25] - 2026-12-15
 
 ### Changed
