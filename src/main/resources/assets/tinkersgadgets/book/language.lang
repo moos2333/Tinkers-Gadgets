@@ -17,10 +17,10 @@ materials.chain=Chain Link
 materials.gun_barrel=Gun Barrel
 
 // Tool pages
-tools.boomerang.text=A throwing weapon that fetches itself—throw, let it work, catch it on the way home.\nCharge and release to throw. The Clasp decides its flight plan: glass seeks out enemies, chorus pierces through, shulker shell gathers drops, redstone works blocks, blue slime knocks arrows aside.
+tools.boomerang.text=A throwing weapon that fetches itself.\nCharge and release to throw. The Clasp decides its flight plan: glass seeks out enemies, chorus pierces through, shulker shell gathers drops, redstone works blocks, blue slime knocks arrows aside.
 tools.throwing_knife.text=A light blade made to be thrown.\nA short charge throws one; sneaking throws three. The Grip grants each material its own effect: slime bounces blades back for pickup, prismarine pulls enemies together, quartz stacks damage hit after hit.
 tools.heat_ray_gun.text=Burns solid fuel into a focused ray of heat.\nRight-click to fire; sneak + right-click refuels it. The Fuel Tank sets capacity, the Emitter charge speed and damage. Push it past its heat limit and it will refuse to fire until it has cooled down.
-tools.chain_blade.text=A length of chain on a handle, ricocheting between enemies and hauling them back to you.\nA charged throw sweeps the area; sneak + right-click unleashes an empowered sweep. The Chain Link sets bounce count, spare ammo and combo speed.
+tools.chain_blade.text=A length of chain on a handle, ricocheting between enemies and hauling them back to you.\nA charged throw sweeps the area; sneak + right-click unleashes an empowered sweep. The Chain Link sets bounce count, flight speed, combo bonus and extra durability.
 tools.pistol_sword.text=A pistol and a sword in one package—melee hits gather bullets, right-click fires the loaded one.\nSneak-right-click reloads: gunpowder plus an iron nugget, spider eye, or prismarine shard per bullet.\nThe Gun Barrel sets ammo and ranged damage; in melee, rely on the Sword Blade.
 
 // Modifier pages
