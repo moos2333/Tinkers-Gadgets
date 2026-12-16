@@ -11,6 +11,9 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ### Changed
 - Polished the tool descriptions in the guide book.
 
+### Fixed
+- The heat ray gun no longer puffs smoke at the muzzle when firing normally.
+
 ## [0.7.25] - 2026-12-15
 
 ### Changed

@@ -355,12 +355,13 @@ public class HeatRayGun extends TinkerToolCore {
         if (!(world instanceof WorldServer)) return;
         WorldServer server = (WorldServer) world;
         Vec3d muzzlePos = player.getPositionEyes(1.0F).add(player.getLookVec().scale(1.5));
-        server.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, false,
-                muzzlePos.x, muzzlePos.y, muzzlePos.z, 4,
-                0.25D, 0.25D, 0.25D, 0.02D);
         if (fired) {
             server.spawnParticle(EnumParticleTypes.FLAME, false,
                     muzzlePos.x, muzzlePos.y, muzzlePos.z, 2,
+                    0.25D, 0.25D, 0.25D, 0.02D);
+        } else {
+            server.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, false,
+                    muzzlePos.x, muzzlePos.y, muzzlePos.z, 4,
                     0.25D, 0.25D, 0.25D, 0.02D);
         }
     }
