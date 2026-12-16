@@ -6,8 +6,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EnumCreatureAttribute;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.EnumAction;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ActionResult;
@@ -16,6 +18,7 @@ import net.minecraft.util.EntityDamageSource;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.RayTraceResult;
@@ -54,6 +57,10 @@ public class PistolSword extends TinkerToolCore {
 
     private static final float LIFESTEAL_HEAL_BASE = 2.0f;
     private static final float LIFESTEAL_HEAL_UNDEAD = 1.0f;
+
+    private static final Item RELOAD_MATERIAL_NORMAL = Items.IRON_NUGGET;
+    private static final Item RELOAD_MATERIAL_POISON = Items.SPIDER_EYE;
+    private static final Item RELOAD_MATERIAL_PIERCE = Items.BONE;
 
     public static final String KEY_MAX_AMMO = "pistolSwordMaxAmmo";
     public static final String KEY_AMMO = "pistolSwordAmmo";
@@ -162,6 +169,12 @@ public class PistolSword extends TinkerToolCore {
         ItemStack stack = player.getHeldItem(hand);
         if (ToolHelper.isBroken(stack)) {
             return new ActionResult<>(EnumActionResult.FAIL, stack);
+        }
+        if (player.isSneaking()) {
+            if (world.isRemote) {
+                return new ActionResult<>(EnumActionResult.SUCCESS, stack);
+            }
+            return reload(stack, player, world);
         }
         if (player.getCooldownTracker().hasCooldown(stack.getItem())) {
             return new ActionResult<>(EnumActionResult.FAIL, stack);
@@ -297,6 +310,58 @@ public class PistolSword extends TinkerToolCore {
         newAmmo[0] = type;
         System.arraycopy(current, 0, newAmmo, 1, current.length);
         setAmmo(stack, newAmmo);
+    }
+
+    private ActionResult<ItemStack> reload(ItemStack stack, EntityPlayer player, World world) {
+        int capacity = getCapacity(stack);
+        int loaded = 0;
+        while (getAmmo(stack).length < capacity) {
+            int powderSlot = findItem(player, Items.GUNPOWDER);
+            if (powderSlot < 0) break;
+            int materialSlot = findReloadMaterial(player);
+            if (materialSlot < 0) break;
+            Item material = player.inventory.mainInventory.get(materialSlot).getItem();
+            player.inventory.decrStackSize(powderSlot, 1);
+            player.inventory.decrStackSize(materialSlot, 1);
+            collectAmmo(stack, ammoTypeOf(material));
+            loaded++;
+            world.playSound(null, player.posX, player.posY, player.posZ,
+                    SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.PLAYERS, 0.5F, 1.4F);
+        }
+        if (loaded == 0) {
+            world.playSound(null, player.posX, player.posY, player.posZ,
+                    SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.PLAYERS, 0.8F, 1.2F);
+            return new ActionResult<>(EnumActionResult.FAIL, stack);
+        }
+        return new ActionResult<>(EnumActionResult.SUCCESS, stack);
+    }
+
+    private static int findItem(EntityPlayer player, Item item) {
+        NonNullList<ItemStack> inventory = player.inventory.mainInventory;
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack slot = inventory.get(i);
+            if (!slot.isEmpty() && slot.getItem() == item) return i;
+        }
+        return -1;
+    }
+
+    private static int findReloadMaterial(EntityPlayer player) {
+        NonNullList<ItemStack> inventory = player.inventory.mainInventory;
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack slot = inventory.get(i);
+            if (slot.isEmpty()) continue;
+            Item item = slot.getItem();
+            if (item == RELOAD_MATERIAL_NORMAL || item == RELOAD_MATERIAL_POISON || item == RELOAD_MATERIAL_PIERCE) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static byte ammoTypeOf(Item item) {
+        if (item == RELOAD_MATERIAL_POISON) return AMMO_POISON;
+        if (item == RELOAD_MATERIAL_PIERCE) return AMMO_PIERCE;
+        return AMMO_NORMAL;
     }
 
     private byte[] getAmmo(ItemStack stack) {

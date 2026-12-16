@@ -21,7 +21,7 @@ tools.boomerang.text=A thrown weapon that comes back on its own.\nCharge and rel
 tools.throwing_knife.text=A light blade made to be thrown.\nA short charge throws one; sneaking throws three. The Grip decides what they do: slime bounces blades for pickup, prismarine groups enemies, quartz stacks damage.
 tools.heat_ray_gun.text=Burns solid fuel into a focused ray of heat.\nRight-click to fire; sneak + right-click refuels it. The Fuel Tank sets capacity, the Emitter charge speed and damage. Run it too hot and it needs a break.
 tools.chain_blade.text=A chain on a handle that ricochets between enemies and drags them in.\nA charged throw sweeps the area; sneak + right-click empowers it. The Chain Link sets bounces, spare ammo and combo speed.
-tools.pistol_sword.text=Two weapons in one. Slash in melee to gather bullets; right-click fires the loaded one.\nThe Gun Barrel sets ammo and ranged damage. For melee, trust the Sword Blade.
+tools.pistol_sword.text=Two weapons in one. Slash in melee to gather bullets; right-click fires the loaded one.\nSneak-right-click reloads: gunpowder plus an iron nugget, spider eye, or bone per bullet.\nThe Gun Barrel sets ammo and ranged damage. For melee, trust the Sword Blade.
 
 // Modifier pages
 modifiers.capacity_heatraygun.text=Bigger walls, bigger rooms. Everything fits, the rent is free, and nothing feels heavier for it.
