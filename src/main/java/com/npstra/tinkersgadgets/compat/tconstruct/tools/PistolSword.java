@@ -60,7 +60,7 @@ public class PistolSword extends TinkerToolCore {
 
     private static final Item RELOAD_MATERIAL_NORMAL = Items.IRON_NUGGET;
     private static final Item RELOAD_MATERIAL_POISON = Items.SPIDER_EYE;
-    private static final Item RELOAD_MATERIAL_PIERCE = Items.BONE;
+    private static final Item RELOAD_MATERIAL_PIERCE = Items.PRISMARINE_SHARD;
 
     public static final String KEY_MAX_AMMO = "pistolSwordMaxAmmo";
     public static final String KEY_AMMO = "pistolSwordAmmo";
