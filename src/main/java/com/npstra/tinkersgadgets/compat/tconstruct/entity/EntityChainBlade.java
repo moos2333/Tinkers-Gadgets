@@ -381,25 +381,6 @@ public class EntityChainBlade extends EntityProjectileBase {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public void setDead() {
-        if (!world.isRemote && !deadHandled) {
-            deadHandled = true;
-            if (!toolId.isEmpty()) {
-                ChainBlade.removeActiveChainBlade(toolId, this);
-            }
-            if (!weaponUuid.isEmpty() && shooter != null && totalHitCount > 0) {
-                ItemStack actual = findActualWeapon();
-                if (!actual.isEmpty()) {
-                    int charge = getCharge(actual);
-                    charge = Math.min(ChainBlade.getMaxCharge(actual), charge + totalHitCount);
-                    setCharge(actual, charge);
-                }
-            }
-        }
-        super.setDead();
-    }
-
     private int getCharge(ItemStack stack) {
         NBTTagCompound tag = stack.getTagCompound();
         if (tag == null) {
@@ -473,8 +454,21 @@ public class EntityChainBlade extends EntityProjectileBase {
 
     @Override
     public void onRemovedFromWorld() {
-        if (world != null && !world.isRemote && !toolId.isEmpty()) {
-            ChainBlade.removeActiveChainBlade(toolId, this);
+        if (world != null && !world.isRemote) {
+            if (!toolId.isEmpty()) {
+                ChainBlade.removeActiveChainBlade(toolId, this);
+            }
+            if (isDead && !deadHandled) {
+                deadHandled = true;
+                if (!weaponUuid.isEmpty() && shooter != null && totalHitCount > 0) {
+                    ItemStack actual = findActualWeapon();
+                    if (!actual.isEmpty()) {
+                        int charge = getCharge(actual);
+                        charge = Math.min(ChainBlade.getMaxCharge(actual), charge + totalHitCount);
+                        setCharge(actual, charge);
+                    }
+                }
+            }
         }
         super.onRemovedFromWorld();
     }
@@ -483,7 +477,6 @@ public class EntityChainBlade extends EntityProjectileBase {
     public void writeSpawnData(ByteBuf data) {
         super.writeSpawnData(data);
         ByteBufUtils.writeItemStack(data, weaponStack);
-        data.writeInt(shooter != null ? shooter.getEntityId() : -1);
         data.writeInt(maxBounces);
         data.writeFloat(bounceRange);
         data.writeFloat(comboBonus);
@@ -493,19 +486,20 @@ public class EntityChainBlade extends EntityProjectileBase {
         data.writeInt(totalHitCount);
         data.writeDouble(baseDamage);
         ByteBufUtils.writeUTF8String(data, weaponUuid);
+        boolean hasShooter = shooterUuid != null;
+        data.writeBoolean(hasShooter);
+        if (hasShooter) {
+            data.writeLong(shooterUuid.getMostSignificantBits());
+            data.writeLong(shooterUuid.getLeastSignificantBits());
+        }
     }
 
     @Override
     public void readSpawnData(ByteBuf data) {
         super.readSpawnData(data);
         this.weaponStack = ByteBufUtils.readItemStack(data);
-        int shooterId = data.readInt();
-        if (shooterId != -1 && world != null) {
-            Entity entity = world.getEntityByID(shooterId);
-            if (entity instanceof EntityPlayer) {
-                this.shooter = (EntityPlayer) entity;
-                this.shootingEntity = entity;
-            }
+        if (shootingEntity instanceof EntityPlayer) {
+            this.shooter = (EntityPlayer) shootingEntity;
         }
         maxBounces = data.readInt();
         bounceRange = data.readFloat();
@@ -516,5 +510,8 @@ public class EntityChainBlade extends EntityProjectileBase {
         totalHitCount = data.readInt();
         baseDamage = data.readDouble();
         weaponUuid = ByteBufUtils.readUTF8String(data);
+        if (data.readBoolean()) {
+            shooterUuid = new UUID(data.readLong(), data.readLong());
+        }
     }
 }
