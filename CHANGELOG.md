@@ -3,7 +3,7 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.27] - Unreleased
+## [0.7.27] - 2026-12-17
 
 ### Fixed
 - Chain blades no longer lose their charged hits when the world unloads them, such as on logout or chunk transitions.
