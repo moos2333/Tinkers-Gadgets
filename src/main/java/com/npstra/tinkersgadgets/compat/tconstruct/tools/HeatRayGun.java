@@ -138,8 +138,8 @@ public class HeatRayGun extends TinkerToolCore {
         ItemStack stack = playerIn.getHeldItem(handIn);
         if (ToolHelper.isBroken(stack)) return new ActionResult<>(EnumActionResult.FAIL, stack);
         NBTTagCompound itemTag = stack.getTagCompound();
-        if (itemTag == null) itemTag = new NBTTagCompound();
-        if (!itemTag.hasKey("Fuel")) {
+        if (!worldIn.isRemote && (itemTag == null || !itemTag.hasKey("Fuel"))) {
+            if (itemTag == null) itemTag = new NBTTagCompound();
             itemTag.setInteger("Fuel", 0);
             itemTag.setInteger("ShotCount", 0);
             stack.setTagCompound(itemTag);
