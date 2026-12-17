@@ -39,6 +39,7 @@ public class TraitShatter extends ProjectileModifierTrait implements IBoomerangT
     @Override
     public void onUpdate(ItemStack tool, World world, Entity entity, int itemSlot, boolean isSelected) {
         if (world.isRemote || !isSelected) return;
+        if (world.getTotalWorldTime() % 10L != 0L) return;
         ModLuck luck = getLuckModifier();
         if (luck == null) return;
         int targetLevel = luck.getLuckLevel(tool);
