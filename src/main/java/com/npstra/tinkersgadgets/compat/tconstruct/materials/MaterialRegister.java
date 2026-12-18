@@ -35,7 +35,7 @@ public class MaterialRegister {
                     .stat(new HeatRayEmitterMaterialStats(1.0f, 0.6f))
                     .stat(new GunBarrelMaterialStats(-3, 1.1f, 0))
                     .trait(TraitsRegistry.FRACTURE, CONNECTOR)
-                    .trait(TraitsRegistry.FOCUS, FUEL_TANK),
+                    .trait(TraitsRegistry.FOCUS, FUEL_TANK, HEAT_RAY_EMITTER),
 
             new MaterialDef("popped_chorus", 0xb78db7, new ItemStack(Items.CHORUS_FRUIT_POPPED), Material.VALUE_Ingot)
                     .stat(new ConnectorMaterialStats())
