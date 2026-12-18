@@ -32,6 +32,7 @@ public class MaterialRegister {
             new MaterialDef("glass", 0xD1F2EB, new ItemStack(Blocks.GLASS), Material.VALUE_Ingot)
                     .stat(new ConnectorMaterialStats())
                     .stat(new FuelTankMaterialStats(4000, 10, 0.8f))
+                    .stat(new HeatRayEmitterMaterialStats(1.0f, 0.8f))
                     .stat(new GunBarrelMaterialStats(-3, 1.1f, 0))
                     .trait(TraitsRegistry.FRACTURE, CONNECTOR)
                     .trait(TraitsRegistry.FOCUS, FUEL_TANK),
@@ -98,11 +99,12 @@ public class MaterialRegister {
                     .stat(new ConnectorMaterialStats())
                     .stat(new GripMaterialStats())
                     .stat(new FuelTankMaterialStats(5000, 8, 0.95f))
+                    .stat(new ChainMaterialStats(3, 4.5f, 0, 0.25f, 0.02f))
                     .stat(new GunBarrelMaterialStats(0, 1.2f, 0))
                     .stat(new HeatRayEmitterMaterialStats(1.5f, 0.9f))
                     .trait(TraitsRegistry.SHATTER, CONNECTOR)
                     .trait(TraitsRegistry.CONDENSATION, FUEL_TANK)
-                    .trait(TraitsRegistry.VORTEX, GRIP, GUN_BARREL, CONNECTOR, HEAT_RAY_EMITTER),
+                    .trait(TraitsRegistry.VORTEX, GRIP, GUN_BARREL, CONNECTOR, HEAT_RAY_EMITTER, CHAIN),
 
             new MaterialDef("brick", 0xb75a40, new ItemStack(Items.BRICK), Material.VALUE_Ingot)
                     .stat(new FuelTankMaterialStats(5000, 8, 0.9f))
