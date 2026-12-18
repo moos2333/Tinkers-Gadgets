@@ -150,7 +150,7 @@ public class MaterialRegister {
                     .trait(TraitsRegistry.BOUNCING, CONNECTOR)
                     .trait(TraitsRegistry.CONDUCTION, CONNECTOR, GRIP, FUEL_TANK)
                     .trait(TraitsRegistry.REBOUND, GRIP)
-                    .trait(TraitsRegistry.KINETIC, CHAIN),
+                    .trait(TraitsRegistry.EBB, CHAIN),
 
             new MaterialDef("iron")
                     .stat(new ConnectorMaterialStats())
@@ -174,8 +174,7 @@ public class MaterialRegister {
                     .stat(new ChainMaterialStats(4, 3.0f, 30, 0.75f, 0.01f))
                     .stat(new HeatRayEmitterMaterialStats(0.75f, 0.75f))
                     .stat(new GunBarrelMaterialStats(1, 1.15f, 300))
-                    .trait(TraitsRegistry.KINETIC, CONNECTOR, GRIP, GUN_BARREL)
-                    .trait(TraitsRegistry.EBB, CHAIN),
+                    .trait(TraitsRegistry.KINETIC, CONNECTOR, GRIP, GUN_BARREL, CHAIN),
     };
 
     private static boolean materialsInitialized = false;
