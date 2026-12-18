@@ -6,7 +6,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ## [0.7.28] - Unreleased
 
 ### Added
-- Glass can now be used for the heat ray emitter, a fast-charging option for early-game guns.
+- Glass can now be used for the heat ray emitter, a fast-charging alternative to iron.
 - Prismarine crystals can now be used for the chain link. Its Vortex trait pulls nearby enemies toward every hit.
 
 ## [0.7.27] - 2026-12-17

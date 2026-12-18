@@ -32,7 +32,7 @@ public class MaterialRegister {
             new MaterialDef("glass", 0xD1F2EB, new ItemStack(Blocks.GLASS), Material.VALUE_Ingot)
                     .stat(new ConnectorMaterialStats())
                     .stat(new FuelTankMaterialStats(4000, 10, 0.8f))
-                    .stat(new HeatRayEmitterMaterialStats(1.0f, 0.8f))
+                    .stat(new HeatRayEmitterMaterialStats(1.0f, 0.6f))
                     .stat(new GunBarrelMaterialStats(-3, 1.1f, 0))
                     .trait(TraitsRegistry.FRACTURE, CONNECTOR)
                     .trait(TraitsRegistry.FOCUS, FUEL_TANK),
