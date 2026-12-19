@@ -1,6 +1,5 @@
 package com.npstra.tinkersgadgets.compat.tconstruct.traits;
 
-import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityChainBlade;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityTameable;
@@ -31,7 +30,6 @@ public class TraitGuidance extends ProjectileModifierTrait {
     public void onProjectileUpdate(EntityProjectileBase projectile, World world, ItemStack toolStack) {
         if (projectile.ticksExisted < 2) return;
         if (projectile.isDead || projectile.defused) return;
-        if (projectile instanceof EntityChainBlade && ((EntityChainBlade) projectile).isReturning()) return;
         if (projectile.motionX == 0.0D && projectile.motionY == 0.0D && projectile.motionZ == 0.0D) return;
 
         Entity shooter = projectile.shootingEntity;

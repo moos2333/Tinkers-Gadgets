@@ -88,8 +88,8 @@ public class MaterialRegister {
                     .stat(new GripMaterialStats())
                     .stat(new ChainMaterialStats(2, 2.5f, 0, 0.0f, 0.0f))
                     .trait(TinkerTraits.enderference, CONNECTOR, GRIP, CHAIN)
-                    .trait(TraitsRegistry.BURST, CONNECTOR)
-                    .trait(TraitsRegistry.GUIDANCE, GRIP, CHAIN),
+                    .trait(TraitsRegistry.BURST, CONNECTOR, CHAIN)
+                    .trait(TraitsRegistry.GUIDANCE, GRIP),
 
             new MaterialDef("wool", 0xBFB5B5, new ItemStack(Blocks.WOOL), Material.VALUE_Ingot)
                     .stat(new ConnectorMaterialStats())

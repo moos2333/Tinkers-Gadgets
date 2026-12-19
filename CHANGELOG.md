@@ -9,7 +9,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 - Swapped the cobalt and magma slime chain link traits: cobalt chain links now grant Kinetic, while magma slime chain links grant Ebb.
 
 ### Added
-- Ender pearls can now be used for the chain link. Its Guidance trait steers the blade toward nearby enemies while in flight.
+- Ender pearls can now be used for the chain link, with Enderference and the Resonance trait that splashes damage to nearby enemies on every hit.
 
 ## [0.7.28] - 2026-12-18
 
