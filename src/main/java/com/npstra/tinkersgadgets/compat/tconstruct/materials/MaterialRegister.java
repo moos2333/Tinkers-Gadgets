@@ -86,7 +86,7 @@ public class MaterialRegister {
             new MaterialDef("enderpearl", 0x0A6E6E, new ItemStack(Items.ENDER_PEARL), Material.VALUE_Ingot)
                     .stat(new ConnectorMaterialStats())
                     .stat(new GripMaterialStats())
-                    .stat(new ChainMaterialStats(1, 1.5f, 0, 0.0f, 0.06f))
+                    .stat(new ChainMaterialStats(1, 1.0f, 0, 0.0f, 0.1f))
                     .trait(TinkerTraits.enderference, CONNECTOR, GRIP, CHAIN)
                     .trait(TraitsRegistry.BURST, CONNECTOR, CHAIN)
                     .trait(TraitsRegistry.GUIDANCE, GRIP),
