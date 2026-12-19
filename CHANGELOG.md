@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.29] - Unreleased
+
+### Changed
+- Swapped the cobalt and magma slime chain link traits: cobalt chain links now grant Kinetic, while magma slime chain links grant Ebb.
+
 ## [0.7.28] - 2026-12-18
 
 ### Added
