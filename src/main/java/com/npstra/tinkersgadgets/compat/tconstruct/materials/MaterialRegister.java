@@ -87,8 +87,10 @@ public class MaterialRegister {
                     .stat(new ConnectorMaterialStats())
                     .stat(new GripMaterialStats())
                     .stat(new ChainMaterialStats(1, 1.0f, 0, 0.0f, 0.1f))
-                    .trait(TinkerTraits.enderference, CONNECTOR, GRIP, CHAIN)
-                    .trait(TraitsRegistry.BURST, CONNECTOR, CHAIN)
+                    .stat(new FuelTankMaterialStats(8000, 10, 1.2f))
+                    .stat(new HeatRayEmitterMaterialStats(1.75f, 1.3f))
+                    .trait(TinkerTraits.enderference, CONNECTOR, GRIP, CHAIN, HEAT_RAY_EMITTER)
+                    .trait(TraitsRegistry.BURST, CONNECTOR, CHAIN, FUEL_TANK)
                     .trait(TraitsRegistry.GUIDANCE, GRIP),
 
             new MaterialDef("wool", 0xBFB5B5, new ItemStack(Blocks.WOOL), Material.VALUE_Ingot)
