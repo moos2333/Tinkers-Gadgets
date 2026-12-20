@@ -6,8 +6,8 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ## [0.7.30] - 2026-12-20
 
 ### Added
-- Ender pearls can now be used for the heat ray emitter: 30% more damage, 14% slower to charge, with Enderference.
-- Ender pearls can now be used for the fuel tank: 8000 fuel, 20% better fuel efficiency, 10 shots per overheat cycle, with Resonance.
+- Ender pearls can now be used for the heat ray emitter, with Enderference.
+- Ender pearls can now be used for the fuel tank, with Resonance.
 - The pistol sword now shows the spiderbane and webbed modifier overlays from Tinkers' Construct.
 
 ## [0.7.29] - 2026-12-19
