@@ -47,6 +47,7 @@ public class ModifierRegister {
         registerVanillaOverlay(TinkerModifiers.modFiery, "fiery");
         registerVanillaOverlay(TinkerModifiers.modBeheading, "beheading");
         registerVanillaOverlay(TinkerModifiers.modNecrotic, "necrotic");
+        registerVanillaOverlay(TinkerModifiers.modBaneOfArthopods, "bane_of_arthopods");
     }
 
     @SideOnly(Side.CLIENT)
