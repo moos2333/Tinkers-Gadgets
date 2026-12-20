@@ -3,6 +3,13 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.30] - 2026-12-20
+
+### Added
+- Ender pearls can now be used for the heat ray emitter. It is slow to charge but hits harder than iron, charges faster than nether quartz, and carries Enderference.
+- Ender pearls can now be used for the fuel tank, with above-average fuel efficiency and the Resonance trait.
+- The pistol sword now shows the spiderbane and webbed modifier overlays from Tinkers' Construct.
+
 ## [0.7.29] - 2026-12-19
 
 ### Changed
