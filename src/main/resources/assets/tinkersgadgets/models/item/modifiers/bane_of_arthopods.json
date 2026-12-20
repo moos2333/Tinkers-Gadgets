@@ -1,5 +1,6 @@
 {
     "textures": {
-        "pistol_sword": "tconstruct:items/broadsword/mod_bane_spider"
+        "pistol_sword": "tconstruct:items/broadsword/mod_bane_spider",
+        "heat_ray_gun": "tconstruct:items/scythe/mod_bane_spider"
     }
 }
