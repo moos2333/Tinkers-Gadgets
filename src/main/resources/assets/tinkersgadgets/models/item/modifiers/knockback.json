@@ -1,5 +1,6 @@
 {
     "textures": {
+        "pistol_sword": "tconstruct:items/hatchet/mod_knockback",
         "throwing_knife": "tinkersgadgets:items/tools/throwing_knife/modifiers/mod_knockback"
     }
 }
