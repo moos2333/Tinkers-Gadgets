@@ -6,10 +6,8 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ## [0.7.31] - 2026-12-21
 
 ### Added
-- Ender pearls can now be used for the gun barrel, with Enderference and Burst.
-- The throwing knife now shows the knockback and spiderbane modifier overlays.
-- The heat ray gun, boomerang, and chain blade now show the spiderbane modifier overlay.
-- The pistol sword now shows the knockback modifier overlay.
+- Ender pearls can now be used for the gun barrel, with Enderference and Resonance.
+- More modifier overlays are now adapted: the throwing knife shows knockback and spiderbane, the heat ray gun, boomerang, and chain blade show spiderbane, and the pistol sword shows knockback.
 
 ## [0.7.30] - 2026-12-20
 
