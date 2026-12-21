@@ -48,6 +48,7 @@ public class ModifierRegister {
         registerVanillaOverlay(TinkerModifiers.modBeheading, "beheading");
         registerVanillaOverlay(TinkerModifiers.modNecrotic, "necrotic");
         registerVanillaOverlay(TinkerModifiers.modBaneOfArthopods, "bane_of_arthopods");
+        registerVanillaOverlay(TinkerModifiers.modKnockback, "knockback");
         registerVanillaOverlay(TinkerModifiers.modWebbed, "webbed");
     }
 
