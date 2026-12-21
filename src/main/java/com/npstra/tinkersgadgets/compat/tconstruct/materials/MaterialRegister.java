@@ -89,7 +89,7 @@ public class MaterialRegister {
                     .stat(new ChainMaterialStats(1, 1.0f, 0, 0.0f, 0.1f))
                     .stat(new FuelTankMaterialStats(8000, 10, 1.2f))
                     .stat(new HeatRayEmitterMaterialStats(1.75f, 1.25f))
-                    .stat(new GunBarrelMaterialStats(1, 1.3f, 0))
+                    .stat(new GunBarrelMaterialStats(0, 1.25f, 0))
                     .trait(TinkerTraits.enderference, CONNECTOR, GRIP, CHAIN, HEAT_RAY_EMITTER, FUEL_TANK, GUN_BARREL)
                     .trait(TraitsRegistry.BURST, CONNECTOR, CHAIN, HEAT_RAY_EMITTER, FUEL_TANK, GUN_BARREL)
                     .trait(TraitsRegistry.GUIDANCE, GRIP),
