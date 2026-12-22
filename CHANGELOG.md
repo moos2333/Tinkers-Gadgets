@@ -3,6 +3,13 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.32] - 2026-12-22
+
+### Added
+- The boomerang, chain blade, and heat ray gun now show the knockback modifier overlay.
+- The chain blade now shows the webbed modifier overlay.
+- The throwing knife now shows the smite modifier overlay.
+
 ## [0.7.31] - 2026-12-21
 
 ### Added
