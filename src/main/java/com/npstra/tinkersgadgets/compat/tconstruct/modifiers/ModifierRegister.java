@@ -49,6 +49,7 @@ public class ModifierRegister {
         registerVanillaOverlay(TinkerModifiers.modNecrotic, "necrotic");
         registerVanillaOverlay(TinkerModifiers.modBaneOfArthopods, "bane_of_arthopods");
         registerVanillaOverlay(TinkerModifiers.modKnockback, "knockback");
+        registerVanillaOverlay(TinkerModifiers.modSmite, "smite");
         registerVanillaOverlay(TinkerModifiers.modWebbed, "webbed");
     }
 
