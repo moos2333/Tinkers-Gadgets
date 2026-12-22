@@ -4,6 +4,6 @@
         "chain_blade": "tconstruct:items/arrow/mod_bane_spider",
         "heat_ray_gun": "tconstruct:items/scythe/mod_bane_spider",
         "boomerang": "tconstruct:items/arrow/mod_bane_spider",
-        "throwing_knife": "tinkersgadgets:items/tools/throwing_knife/modifiers/mod_bane_of_arthopods"
+        "throwing_knife": "tinkersgadgets:items/tools/throwing_knife/modifiers/mod_bane_spider"
     }
 }

@@ -1,5 +1,6 @@
 {
     "textures": {
-        "pistol_sword": "tconstruct:items/cleaver/mod_web"
+        "pistol_sword": "tconstruct:items/cleaver/mod_web",
+        "chain_blade": "tconstruct:items/crossbow/mod_web"
     }
 }
