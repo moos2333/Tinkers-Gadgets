@@ -270,7 +270,7 @@ public class PistolSword extends TinkerToolCore {
                 target.hurtResistantTime = 0;
                 ChainBlade.attackWithTraits(stack, player, target, null, damage * DRAGON_DAMAGE_RATIO);
                 target.setFire(DRAGON_FIRE_TICKS);
-                spawnHitParticles(world, target, particleFor(fired));
+                spawnHitParticles(world, target, particleFor(fired), 0.4D);
             }
         } else {
             ChainBlade.attackWithTraits(stack, player, targets.get(0), null, damage);
@@ -301,15 +301,6 @@ public class PistolSword extends TinkerToolCore {
 
         for (int i = 0; i < 6; i++) {
             spawnServerParticle(world, EnumParticleTypes.SMOKE_NORMAL,
-                    muzzle.x + (world.rand.nextDouble() - 0.5) * 0.4,
-                    muzzle.y + (world.rand.nextDouble() - 0.5) * 0.4,
-                    muzzle.z + (world.rand.nextDouble() - 0.5) * 0.4,
-                    look.x * 0.15,
-                    0.02,
-                    look.z * 0.15);
-        }
-        for (int i = 0; i < 2; i++) {
-            spawnServerParticle(world, EnumParticleTypes.FLAME,
                     muzzle.x + (world.rand.nextDouble() - 0.5) * 0.2,
                     muzzle.y + (world.rand.nextDouble() - 0.5) * 0.2,
                     muzzle.z + (world.rand.nextDouble() - 0.5) * 0.2,
@@ -319,18 +310,30 @@ public class PistolSword extends TinkerToolCore {
         }
     }
 
+    private static final float POISON_COLOR_R = 0.0F;
+    private static final float POISON_COLOR_G = 0.3F;
+    private static final float POISON_COLOR_B = 0.0F;
+
     private void spawnHitParticles(World world, EntityLivingBase target, EnumParticleTypes type) {
+        spawnHitParticles(world, target, type, 1.0D);
+    }
+
+    private void spawnHitParticles(World world, EntityLivingBase target, EnumParticleTypes type, double motionScale) {
         double cx = target.posX;
         double cy = target.posY + target.height * 0.5D;
         double cz = target.posZ;
         for (int i = 0; i < 10; i++) {
-            spawnServerParticle(world, type,
-                    cx + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D,
-                    cy + (world.rand.nextDouble() - 0.5D) * target.height * 0.5D,
-                    cz + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D,
-                    (world.rand.nextDouble() - 0.5D) * 0.1D,
-                    0.05D,
-                    (world.rand.nextDouble() - 0.5D) * 0.1D);
+            double px = cx + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D;
+            double py = cy + (world.rand.nextDouble() - 0.5D) * target.height * 0.5D;
+            double pz = cz + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D;
+            if (type == EnumParticleTypes.SPELL_MOB) {
+                spawnServerParticle(world, type, px, py, pz, POISON_COLOR_R, POISON_COLOR_G, POISON_COLOR_B);
+            } else {
+                spawnServerParticle(world, type, px, py, pz,
+                        (world.rand.nextDouble() - 0.5D) * 0.1D * motionScale,
+                        0.05D * motionScale,
+                        (world.rand.nextDouble() - 0.5D) * 0.1D * motionScale);
+            }
         }
     }
 
@@ -341,7 +344,7 @@ public class PistolSword extends TinkerToolCore {
 
     private static EnumParticleTypes particleFor(byte ammoType) {
         switch (ammoType) {
-            case AMMO_POISON: return EnumParticleTypes.SPELL;
+            case AMMO_POISON: return EnumParticleTypes.SPELL_MOB;
             case AMMO_PIERCE: return EnumParticleTypes.CRIT_MAGIC;
             case AMMO_FROST: return EnumParticleTypes.SNOWBALL;
             case AMMO_DRAGON: return EnumParticleTypes.FLAME;
