@@ -27,6 +27,7 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 import slimeknights.tconstruct.library.Util;
 import slimeknights.tconstruct.library.materials.Material;
 import slimeknights.tconstruct.library.tinkering.Category;
@@ -299,7 +300,7 @@ public class PistolSword extends TinkerToolCore {
         Vec3d muzzle = eye.add(look.scale(1.2));
 
         for (int i = 0; i < 6; i++) {
-            world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL,
+            spawnServerParticle(world, EnumParticleTypes.SMOKE_NORMAL,
                     muzzle.x + (world.rand.nextDouble() - 0.5) * 0.4,
                     muzzle.y + (world.rand.nextDouble() - 0.5) * 0.4,
                     muzzle.z + (world.rand.nextDouble() - 0.5) * 0.4,
@@ -308,7 +309,7 @@ public class PistolSword extends TinkerToolCore {
                     look.z * 0.15);
         }
         for (int i = 0; i < 2; i++) {
-            world.spawnParticle(EnumParticleTypes.FLAME,
+            spawnServerParticle(world, EnumParticleTypes.FLAME,
                     muzzle.x + (world.rand.nextDouble() - 0.5) * 0.2,
                     muzzle.y + (world.rand.nextDouble() - 0.5) * 0.2,
                     muzzle.z + (world.rand.nextDouble() - 0.5) * 0.2,
@@ -323,7 +324,7 @@ public class PistolSword extends TinkerToolCore {
         double cy = target.posY + target.height * 0.5D;
         double cz = target.posZ;
         for (int i = 0; i < 10; i++) {
-            world.spawnParticle(type,
+            spawnServerParticle(world, type,
                     cx + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D,
                     cy + (world.rand.nextDouble() - 0.5D) * target.height * 0.5D,
                     cz + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D,
@@ -331,6 +332,11 @@ public class PistolSword extends TinkerToolCore {
                     0.05D,
                     (world.rand.nextDouble() - 0.5D) * 0.1D);
         }
+    }
+
+    private static void spawnServerParticle(World world, EnumParticleTypes type, double x, double y, double z, double vx, double vy, double vz) {
+        if (!(world instanceof WorldServer)) return;
+        ((WorldServer) world).spawnParticle(type, false, x, y, z, 1, vx, vy, vz, 1.0D);
     }
 
     private static EnumParticleTypes particleFor(byte ammoType) {
