@@ -3,6 +3,17 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.33] - 2026-12-23
+
+### Added
+- The pistol sword gains frost bullets and dragon breath bullets, reloaded with snowballs and fire charges alongside gunpowder. Frost bullets deal extra damage to fire-immune targets and chill the next melee attack, while dragon breath bullets pierce and ignite every target along the shot path and set the next melee attack on fire.
+
+### Changed
+- The ender pearl gun barrel now grants a smaller ranged damage bonus.
+
+### Fixed
+- Pistol sword shots now hit enemies in the order they actually stand along the aim.
+
 ## [0.7.32] - 2026-12-22
 
 ### Added
