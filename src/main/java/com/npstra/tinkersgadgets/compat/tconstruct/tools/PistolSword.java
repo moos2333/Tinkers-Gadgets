@@ -200,9 +200,6 @@ public class PistolSword extends TinkerToolCore {
         byte[] ammo = getAmmo(stack);
 
         if (world.isRemote) {
-            if (ammo.length > 0) {
-                spawnMuzzleParticles(world, player);
-            }
             return new ActionResult<>(EnumActionResult.SUCCESS, stack);
         }
 
@@ -232,6 +229,7 @@ public class PistolSword extends TinkerToolCore {
     private void fireShot(World world, EntityPlayer player, ItemStack stack, byte fired) {
         world.playSound(null, player.posX, player.posY, player.posZ,
                 SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 0.5F, 1.8F);
+        spawnMuzzleParticles(world, player);
 
         Vec3d eye = player.getPositionEyes(1.0F);
         Vec3d look = player.getLookVec();
@@ -253,24 +251,29 @@ public class PistolSword extends TinkerToolCore {
                 damage *= POISON_RANGED_BONUS;
             }
             ChainBlade.attackWithTraits(stack, player, hit, null, damage);
+            spawnHitParticles(world, hit, particleFor(fired));
         } else if (fired == AMMO_PIERCE) {
             EntityLivingBase hit = targets.get(0);
             hit.hurtResistantTime = 0;
             hit.attackEntityFrom(buildPierceDamage(player), damage);
+            spawnHitParticles(world, hit, particleFor(fired));
         } else if (fired == AMMO_FROST) {
             EntityLivingBase hit = targets.get(0);
             if (hit.isImmuneToFire()) {
                 damage *= FROST_RANGED_BONUS;
             }
             ChainBlade.attackWithTraits(stack, player, hit, null, damage);
+            spawnHitParticles(world, hit, particleFor(fired));
         } else if (fired == AMMO_DRAGON) {
             for (EntityLivingBase target : targets) {
                 target.hurtResistantTime = 0;
                 ChainBlade.attackWithTraits(stack, player, target, null, damage * DRAGON_DAMAGE_RATIO);
                 target.setFire(DRAGON_FIRE_TICKS);
+                spawnHitParticles(world, target, particleFor(fired));
             }
         } else {
             ChainBlade.attackWithTraits(stack, player, targets.get(0), null, damage);
+            spawnHitParticles(world, targets.get(0), particleFor(fired));
         }
     }
 
@@ -312,6 +315,31 @@ public class PistolSword extends TinkerToolCore {
                     look.x * 0.05,
                     0.01,
                     look.z * 0.05);
+        }
+    }
+
+    private void spawnHitParticles(World world, EntityLivingBase target, EnumParticleTypes type) {
+        double cx = target.posX;
+        double cy = target.posY + target.height * 0.5D;
+        double cz = target.posZ;
+        for (int i = 0; i < 10; i++) {
+            world.spawnParticle(type,
+                    cx + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D,
+                    cy + (world.rand.nextDouble() - 0.5D) * target.height * 0.5D,
+                    cz + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D,
+                    (world.rand.nextDouble() - 0.5D) * 0.1D,
+                    0.05D,
+                    (world.rand.nextDouble() - 0.5D) * 0.1D);
+        }
+    }
+
+    private static EnumParticleTypes particleFor(byte ammoType) {
+        switch (ammoType) {
+            case AMMO_POISON: return EnumParticleTypes.SPELL;
+            case AMMO_PIERCE: return EnumParticleTypes.CRIT_MAGIC;
+            case AMMO_FROST: return EnumParticleTypes.SNOWBALL;
+            case AMMO_DRAGON: return EnumParticleTypes.FLAME;
+            default: return EnumParticleTypes.CRIT;
         }
     }
 
