@@ -40,8 +40,8 @@ import slimeknights.tconstruct.tools.TinkerTools;
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
+import java.util.TreeMap;
 
 public class PistolSword extends TinkerToolCore {
 
@@ -279,14 +279,15 @@ public class PistolSword extends TinkerToolCore {
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
                 e -> e != player && e.isEntityAlive());
 
-        List<EntityLivingBase> hits = new ArrayList<>();
+        TreeMap<Double, EntityLivingBase> hits = new TreeMap<>();
         for (EntityLivingBase target : targets) {
             RayTraceResult result = target.getEntityBoundingBox().grow(0.3).calculateIntercept(eye, end);
             if (result == null) continue;
-            hits.add(target);
+            double dist = result.hitVec.squareDistanceTo(eye);
+            while (hits.containsKey(dist)) dist += 1.0E-7D;
+            hits.put(dist, target);
         }
-        hits.sort(Comparator.comparingDouble(target -> eye.squareDistanceTo(target.getPositionVector())));
-        return hits;
+        return new ArrayList<>(hits.values());
     }
 
     private void spawnMuzzleParticles(World world, EntityPlayer player) {
