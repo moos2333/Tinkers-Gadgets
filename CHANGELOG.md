@@ -7,6 +7,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ### Added
 - The pistol sword gains frost bullets and dragon breath bullets, reloaded with snowballs and fire charges alongside gunpowder. Frost bullets deal extra damage to fire-immune targets and chill the next melee attack, while dragon breath bullets pierce and ignite every target along the shot path and set the next melee attack on fire.
+- The pistol sword now emits muzzle flash and impact particles that match the loaded bullet type.
 
 ### Changed
 - The ender pearl gun barrel now grants a smaller ranged damage bonus.
