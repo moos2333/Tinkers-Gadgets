@@ -7,11 +7,13 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EnumCreatureAttribute;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
+import net.minecraft.init.MobEffects;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntityDamageSource;
@@ -36,7 +38,9 @@ import slimeknights.tconstruct.library.utils.ToolHelper;
 import slimeknights.tconstruct.tools.TinkerTools;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 public class PistolSword extends TinkerToolCore {
@@ -46,12 +50,18 @@ public class PistolSword extends TinkerToolCore {
     public static final byte AMMO_POISON = 1;
     public static final byte AMMO_PIERCE = 2;
     public static final byte AMMO_NORMAL = 3;
+    public static final byte AMMO_FROST = 4;
+    public static final byte AMMO_DRAGON = 5;
 
     public static final double BURST_RADIUS = 1.0;
 
     public static final double RANGE = 12.0;
     public static final float PIERCE_RATIO = 0.4f;
     public static final float POISON_RANGED_BONUS = 1.5f;
+    public static final float FROST_RANGED_BONUS = 1.5f;
+    public static final float DRAGON_DAMAGE_RATIO = 0.6f;
+    public static final int PENDING_DEBUFF_TICKS = 60;
+    public static final int DRAGON_FIRE_TICKS = 100;
     public static final int SHOT_COOLDOWN = 20;
     public static final double MAX_SPEED_RATIO = 2.0;
 
@@ -61,6 +71,8 @@ public class PistolSword extends TinkerToolCore {
     private static final Item RELOAD_MATERIAL_NORMAL = Items.IRON_NUGGET;
     private static final Item RELOAD_MATERIAL_POISON = Items.SPIDER_EYE;
     private static final Item RELOAD_MATERIAL_PIERCE = Items.PRISMARINE_SHARD;
+    private static final Item RELOAD_MATERIAL_FROST = Items.SNOWBALL;
+    private static final Item RELOAD_MATERIAL_DRAGON = Items.FIRE_CHARGE;
 
     public static final String KEY_MAX_AMMO = "pistolSwordMaxAmmo";
     public static final String KEY_AMMO = "pistolSwordAmmo";
@@ -142,6 +154,11 @@ public class PistolSword extends TinkerToolCore {
                 }
                 primary.hurtResistantTime = 0;
                 primary.attackEntityFrom(buildPierceDamage(player), pierceDamage);
+            } else if (pending == AMMO_FROST) {
+                primary.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, PENDING_DEBUFF_TICKS, 0));
+                primary.addPotionEffect(new PotionEffect(MobEffects.MINING_FATIGUE, PENDING_DEBUFF_TICKS, 0));
+            } else if (pending == AMMO_DRAGON) {
+                primary.setFire(DRAGON_FIRE_TICKS);
             }
             performBurst(stack, player, primary, meleeDamage);
         }
@@ -223,44 +240,53 @@ public class PistolSword extends TinkerToolCore {
         RayTraceResult blockHit = world.rayTraceBlocks(eye, end, false, true, false);
         if (blockHit != null) end = blockHit.hitVec;
 
-        EntityLivingBase hit = findFirstHit(world, player, eye, end);
-        if (hit == null) return;
+        List<EntityLivingBase> targets = findHits(world, player, eye, end);
+        if (targets.isEmpty()) return;
 
         ToolNBT data = new ToolNBT(TagUtil.getToolTag(stack));
         float baseDamage = (float) data.attack;
         float damage = baseDamage * getRangedMultiplier(stack);
 
         if (fired == AMMO_POISON) {
+            EntityLivingBase hit = targets.get(0);
             if (!hit.isEntityUndead()) {
                 damage *= POISON_RANGED_BONUS;
             }
             ChainBlade.attackWithTraits(stack, player, hit, null, damage);
         } else if (fired == AMMO_PIERCE) {
+            EntityLivingBase hit = targets.get(0);
             hit.hurtResistantTime = 0;
             hit.attackEntityFrom(buildPierceDamage(player), damage);
-        } else {
+        } else if (fired == AMMO_FROST) {
+            EntityLivingBase hit = targets.get(0);
+            if (hit.isImmuneToFire()) {
+                damage *= FROST_RANGED_BONUS;
+            }
             ChainBlade.attackWithTraits(stack, player, hit, null, damage);
+        } else if (fired == AMMO_DRAGON) {
+            for (EntityLivingBase target : targets) {
+                target.hurtResistantTime = 0;
+                ChainBlade.attackWithTraits(stack, player, target, null, damage * DRAGON_DAMAGE_RATIO);
+                target.setFire(DRAGON_FIRE_TICKS);
+            }
+        } else {
+            ChainBlade.attackWithTraits(stack, player, targets.get(0), null, damage);
         }
     }
 
-    private EntityLivingBase findFirstHit(World world, EntityPlayer player, Vec3d eye, Vec3d end) {
+    private List<EntityLivingBase> findHits(World world, EntityPlayer player, Vec3d eye, Vec3d end) {
         AxisAlignedBB box = new AxisAlignedBB(eye, end).grow(0.5);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
                 e -> e != player && e.isEntityAlive());
-        if (targets.isEmpty()) return null;
 
-        EntityLivingBase closest = null;
-        double closestDistSq = Double.MAX_VALUE;
+        List<EntityLivingBase> hits = new ArrayList<>();
         for (EntityLivingBase target : targets) {
             RayTraceResult result = target.getEntityBoundingBox().grow(0.3).calculateIntercept(eye, end);
             if (result == null) continue;
-            double distSq = eye.squareDistanceTo(result.hitVec);
-            if (distSq < closestDistSq) {
-                closestDistSq = distSq;
-                closest = target;
-            }
+            hits.add(target);
         }
-        return closest;
+        hits.sort(Comparator.comparingDouble(target -> eye.squareDistanceTo(target.getPositionVector())));
+        return hits;
     }
 
     private void spawnMuzzleParticles(World world, EntityPlayer player) {
@@ -351,7 +377,8 @@ public class PistolSword extends TinkerToolCore {
             ItemStack slot = inventory.get(i);
             if (slot.isEmpty()) continue;
             Item item = slot.getItem();
-            if (item == RELOAD_MATERIAL_NORMAL || item == RELOAD_MATERIAL_POISON || item == RELOAD_MATERIAL_PIERCE) {
+            if (item == RELOAD_MATERIAL_NORMAL || item == RELOAD_MATERIAL_POISON || item == RELOAD_MATERIAL_PIERCE
+                    || item == RELOAD_MATERIAL_FROST || item == RELOAD_MATERIAL_DRAGON) {
                 return i;
             }
         }
@@ -361,6 +388,8 @@ public class PistolSword extends TinkerToolCore {
     private static byte ammoTypeOf(Item item) {
         if (item == RELOAD_MATERIAL_POISON) return AMMO_POISON;
         if (item == RELOAD_MATERIAL_PIERCE) return AMMO_PIERCE;
+        if (item == RELOAD_MATERIAL_FROST) return AMMO_FROST;
+        if (item == RELOAD_MATERIAL_DRAGON) return AMMO_DRAGON;
         return AMMO_NORMAL;
     }
 
@@ -466,6 +495,8 @@ public class PistolSword extends TinkerToolCore {
             case AMMO_POISON: return TextFormatting.DARK_GREEN.toString();
             case AMMO_PIERCE: return TextFormatting.RED.toString();
             case AMMO_NORMAL: return TextFormatting.YELLOW.toString();
+            case AMMO_FROST: return TextFormatting.AQUA.toString();
+            case AMMO_DRAGON: return TextFormatting.GOLD.toString();
             default: return TextFormatting.GRAY.toString();
         }
     }
