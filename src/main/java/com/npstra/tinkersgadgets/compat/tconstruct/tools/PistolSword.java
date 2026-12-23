@@ -252,29 +252,29 @@ public class PistolSword extends TinkerToolCore {
                 damage *= POISON_RANGED_BONUS;
             }
             ChainBlade.attackWithTraits(stack, player, hit, null, damage);
-            spawnHitParticles(world, hit, particleFor(fired));
+            spawnHitParticles(world, hit, fired);
         } else if (fired == AMMO_PIERCE) {
             EntityLivingBase hit = targets.get(0);
             hit.hurtResistantTime = 0;
             hit.attackEntityFrom(buildPierceDamage(player), damage);
-            spawnHitParticles(world, hit, particleFor(fired));
+            spawnHitParticles(world, hit, fired);
         } else if (fired == AMMO_FROST) {
             EntityLivingBase hit = targets.get(0);
             if (hit.isImmuneToFire()) {
                 damage *= FROST_RANGED_BONUS;
             }
             ChainBlade.attackWithTraits(stack, player, hit, null, damage);
-            spawnHitParticles(world, hit, particleFor(fired));
+            spawnHitParticles(world, hit, fired);
         } else if (fired == AMMO_DRAGON) {
             for (EntityLivingBase target : targets) {
                 target.hurtResistantTime = 0;
                 ChainBlade.attackWithTraits(stack, player, target, null, damage * DRAGON_DAMAGE_RATIO);
                 target.setFire(DRAGON_FIRE_TICKS);
-                spawnHitParticles(world, target, particleFor(fired), 0.4D);
+                spawnHitParticles(world, target, fired);
             }
         } else {
             ChainBlade.attackWithTraits(stack, player, targets.get(0), null, damage);
-            spawnHitParticles(world, targets.get(0), particleFor(fired));
+            spawnHitParticles(world, targets.get(0), fired);
         }
     }
 
@@ -298,48 +298,43 @@ public class PistolSword extends TinkerToolCore {
         Vec3d eye = player.getPositionEyes(1.0F);
         Vec3d look = player.getLookVec();
         Vec3d muzzle = eye.add(look.scale(1.2));
-
-        for (int i = 0; i < 6; i++) {
-            spawnServerParticle(world, EnumParticleTypes.SMOKE_NORMAL,
-                    muzzle.x + (world.rand.nextDouble() - 0.5) * 0.2,
-                    muzzle.y + (world.rand.nextDouble() - 0.5) * 0.2,
-                    muzzle.z + (world.rand.nextDouble() - 0.5) * 0.2,
-                    look.x * 0.05,
-                    0.01,
-                    look.z * 0.05);
-        }
+        spawnServerParticles(world, EnumParticleTypes.SMOKE_NORMAL,
+                muzzle.x, muzzle.y, muzzle.z, 6, 0.15D, 0.15D, 0.15D, 0.02D);
     }
 
     private static final float POISON_COLOR_R = 0.0F;
     private static final float POISON_COLOR_G = 0.3F;
     private static final float POISON_COLOR_B = 0.0F;
 
-    private void spawnHitParticles(World world, EntityLivingBase target, EnumParticleTypes type) {
-        spawnHitParticles(world, target, type, 1.0D);
-    }
-
-    private void spawnHitParticles(World world, EntityLivingBase target, EnumParticleTypes type, double motionScale) {
+    private void spawnHitParticles(World world, EntityLivingBase target, byte ammoType) {
         double cx = target.posX;
         double cy = target.posY + target.height * 0.5D;
         double cz = target.posZ;
-        for (int i = 0; i < 10; i++) {
-            double px = cx + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D;
-            double py = cy + (world.rand.nextDouble() - 0.5D) * target.height * 0.5D;
-            double pz = cz + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D;
-            if (type == EnumParticleTypes.SPELL_MOB) {
-                spawnServerParticle(world, type, px, py, pz, POISON_COLOR_R, POISON_COLOR_G, POISON_COLOR_B);
-            } else {
-                spawnServerParticle(world, type, px, py, pz,
-                        (world.rand.nextDouble() - 0.5D) * 0.1D * motionScale,
-                        0.05D * motionScale,
-                        (world.rand.nextDouble() - 0.5D) * 0.1D * motionScale);
+        if (ammoType == AMMO_POISON) {
+            for (int i = 0; i < 10; i++) {
+                double px = cx + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D;
+                double py = cy + (world.rand.nextDouble() - 0.5D) * target.height * 0.5D;
+                double pz = cz + (world.rand.nextDouble() - 0.5D) * target.width * 0.8D;
+                spawnServerParticles(world, EnumParticleTypes.SPELL_MOB, px, py, pz, 0,
+                        POISON_COLOR_R, POISON_COLOR_G, POISON_COLOR_B, 1.0D);
             }
+            return;
+        }
+        spawnServerParticles(world, particleFor(ammoType), cx, cy, cz, 10,
+                target.width * 0.4D, target.height * 0.3D, target.width * 0.4D, hitSpeedFor(ammoType));
+    }
+
+    private static double hitSpeedFor(byte ammoType) {
+        switch (ammoType) {
+            case AMMO_DRAGON: return 0.01D;
+            case AMMO_FROST: return 0.05D;
+            default: return 0.08D;
         }
     }
 
-    private static void spawnServerParticle(World world, EnumParticleTypes type, double x, double y, double z, double vx, double vy, double vz) {
+    private static void spawnServerParticles(World world, EnumParticleTypes type, double x, double y, double z, int count, double spreadX, double spreadY, double spreadZ, double speed) {
         if (!(world instanceof WorldServer)) return;
-        ((WorldServer) world).spawnParticle(type, false, x, y, z, 1, vx, vy, vz, 1.0D);
+        ((WorldServer) world).spawnParticle(type, false, x, y, z, count, spreadX, spreadY, spreadZ, speed);
     }
 
     private static EnumParticleTypes particleFor(byte ammoType) {
