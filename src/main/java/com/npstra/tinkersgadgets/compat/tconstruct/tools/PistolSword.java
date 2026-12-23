@@ -62,7 +62,7 @@ public class PistolSword extends TinkerToolCore {
     public static final float FROST_RANGED_BONUS = 1.5f;
     public static final float DRAGON_DAMAGE_RATIO = 0.6f;
     public static final int PENDING_DEBUFF_TICKS = 60;
-    public static final int DRAGON_FIRE_TICKS = 100;
+    public static final int DRAGON_FIRE_SECONDS = 5;
     public static final int SHOT_COOLDOWN = 20;
     public static final double MAX_SPEED_RATIO = 2.0;
 
@@ -159,7 +159,7 @@ public class PistolSword extends TinkerToolCore {
                 primary.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, PENDING_DEBUFF_TICKS, 0));
                 primary.addPotionEffect(new PotionEffect(MobEffects.MINING_FATIGUE, PENDING_DEBUFF_TICKS, 0));
             } else if (pending == AMMO_DRAGON) {
-                primary.setFire(DRAGON_FIRE_TICKS);
+                primary.setFire(DRAGON_FIRE_SECONDS);
             }
             performBurst(stack, player, primary, meleeDamage);
         }
@@ -269,7 +269,7 @@ public class PistolSword extends TinkerToolCore {
             for (EntityLivingBase target : targets) {
                 target.hurtResistantTime = 0;
                 ChainBlade.attackWithTraits(stack, player, target, null, damage * DRAGON_DAMAGE_RATIO);
-                target.setFire(DRAGON_FIRE_TICKS);
+                target.setFire(DRAGON_FIRE_SECONDS);
                 spawnHitParticles(world, target, fired);
             }
         } else {
