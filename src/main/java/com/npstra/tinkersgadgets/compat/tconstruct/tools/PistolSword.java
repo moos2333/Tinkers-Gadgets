@@ -2,7 +2,8 @@ package com.npstra.tinkersgadgets.compat.tconstruct.tools;
 
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.GunBarrelMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.parts.GunBarrelPartType;
-import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitImproved;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.IPistolShotTrait;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.ShotContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EnumCreatureAttribute;
@@ -35,6 +36,7 @@ import slimeknights.tconstruct.library.tinkering.Category;
 import slimeknights.tconstruct.library.tinkering.PartMaterialType;
 import slimeknights.tconstruct.library.tools.TinkerToolCore;
 import slimeknights.tconstruct.library.tools.ToolNBT;
+import slimeknights.tconstruct.library.traits.ITrait;
 import slimeknights.tconstruct.library.utils.TagUtil;
 import slimeknights.tconstruct.library.utils.ToolHelper;
 import slimeknights.tconstruct.tools.TinkerTools;
@@ -42,6 +44,8 @@ import slimeknights.tconstruct.tools.TinkerTools;
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.TreeMap;
 
@@ -241,42 +245,67 @@ public class PistolSword extends TinkerToolCore {
         if (blockHit != null) end = blockHit.hitVec;
 
         List<EntityLivingBase> targets = findHits(world, player, eye, end);
-        if (targets.isEmpty()) return;
 
         ToolNBT data = new ToolNBT(TagUtil.getToolTag(stack));
         float baseDamage = (float) data.attack;
-        float damage = baseDamage * getRangedMultiplier(stack);
 
-        if (fired == AMMO_POISON) {
-            EntityLivingBase hit = targets.get(0);
-            if (!hit.isEntityUndead()) {
-                damage *= POISON_RANGED_BONUS;
+        List<IPistolShotTrait> traits = getShotTraits(stack);
+        ShotContext ctx = new ShotContext(world, player, stack, fired,
+                baseDamage, baseDamage * getRangedMultiplier(stack), targets);
+        for (IPistolShotTrait trait : traits) {
+            trait.onShotFired(ctx);
+        }
+
+        applyAmmoEffect(ctx, traits);
+
+        for (IPistolShotTrait trait : traits) {
+            trait.onShotResolved(ctx);
+        }
+    }
+
+    private static List<IPistolShotTrait> getShotTraits(ItemStack stack) {
+        List<IPistolShotTrait> traits = null;
+        for (ITrait trait : ToolHelper.getTraits(stack)) {
+            if (trait instanceof IPistolShotTrait) {
+                if (traits == null) traits = new ArrayList<>();
+                traits.add((IPistolShotTrait) trait);
             }
-            ChainBlade.attackWithTraits(stack, player, hit, null, damage);
-            spawnHitParticles(world, hit, fired);
-        } else if (fired == AMMO_PIERCE) {
-            EntityLivingBase hit = targets.get(0);
-            hit.hurtResistantTime = 0;
-            hit.attackEntityFrom(buildPierceDamage(player), damage);
-            spawnHitParticles(world, hit, fired);
-        } else if (fired == AMMO_FROST) {
-            EntityLivingBase hit = targets.get(0);
-            if (hit.isImmuneToFire()) {
+        }
+        if (traits == null) return Collections.emptyList();
+        traits.sort(Comparator.comparingInt(IPistolShotTrait::getShotPriority));
+        return traits;
+    }
+
+    private static boolean dispatchShotHit(List<IPistolShotTrait> traits, ShotContext ctx, EntityLivingBase target) {
+        for (IPistolShotTrait trait : traits) {
+            if (trait.onShotHitEntity(ctx, target)) return true;
+        }
+        return false;
+    }
+
+    private void applyAmmoEffect(ShotContext ctx, List<IPistolShotTrait> traits) {
+        if (ctx.targets.isEmpty()) return;
+        List<EntityLivingBase> affected = ctx.ammoType == AMMO_DRAGON ? ctx.targets : ctx.targets.subList(0, 1);
+        for (EntityLivingBase target : affected) {
+            if (dispatchShotHit(traits, ctx, target)) continue;
+            float damage = ctx.damage;
+            if (ctx.ammoType == AMMO_POISON && !target.isEntityUndead()) {
+                damage *= POISON_RANGED_BONUS;
+            } else if (ctx.ammoType == AMMO_FROST && target.isImmuneToFire()) {
                 damage *= FROST_RANGED_BONUS;
             }
-            ChainBlade.attackWithTraits(stack, player, hit, null, damage);
-            spawnHitParticles(world, hit, fired);
-        } else if (fired == AMMO_DRAGON) {
-            for (EntityLivingBase target : targets) {
+            if (ctx.ammoType == AMMO_PIERCE || ctx.ammoType == AMMO_DRAGON) {
                 target.hurtResistantTime = 0;
-                ChainBlade.attackWithTraits(stack, player, target, null, damage * DRAGON_DAMAGE_RATIO);
-                target.setFire(DRAGON_FIRE_SECONDS);
-                spawnHitParticles(world, target, fired);
             }
-        } else {
-            damage += TraitImproved.normalShotBonus(stack);
-            ChainBlade.attackWithTraits(stack, player, targets.get(0), null, damage);
-            spawnHitParticles(world, targets.get(0), fired);
+            if (ctx.ammoType == AMMO_PIERCE) {
+                target.attackEntityFrom(buildPierceDamage(ctx.player), damage);
+            } else if (ctx.ammoType == AMMO_DRAGON) {
+                ChainBlade.attackWithTraits(ctx.stack, ctx.player, target, null, damage * DRAGON_DAMAGE_RATIO);
+                target.setFire(DRAGON_FIRE_SECONDS);
+            } else {
+                ChainBlade.attackWithTraits(ctx.stack, ctx.player, target, null, damage);
+            }
+            spawnHitParticles(ctx.world, target, ctx.ammoType);
         }
     }
 
