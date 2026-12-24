@@ -53,7 +53,7 @@ public class ChainBlade extends ProjectileCore {
     private static final int SWEEP_COOLDOWN_BASE = 20;
     private static final float SWEEP_BASE_RADIUS = 3.5f;
     private static final float SWEEP_BASE_ANGLE = 60.0f;
-    private static final float BASE_DAMAGE_RATIO = 0.4f;
+    private static final float BASE_DAMAGE_RATIO = 0.7f;
     private static final int THROW_CHARGE_BASE = 20;
     private static final float CHARGE_MULTIPLIER = 2.0f;
     private static final float MIN_COMBO_MULT = 0.1f;
@@ -214,8 +214,7 @@ public class ChainBlade extends ProjectileCore {
         if (getCurrentAmmo(stack) < 1) return;
         if (!player.capabilities.isCreativeMode) useAmmo(stack, player);
 
-        ToolNBT data = new ToolNBT(TagUtil.getToolTag(stack));
-        float baseDamage = (float) data.attack * BASE_DAMAGE_RATIO;
+        float baseDamage = (ToolHelper.getActualAttack(stack) + 1f) * BASE_DAMAGE_RATIO;
 
         boolean hasCharge = consumeCharge(stack, getChargeCost(stack));
         float chargeMult = hasCharge ? CHARGE_MULTIPLIER : 1.0f;
@@ -433,8 +432,7 @@ public class ChainBlade extends ProjectileCore {
     @Override
     public EntityProjectileBase getProjectile(ItemStack stack, ItemStack launcher, World world, EntityPlayer player,
                                               float speed, float inaccuracy, float power, boolean usedAmmo) {
-        ToolNBT data = new ToolNBT(TagUtil.getToolTag(stack));
-        float baseDamage = (float) data.attack * BASE_DAMAGE_RATIO;
+        float baseDamage = (ToolHelper.getActualAttack(stack) + 1f) * BASE_DAMAGE_RATIO;
         int maxBounces = getMaxBounces(stack);
         float bounceRange = getBounceRange(stack);
         float comboBonus = getComboBonus(stack);

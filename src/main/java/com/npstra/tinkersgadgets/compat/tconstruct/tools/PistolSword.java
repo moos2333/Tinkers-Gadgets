@@ -137,8 +137,7 @@ public class PistolSword extends TinkerToolCore {
 
         boolean readyToCollect = player.getCooledAttackStrength(0.5F) > 0.9F;
 
-        ToolNBT data = new ToolNBT(TagUtil.getToolTag(stack));
-        float baseDamage = (float) data.attack;
+        float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
         float rangedMult = getRangedMultiplier(stack);
 
         byte pending = getPending(stack);
@@ -246,8 +245,7 @@ public class PistolSword extends TinkerToolCore {
 
         List<EntityLivingBase> targets = findHits(world, player, eye, end);
 
-        ToolNBT data = new ToolNBT(TagUtil.getToolTag(stack));
-        float baseDamage = (float) data.attack;
+        float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
 
         List<IPistolShotTrait> traits = getShotTraits(stack);
         ShotContext ctx = new ShotContext(world, player, stack, fired,
