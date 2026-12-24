@@ -3,6 +3,15 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.34] - 2026-12-24
+
+### Added
+- Iron gun barrels grant the Improved trait, and pistol sword normal shots deal extra base damage with it.
+
+### Changed
+- The Capacity modifier now grants two extra pistol sword ammo per level.
+- Chain blade sweeps now happen twice as often.
+
 ## [0.7.33] - 2026-12-23
 
 ### Added
