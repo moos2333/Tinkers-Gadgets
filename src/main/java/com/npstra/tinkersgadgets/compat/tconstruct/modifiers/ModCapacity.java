@@ -18,7 +18,7 @@ public class ModCapacity extends ModifierTrait {
     private static final int MAX_LEVEL = 3;
     private static final int POINTS_PER_LEVEL = 20;
     private static final int FUEL_PER_LEVEL = 2000;
-    private static final int AMMO_PER_LEVEL = 1;
+    private static final int AMMO_PER_LEVEL = 2;
     private static final int HEAT_PER_LEVEL = 1;
     private static final int CHARGE_PER_LEVEL = 10;
     private static final int BOOMERANG_PER_LEVEL = 1;
