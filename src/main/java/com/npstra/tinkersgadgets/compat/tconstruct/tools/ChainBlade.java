@@ -50,7 +50,7 @@ public class ChainBlade extends ProjectileCore {
     private static final UUID CUSTOM_DAMAGE_UUID = UUID.fromString("c8f7e6d5-a4b3-2910-8271-6a5b4c3d2e1f");
     private static final String TAG_TOOL_UUID = "chain_uuid";
     private static final int CHARGE_COST = 10;
-    private static final int SWEEP_COOLDOWN_BASE = 40;
+    private static final int SWEEP_COOLDOWN_BASE = 20;
     private static final float SWEEP_BASE_RADIUS = 3.5f;
     private static final float SWEEP_BASE_ANGLE = 60.0f;
     private static final float BASE_DAMAGE_RATIO = 0.4f;
