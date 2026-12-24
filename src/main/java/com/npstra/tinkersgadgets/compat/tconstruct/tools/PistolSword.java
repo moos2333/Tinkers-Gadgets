@@ -2,6 +2,7 @@ package com.npstra.tinkersgadgets.compat.tconstruct.tools;
 
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.GunBarrelMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.parts.GunBarrelPartType;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitImproved;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EnumCreatureAttribute;
@@ -273,6 +274,7 @@ public class PistolSword extends TinkerToolCore {
                 spawnHitParticles(world, target, fired);
             }
         } else {
+            damage += TraitImproved.normalShotBonus(stack);
             ChainBlade.attackWithTraits(stack, player, targets.get(0), null, damage);
             spawnHitParticles(world, targets.get(0), fired);
         }
