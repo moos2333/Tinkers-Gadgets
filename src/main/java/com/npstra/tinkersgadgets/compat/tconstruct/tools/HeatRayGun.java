@@ -45,6 +45,8 @@ import java.util.List;
 import java.util.UUID;
 
 public class HeatRayGun extends TinkerToolCore {
+    public static final String KEY_MAX_FUEL = "maxFuel";
+    public static final String KEY_HEAT_CAPACITY = "heatCapacity";
     private static final UUID DAMAGE_BONUS_UUID = UUID.fromString("b8f6d5f0-8d5a-11e6-ae22-56b6b6499612");
     private static final int BASE_FUEL_PER_SHOT = 100;
     private static final int MAX_RANGE = 16;
@@ -71,8 +73,8 @@ public class HeatRayGun extends TinkerToolCore {
         if (toolTag == null) return info;
         NBTTagCompound itemTag = stack.getTagCompound();
         if (itemTag == null) itemTag = new NBTTagCompound();
-        int maxFuel = toolTag.hasKey("maxFuel") ? toolTag.getInteger("maxFuel") : 10000;
-        int threshold = toolTag.hasKey("heatCapacity") ? toolTag.getInteger("heatCapacity") : 10;
+        int maxFuel = toolTag.hasKey(KEY_MAX_FUEL) ? toolTag.getInteger(KEY_MAX_FUEL) : 10000;
+        int threshold = toolTag.hasKey(KEY_HEAT_CAPACITY) ? toolTag.getInteger(KEY_HEAT_CAPACITY) : 10;
         float efficiency = toolTag.hasKey("fuelEfficiency") ? toolTag.getFloat("fuelEfficiency") : 1.0f;
         float power = toolTag.hasKey("powerMultiplier") ? toolTag.getFloat("powerMultiplier") : 1.0f;
         int chargeTicks = getChargeTicks(stack);
@@ -109,8 +111,8 @@ public class HeatRayGun extends TinkerToolCore {
         if (toolTag == null) return;
         NBTTagCompound itemTag = stack.getTagCompound();
         if (itemTag == null) itemTag = new NBTTagCompound();
-        int maxFuel = toolTag.hasKey("maxFuel") ? toolTag.getInteger("maxFuel") : 10000;
-        int threshold = toolTag.hasKey("heatCapacity") ? toolTag.getInteger("heatCapacity") : 10;
+        int maxFuel = toolTag.hasKey(KEY_MAX_FUEL) ? toolTag.getInteger(KEY_MAX_FUEL) : 10000;
+        int threshold = toolTag.hasKey(KEY_HEAT_CAPACITY) ? toolTag.getInteger(KEY_HEAT_CAPACITY) : 10;
         int fuel = itemTag.hasKey("Fuel") ? itemTag.getInteger("Fuel") : 0;
         int shots = itemTag.hasKey("ShotCount") ? itemTag.getInteger("ShotCount") : 0;
         tooltip.add(Util.translateFormatted("stat.heat_ray_gun.fuel",
@@ -222,8 +224,8 @@ public class HeatRayGun extends TinkerToolCore {
 
     private int getMaxFuel(ItemStack stack) {
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
-        if (toolTag != null && toolTag.hasKey("maxFuel")) {
-            return toolTag.getInteger("maxFuel");
+        if (toolTag != null && toolTag.hasKey(KEY_MAX_FUEL)) {
+            return toolTag.getInteger(KEY_MAX_FUEL);
         }
         return 10000;
     }
@@ -237,8 +239,8 @@ public class HeatRayGun extends TinkerToolCore {
 
     private int getOverheatThreshold(ItemStack stack) {
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
-        if (toolTag != null && toolTag.hasKey("heatCapacity")) {
-            int threshold = toolTag.getInteger("heatCapacity");
+        if (toolTag != null && toolTag.hasKey(KEY_HEAT_CAPACITY)) {
+            int threshold = toolTag.getInteger(KEY_HEAT_CAPACITY);
             return threshold > 0 ? threshold : 10;
         }
         return 10;
@@ -459,8 +461,8 @@ public class HeatRayGun extends TinkerToolCore {
             Material fuelMat = materials.get(2);
             FuelTankMaterialStats fuelStats = fuelMat.getStatsOrUnknown(FuelTankPartType.FUEL_TANK);
             if (fuelStats != FuelTankMaterialStats.UNKNOWN) {
-                tag.setInteger("maxFuel", fuelStats.maxFuel);
-                tag.setInteger("heatCapacity", fuelStats.heatCapacity);
+                tag.setInteger(KEY_MAX_FUEL, fuelStats.maxFuel);
+                tag.setInteger(KEY_HEAT_CAPACITY, fuelStats.heatCapacity);
                 tag.setFloat("fuelEfficiency", fuelStats.efficiency);
             }
         }
@@ -473,8 +475,8 @@ public class HeatRayGun extends TinkerToolCore {
                 tag.setFloat("powerMultiplier", emitterStats.power);
             }
         }
-        if (!tag.hasKey("maxFuel")) tag.setInteger("maxFuel", 10000);
-        if (!tag.hasKey("heatCapacity")) tag.setInteger("heatCapacity", 10);
+        if (!tag.hasKey(KEY_MAX_FUEL)) tag.setInteger(KEY_MAX_FUEL, 10000);
+        if (!tag.hasKey(KEY_HEAT_CAPACITY)) tag.setInteger(KEY_HEAT_CAPACITY, 10);
         if (!tag.hasKey("fuelEfficiency")) tag.setFloat("fuelEfficiency", 1.0f);
         if (!tag.hasKey("chargeTime")) tag.setInteger("chargeTime", 30);
         if (!tag.hasKey("powerMultiplier")) tag.setFloat("powerMultiplier", 1.0f);

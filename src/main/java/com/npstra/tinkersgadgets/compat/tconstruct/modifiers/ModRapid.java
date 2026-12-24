@@ -36,12 +36,12 @@ public class ModRapid extends ModifierTrait {
     public void applyEffect(NBTTagCompound rootCompound, NBTTagCompound modifierTag) {
         ModifierNBT.IntegerNBT modData = ModifierNBT.readInteger(modifierTag);
         NBTTagCompound toolTag = TagUtil.getToolTag(rootCompound);
-        if (toolTag.hasKey("speedRate")) {
+        if (toolTag.hasKey(ChainBlade.KEY_SPEED_RATE)) {
             if (!toolTag.hasKey("baseSpeedRate")) {
-                toolTag.setFloat("baseSpeedRate", toolTag.getFloat("speedRate"));
+                toolTag.setFloat("baseSpeedRate", toolTag.getFloat(ChainBlade.KEY_SPEED_RATE));
             }
             float bonus = calculateBonus(modData.current, CHAIN_BONUS);
-            toolTag.setFloat("speedRate", toolTag.getFloat("baseSpeedRate") + bonus);
+            toolTag.setFloat(ChainBlade.KEY_SPEED_RATE, toolTag.getFloat("baseSpeedRate") + bonus);
         } else if (toolTag.hasKey("chargeTime")) {
             if (!toolTag.hasKey("baseChargeTime")) {
                 toolTag.setInteger("baseChargeTime", toolTag.getInteger("chargeTime"));

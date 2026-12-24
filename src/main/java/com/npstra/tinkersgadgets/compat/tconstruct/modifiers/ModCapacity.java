@@ -29,9 +29,6 @@ public class ModCapacity extends ModifierTrait {
     private static final String KEY_BASE_CHARGE = "baseMaxCharge";
     private static final String KEY_BASE_BOOMERANG = "baseMaxActiveBoomerangs";
 
-    private static final String TAG_FUEL = "maxFuel";
-    private static final String TAG_HEAT = "heatCapacity";
-    private static final String TAG_COMBO = "comboBonus";
 
     public ModCapacity() {
         super("capacity_heatraygun", 0xCC5533, MAX_LEVEL, POINTS_PER_LEVEL);
@@ -51,11 +48,11 @@ public class ModCapacity extends ModifierTrait {
     public void applyEffect(NBTTagCompound rootCompound, NBTTagCompound modifierTag) {
         ModifierNBT.IntegerNBT modData = ModifierNBT.readInteger(modifierTag);
         NBTTagCompound toolTag = TagUtil.getToolTag(rootCompound);
-        if (toolTag.hasKey(TAG_FUEL)) {
+        if (toolTag.hasKey(HeatRayGun.KEY_MAX_FUEL)) {
             applyHeatRayGun(toolTag, modData.current);
         } else if (toolTag.hasKey(PistolSword.KEY_MAX_AMMO)) {
             applyPistolSword(toolTag, modData.current);
-        } else if (toolTag.hasKey(TAG_COMBO)) {
+        } else if (toolTag.hasKey(ChainBlade.KEY_COMBO_BONUS)) {
             applyChainBlade(toolTag, modData.current);
         } else {
             applyBoomerang(toolTag, modData.current);
@@ -66,11 +63,11 @@ public class ModCapacity extends ModifierTrait {
     private void applyHeatRayGun(NBTTagCompound toolTag, int points) {
         int levels = points / POINTS_PER_LEVEL;
 
-        int fuelBase = getOrStoreBase(toolTag, KEY_BASE_FUEL, TAG_FUEL, 0);
-        toolTag.setInteger(TAG_FUEL, fuelBase + levels * FUEL_PER_LEVEL);
+        int fuelBase = getOrStoreBase(toolTag, KEY_BASE_FUEL, HeatRayGun.KEY_MAX_FUEL, 0);
+        toolTag.setInteger(HeatRayGun.KEY_MAX_FUEL, fuelBase + levels * FUEL_PER_LEVEL);
 
-        int heatBase = getOrStoreBase(toolTag, KEY_BASE_HEAT, TAG_HEAT, 0);
-        toolTag.setInteger(TAG_HEAT, heatBase + levels * HEAT_PER_LEVEL);
+        int heatBase = getOrStoreBase(toolTag, KEY_BASE_HEAT, HeatRayGun.KEY_HEAT_CAPACITY, 0);
+        toolTag.setInteger(HeatRayGun.KEY_HEAT_CAPACITY, heatBase + levels * HEAT_PER_LEVEL);
     }
 
     private void applyPistolSword(NBTTagCompound toolTag, int points) {

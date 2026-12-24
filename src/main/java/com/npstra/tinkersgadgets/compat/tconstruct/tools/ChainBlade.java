@@ -60,6 +60,9 @@ public class ChainBlade extends ProjectileCore {
 
     public static final int MAX_CHARGE = 30;
     public static final String KEY_MAX_CHARGE = "chainMaxCharge";
+    public static final String KEY_SPEED_RATE = "speedRate";
+    public static final String KEY_COMBO_BONUS = "comboBonus";
+    public static final String KEY_CHARGE = "chain_charge";
     private static final String TAG_SWEEP_COOLDOWN = "sweep_cooldown";
 
     public ChainBlade() {
@@ -311,7 +314,7 @@ public class ChainBlade extends ProjectileCore {
 
     private int getCharge(ItemStack stack) {
         NBTTagCompound tag = stack.getTagCompound();
-        return tag != null ? tag.getInteger("chain_charge") : 0;
+        return tag != null ? tag.getInteger(KEY_CHARGE) : 0;
     }
 
     private boolean consumeCharge(ItemStack stack, int amount) {
@@ -322,7 +325,7 @@ public class ChainBlade extends ProjectileCore {
             tag = new NBTTagCompound();
             stack.setTagCompound(tag);
         }
-        tag.setInteger("chain_charge", charge - amount);
+        tag.setInteger(KEY_CHARGE, charge - amount);
         return true;
     }
 
@@ -338,12 +341,12 @@ public class ChainBlade extends ProjectileCore {
 
     private float getSpeedRate(ItemStack stack) {
         NBTTagCompound tag = TagUtil.getToolTag(stack);
-        return tag != null && tag.hasKey("speedRate") ? tag.getFloat("speedRate") : 0.0f;
+        return tag != null && tag.hasKey(KEY_SPEED_RATE) ? tag.getFloat(KEY_SPEED_RATE) : 0.0f;
     }
 
     private float getComboBonus(ItemStack stack) {
         NBTTagCompound tag = TagUtil.getToolTag(stack);
-        return tag != null && tag.hasKey("comboBonus") ? tag.getFloat("comboBonus") : 0.0f;
+        return tag != null && tag.hasKey(KEY_COMBO_BONUS) ? tag.getFloat(KEY_COMBO_BONUS) : 0.0f;
     }
 
     public static int getMaxCharge(ItemStack stack) {
@@ -359,8 +362,8 @@ public class ChainBlade extends ProjectileCore {
 
         int maxBounces = toolTag.hasKey("maxBounces") ? toolTag.getInteger("maxBounces") : 3;
         float bounceRange = toolTag.hasKey("bounceRange") ? toolTag.getFloat("bounceRange") : 4.0f;
-        float speedRate = toolTag.hasKey("speedRate") ? toolTag.getFloat("speedRate") : 0.0f;
-        float comboBonus = toolTag.hasKey("comboBonus") ? toolTag.getFloat("comboBonus") : 0.0f;
+        float speedRate = toolTag.hasKey(KEY_SPEED_RATE) ? toolTag.getFloat(KEY_SPEED_RATE) : 0.0f;
+        float comboBonus = toolTag.hasKey(KEY_COMBO_BONUS) ? toolTag.getFloat(KEY_COMBO_BONUS) : 0.0f;
 
         info.add(Util.translate("stat.chain.max_bounces.name") + " " + TextFormatting.GOLD + maxBounces);
         info.add(Util.translate("stat.chain.bounce_range.name") + " " + TextFormatting.GOLD + String.format("%.1f", bounceRange) + "m");
@@ -416,8 +419,8 @@ public class ChainBlade extends ProjectileCore {
         }
         tag.setInteger("maxBounces", stats.maxBounces);
         tag.setFloat("bounceRange", stats.bounceRange);
-        tag.setFloat("speedRate", stats.speedRate);
-        tag.setFloat("comboBonus", stats.comboBonus);
+        tag.setFloat(KEY_SPEED_RATE, stats.speedRate);
+        tag.setFloat(KEY_COMBO_BONUS, stats.comboBonus);
         tag.setInteger(KEY_MAX_CHARGE, MAX_CHARGE);
         ProjectileNBT data = new ProjectileNBT(tag);
         data.accuracy = 0.9f;

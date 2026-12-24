@@ -9,7 +9,6 @@ import slimeknights.tconstruct.library.utils.TagUtil;
 
 public class TraitEbb extends AbstractTrait {
 
-    private static final String TAG_CHARGE = "chain_charge";
     private static final float BONUS_PER_MISSING = 0.01f;
 
     public static final String ID = "ebb_chainblade";
@@ -26,7 +25,7 @@ public class TraitEbb extends AbstractTrait {
                 ? toolTag.getInteger(ChainBlade.KEY_MAX_CHARGE)
                 : ChainBlade.MAX_CHARGE;
         NBTTagCompound rootTag = tool.getTagCompound();
-        int current = rootTag != null ? rootTag.getInteger(TAG_CHARGE) : 0;
+        int current = rootTag != null ? rootTag.getInteger(ChainBlade.KEY_CHARGE) : 0;
         int missing = max - current;
         if (missing <= 0) return newDamage;
         return newDamage + damage * missing * BONUS_PER_MISSING;

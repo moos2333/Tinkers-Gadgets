@@ -78,8 +78,8 @@ public class EntityChainBlade extends EntityProjectileBase {
             } else {
                 this.bounceRange = Math.max(0.5f, bounceRange);
             }
-            if (toolTag.hasKey("comboBonus")) {
-                this.comboBonus = Math.max(ChainMaterialStats.MIN_COMBO_BONUS, Math.min(ChainMaterialStats.MAX_COMBO_BONUS, toolTag.getFloat("comboBonus")));
+            if (toolTag.hasKey(ChainBlade.KEY_COMBO_BONUS)) {
+                this.comboBonus = Math.max(ChainMaterialStats.MIN_COMBO_BONUS, Math.min(ChainMaterialStats.MAX_COMBO_BONUS, toolTag.getFloat(ChainBlade.KEY_COMBO_BONUS)));
             } else {
                 this.comboBonus = Math.max(ChainMaterialStats.MIN_COMBO_BONUS, Math.min(ChainMaterialStats.MAX_COMBO_BONUS, comboBonus));
             }
@@ -387,7 +387,7 @@ public class EntityChainBlade extends EntityProjectileBase {
             tag = new NBTTagCompound();
             stack.setTagCompound(tag);
         }
-        return tag.getInteger("chain_charge");
+        return tag.getInteger(ChainBlade.KEY_CHARGE);
     }
 
     private void setCharge(ItemStack stack, int value) {
@@ -396,7 +396,7 @@ public class EntityChainBlade extends EntityProjectileBase {
             tag = new NBTTagCompound();
             stack.setTagCompound(tag);
         }
-        tag.setInteger("chain_charge", value);
+        tag.setInteger(ChainBlade.KEY_CHARGE, value);
     }
 
     @Override
