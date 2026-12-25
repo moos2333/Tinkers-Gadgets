@@ -58,6 +58,8 @@ public class ChainBlade extends ProjectileCore {
     private static final int SWEEP_COOLDOWN_BASE = 20;
     private static final float SWEEP_BASE_RADIUS = 3.5f;
     private static final float SWEEP_BASE_ANGLE = 60.0f;
+    private static final float SWEEP_CHARGED_RADIUS = 4.0f;
+    private static final float SWEEP_CHARGED_ANGLE = 120.0f;
     private static final float BASE_DAMAGE_RATIO = 0.7f;
     private static final int THROW_CHARGE_BASE = 20;
     private static final float CHARGE_MULTIPLIER = 2.0f;
@@ -224,15 +226,15 @@ public class ChainBlade extends ProjectileCore {
         boolean hasCharge = consumeCharge(stack, getChargeCost(stack));
         float chargeMult = hasCharge ? CHARGE_MULTIPLIER : 1.0f;
 
-        float radius = hasCharge ? 4.0f : SWEEP_BASE_RADIUS;
-        float angle = hasCharge ? 120.0f : SWEEP_BASE_ANGLE;
+        float radius = hasCharge ? SWEEP_CHARGED_RADIUS : SWEEP_BASE_RADIUS;
+        float angle = hasCharge ? SWEEP_CHARGED_ANGLE : SWEEP_BASE_ANGLE;
 
         Vec3d origin = new Vec3d(player.posX, player.posY + player.getEyeHeight() * 0.5, player.posZ);
         Vec3d look = player.getLookVec();
         Vec3d rawLook2D = new Vec3d(look.x, 0, look.z);
-        double rawLookLen = rawLook2D.length();
-        final Vec3d look2D = rawLookLen < 0.001D ? new Vec3d(0, 0, 1) : rawLook2D.scale(1.0D / rawLookLen);
-        final double halfAngleRad = Math.toRadians(angle * 0.5);
+        double rawLookLenSq = rawLook2D.lengthSquared();
+        final Vec3d look2D = rawLookLenSq < 1.0E-6D ? new Vec3d(0, 0, 1) : rawLook2D.scale(1.0D / Math.sqrt(rawLookLenSq));
+        final double halfAngleCos = Math.cos(Math.toRadians(angle * 0.5));
 
         player.spawnSweepParticles();
 
@@ -245,13 +247,12 @@ public class ChainBlade extends ProjectileCore {
 
         targets.removeIf(e -> {
             Vec3d toTarget = new Vec3d(e.posX - origin.x, e.posY + e.getEyeHeight() * 0.5 - origin.y, e.posZ - origin.z);
-            if (toTarget.length() > radius) return true;
+            if (toTarget.lengthSquared() > radius * radius) return true;
             Vec3d toTarget2D = new Vec3d(toTarget.x, 0, toTarget.z);
-            double toTargetLen = toTarget2D.length();
-            if (toTargetLen < 0.001D) return true;
-            toTarget2D = toTarget2D.scale(1.0D / toTargetLen);
-            double cosAngle = look2D.dotProduct(toTarget2D);
-            return Math.acos(MathHelper.clamp(cosAngle, -1.0D, 1.0D)) > halfAngleRad;
+            double toTargetLenSq = toTarget2D.lengthSquared();
+            if (toTargetLenSq < 1.0E-6D) return true;
+            double cosAngle = look2D.dotProduct(toTarget2D) / Math.sqrt(toTargetLenSq);
+            return cosAngle < halfAngleCos;
         });
 
         int count = targets.size();
