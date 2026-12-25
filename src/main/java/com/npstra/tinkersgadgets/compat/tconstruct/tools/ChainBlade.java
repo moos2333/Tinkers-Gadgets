@@ -3,6 +3,8 @@ package com.npstra.tinkersgadgets.compat.tconstruct.tools;
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityChainBlade;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.ChainMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.parts.ChainPartType;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.IChainBladeTrait;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.SweepContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -32,12 +34,15 @@ import slimeknights.tconstruct.library.tools.ProjectileNBT;
 import slimeknights.tconstruct.library.tools.ToolCore;
 import slimeknights.tconstruct.library.tools.ToolNBT;
 import slimeknights.tconstruct.library.tools.ranged.ProjectileCore;
+import slimeknights.tconstruct.library.traits.ITrait;
 import slimeknights.tconstruct.library.utils.TagUtil;
 import slimeknights.tconstruct.library.utils.ToolHelper;
 import slimeknights.tconstruct.tools.TinkerTools;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -275,6 +280,14 @@ public class ChainBlade extends ProjectileCore {
 
         world.playSound(null, player.posX, player.posY, player.posZ,
                 SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, SoundCategory.PLAYERS, 0.8F, 0.8F);
+
+        List<IChainBladeTrait> traits = getChainBladeTraits(stack);
+        if (!traits.isEmpty()) {
+            SweepContext ctx = new SweepContext(world, player, stack, targets, hasCharge);
+            for (IChainBladeTrait trait : traits) {
+                trait.onSweepPerformed(ctx);
+            }
+        }
     }
 
     private int getChargeCost(ItemStack stack) {
@@ -308,7 +321,23 @@ public class ChainBlade extends ProjectileCore {
     private int getSweepCooldown(ItemStack stack) {
         float speed = getSpeedRate(stack);
         float factor = Math.max(0.1f, 1.0f + speed);
+        for (IChainBladeTrait trait : getChainBladeTraits(stack)) {
+            factor *= trait.getSweepCooldownMultiplier(stack);
+        }
         return Math.max(1, Math.round(SWEEP_COOLDOWN_BASE / factor));
+    }
+
+    private static List<IChainBladeTrait> getChainBladeTraits(ItemStack stack) {
+        List<IChainBladeTrait> traits = null;
+        for (ITrait trait : ToolHelper.getTraits(stack)) {
+            if (trait instanceof IChainBladeTrait) {
+                if (traits == null) traits = new ArrayList<>();
+                traits.add((IChainBladeTrait) trait);
+            }
+        }
+        if (traits == null) return Collections.emptyList();
+        traits.sort(Comparator.comparingInt(IChainBladeTrait::getChainBladePriority));
+        return traits;
     }
 
     private int getCharge(ItemStack stack) {

@@ -164,7 +164,8 @@ public class MaterialRegister {
                     .stat(new HeatRayEmitterMaterialStats(1.5f, 1.0f))
                     .stat(new GunBarrelMaterialStats(0, 1.0f, 100))
                     .trait(TraitsRegistry.INERTIA, GRIP, CONNECTOR)
-                    .trait(TraitsRegistry.IMPROVED, GUN_BARREL),
+                    .trait(TraitsRegistry.IMPROVED, GUN_BARREL)
+                    .trait(TraitsRegistry.SWIFT, CHAIN),
 
             new MaterialDef("stone")
                     .stat(new FuelTankMaterialStats(1, 1, 0.01f))

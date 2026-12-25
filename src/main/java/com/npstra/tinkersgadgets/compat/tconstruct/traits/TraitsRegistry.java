@@ -31,6 +31,7 @@ public class TraitsRegistry {
     public static final AbstractTrait VORTEX = build(TraitVortex.ID, TraitVortex::new);
     public static final AbstractTrait EBB = build(TraitEbb.ID, TraitEbb::new);
     public static final AbstractTrait IMPROVED = build(TraitImproved.ID, TraitImproved::new);
+    public static final AbstractTrait SWIFT = build(TraitSwiftSweep.ID, TraitSwiftSweep::new);
 
     private static AbstractTrait build(String identifier, Supplier<AbstractTrait> factory) {
         return Arrays.asList(Config.disabledTraits).contains(identifier) ? null : factory.get();
