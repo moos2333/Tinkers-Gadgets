@@ -3,6 +3,14 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.35] - 2026-12-25
+
+### Added
+- Iron chain links grant the Swift Sweep trait, and chain blade sweeps recover faster with it.
+
+### Changed
+- Pistol sword and chain blade damage now fully matches their attack stat panel.
+
 ## [0.7.34] - 2026-12-24
 
 ### Added
