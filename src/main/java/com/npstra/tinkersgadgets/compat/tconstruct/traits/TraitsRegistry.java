@@ -9,6 +9,8 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 public class TraitsRegistry {
+    private static final Set<String> DISABLED_TRAITS = new HashSet<>(Arrays.asList(Config.disabledTraits));
+
     public static final AbstractTrait PIERCING = build(TraitPiercing.ID, TraitPiercing::new);
     public static final AbstractTrait BOUNCING = build(TraitBouncing.ID, TraitBouncing::new);
     public static final AbstractTrait FRACTURE = build(TraitFracture.ID, TraitFracture::new);
@@ -35,8 +37,6 @@ public class TraitsRegistry {
     public static final AbstractTrait IMPROVED = build(TraitImproved.ID, TraitImproved::new);
     public static final AbstractTrait SWIFT = build(TraitSwiftSweep.ID, TraitSwiftSweep::new);
     public static final AbstractTrait EXECUTE = build(TraitExecute.ID, TraitExecute::new);
-
-    private static final Set<String> DISABLED_TRAITS = new HashSet<>(Arrays.asList(Config.disabledTraits));
 
     private static AbstractTrait build(String identifier, Supplier<AbstractTrait> factory) {
         return DISABLED_TRAITS.contains(identifier) ? null : factory.get();
