@@ -4,6 +4,8 @@ import com.npstra.tinkersgadgets.Config;
 import slimeknights.tconstruct.library.traits.AbstractTrait;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Supplier;
 
 public class TraitsRegistry {
@@ -33,7 +35,9 @@ public class TraitsRegistry {
     public static final AbstractTrait IMPROVED = build(TraitImproved.ID, TraitImproved::new);
     public static final AbstractTrait SWIFT = build(TraitSwiftSweep.ID, TraitSwiftSweep::new);
 
+    private static final Set<String> DISABLED_TRAITS = new HashSet<>(Arrays.asList(Config.disabledTraits));
+
     private static AbstractTrait build(String identifier, Supplier<AbstractTrait> factory) {
-        return Arrays.asList(Config.disabledTraits).contains(identifier) ? null : factory.get();
+        return DISABLED_TRAITS.contains(identifier) ? null : factory.get();
     }
 }
