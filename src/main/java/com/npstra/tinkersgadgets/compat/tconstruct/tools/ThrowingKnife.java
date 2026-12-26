@@ -1,6 +1,7 @@
 package com.npstra.tinkersgadgets.compat.tconstruct.tools;
 
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityThrowingKnife;
+import com.npstra.tinkersgadgets.compat.tconstruct.modifiers.ModRapid;
 import com.npstra.tinkersgadgets.compat.tconstruct.parts.GripPartType;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -127,7 +128,7 @@ public class ThrowingKnife extends ProjectileCore {
 
     private float getRapidBonus(ItemStack stack) {
         NBTTagCompound tag = TagUtil.getToolTag(stack);
-        return tag != null && tag.hasKey("rapid_bonus") ? tag.getFloat("rapid_bonus") : 0.0f;
+        return tag != null && tag.hasKey(ModRapid.KEY_RAPID_BONUS) ? tag.getFloat(ModRapid.KEY_RAPID_BONUS) : 0.0f;
     }
 
     private int getChargeTime(ItemStack stack, boolean sneaking) {

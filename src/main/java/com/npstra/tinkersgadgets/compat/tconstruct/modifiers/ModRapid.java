@@ -21,6 +21,7 @@ public class ModRapid extends ModifierTrait {
 
     private static final String KEY_BASE_SPEED_RATE = "baseSpeedRate";
     private static final String KEY_BASE_CHARGE_TIME = "baseChargeTime";
+    public static final String KEY_RAPID_BONUS = "rapid_bonus";
 
     public ModRapid() {
         super("rapid_heatraygun", 0xF5F5DC, MAX_LEVEL, POINTS_PER_LEVEL);
@@ -54,7 +55,7 @@ public class ModRapid extends ModifierTrait {
             toolTag.setInteger(HeatRayGun.KEY_CHARGE_TIME, Math.max(1, Math.round(base / (1.0f + bonus))));
         } else {
             float bonus = Math.min(MAX_THROW_BONUS, modData.current * 0.01f);
-            toolTag.setFloat("rapid_bonus", bonus);
+            toolTag.setFloat(KEY_RAPID_BONUS, bonus);
         }
         TagUtil.setToolTag(rootCompound, toolTag);
     }

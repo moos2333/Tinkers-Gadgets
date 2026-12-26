@@ -30,6 +30,7 @@ import slimeknights.tconstruct.library.utils.TagUtil;
 import slimeknights.tconstruct.library.utils.ToolHelper;
 import slimeknights.tconstruct.tools.TinkerTools;
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityBoomerang;
+import com.npstra.tinkersgadgets.compat.tconstruct.modifiers.ModRapid;
 import com.npstra.tinkersgadgets.compat.tconstruct.parts.ConnectorPartType;
 
 public class Boomerang extends ProjectileCore {
@@ -117,7 +118,7 @@ public class Boomerang extends ProjectileCore {
 
     private float getRapidBonus(ItemStack stack) {
         NBTTagCompound tag = TagUtil.getToolTag(stack);
-        return tag != null && tag.hasKey("rapid_bonus") ? tag.getFloat("rapid_bonus") : 0.0f;
+        return tag != null && tag.hasKey(ModRapid.KEY_RAPID_BONUS) ? tag.getFloat(ModRapid.KEY_RAPID_BONUS) : 0.0f;
     }
 
     private int getChargeTime(ItemStack stack) {
