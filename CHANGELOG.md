@@ -3,6 +3,12 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.36] - 2026-12-26
+
+### Added
+- Nether brick chain links grant the Execute trait: sweeping attacks deal more damage, far more against low-health targets.
+- Brick chain links can now be used for the chain blade.
+
 ## [0.7.35] - 2026-12-25
 
 ### Added
