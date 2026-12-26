@@ -47,6 +47,12 @@ import java.util.UUID;
 public class HeatRayGun extends TinkerToolCore {
     public static final String KEY_MAX_FUEL = "maxFuel";
     public static final String KEY_HEAT_CAPACITY = "heatCapacity";
+    public static final String KEY_CHARGE_TIME = "chargeTime";
+    public static final String KEY_POWER_MULTIPLIER = "powerMultiplier";
+    public static final String KEY_FUEL_EFFICIENCY = "fuelEfficiency";
+    public static final String KEY_ITEM_FUEL = "Fuel";
+    public static final String KEY_SHOT_COUNT = "ShotCount";
+    public static final String KEY_OVERHEAT_END = "OverheatEndTick";
     private static final UUID DAMAGE_BONUS_UUID = UUID.fromString("b8f6d5f0-8d5a-11e6-ae22-56b6b6499612");
     private static final int BASE_FUEL_PER_SHOT = 100;
     private static final int MAX_RANGE = 16;
@@ -75,11 +81,11 @@ public class HeatRayGun extends TinkerToolCore {
         if (itemTag == null) itemTag = new NBTTagCompound();
         int maxFuel = toolTag.hasKey(KEY_MAX_FUEL) ? toolTag.getInteger(KEY_MAX_FUEL) : 10000;
         int threshold = toolTag.hasKey(KEY_HEAT_CAPACITY) ? toolTag.getInteger(KEY_HEAT_CAPACITY) : 10;
-        float efficiency = toolTag.hasKey("fuelEfficiency") ? toolTag.getFloat("fuelEfficiency") : 1.0f;
-        float power = toolTag.hasKey("powerMultiplier") ? toolTag.getFloat("powerMultiplier") : 1.0f;
+        float efficiency = toolTag.hasKey(KEY_FUEL_EFFICIENCY) ? toolTag.getFloat(KEY_FUEL_EFFICIENCY) : 1.0f;
+        float power = toolTag.hasKey(KEY_POWER_MULTIPLIER) ? toolTag.getFloat(KEY_POWER_MULTIPLIER) : 1.0f;
         int chargeTicks = getChargeTicks(stack);
-        int fuel = itemTag.hasKey("Fuel") ? itemTag.getInteger("Fuel") : 0;
-        int shots = itemTag.hasKey("ShotCount") ? itemTag.getInteger("ShotCount") : 0;
+        int fuel = itemTag.hasKey(KEY_ITEM_FUEL) ? itemTag.getInteger(KEY_ITEM_FUEL) : 0;
+        int shots = itemTag.hasKey(KEY_SHOT_COUNT) ? itemTag.getInteger(KEY_SHOT_COUNT) : 0;
 
         int effPercent = (int)(efficiency * 100);
         String effColor = effPercent >= 100 ? TextFormatting.GREEN.toString() : TextFormatting.RED.toString();
@@ -113,8 +119,8 @@ public class HeatRayGun extends TinkerToolCore {
         if (itemTag == null) itemTag = new NBTTagCompound();
         int maxFuel = toolTag.hasKey(KEY_MAX_FUEL) ? toolTag.getInteger(KEY_MAX_FUEL) : 10000;
         int threshold = toolTag.hasKey(KEY_HEAT_CAPACITY) ? toolTag.getInteger(KEY_HEAT_CAPACITY) : 10;
-        int fuel = itemTag.hasKey("Fuel") ? itemTag.getInteger("Fuel") : 0;
-        int shots = itemTag.hasKey("ShotCount") ? itemTag.getInteger("ShotCount") : 0;
+        int fuel = itemTag.hasKey(KEY_ITEM_FUEL) ? itemTag.getInteger(KEY_ITEM_FUEL) : 0;
+        int shots = itemTag.hasKey(KEY_SHOT_COUNT) ? itemTag.getInteger(KEY_SHOT_COUNT) : 0;
         tooltip.add(Util.translateFormatted("stat.heat_ray_gun.fuel",
                 TextFormatting.GOLD + String.valueOf(fuel) + TextFormatting.RESET,
                 TextFormatting.GOLD + String.valueOf(maxFuel) + TextFormatting.RESET));
@@ -140,10 +146,10 @@ public class HeatRayGun extends TinkerToolCore {
         ItemStack stack = playerIn.getHeldItem(handIn);
         if (ToolHelper.isBroken(stack)) return new ActionResult<>(EnumActionResult.FAIL, stack);
         NBTTagCompound itemTag = stack.getTagCompound();
-        if (!worldIn.isRemote && (itemTag == null || !itemTag.hasKey("Fuel"))) {
+        if (!worldIn.isRemote && (itemTag == null || !itemTag.hasKey(KEY_ITEM_FUEL))) {
             if (itemTag == null) itemTag = new NBTTagCompound();
-            itemTag.setInteger("Fuel", 0);
-            itemTag.setInteger("ShotCount", 0);
+            itemTag.setInteger(KEY_ITEM_FUEL, 0);
+            itemTag.setInteger(KEY_SHOT_COUNT, 0);
             stack.setTagCompound(itemTag);
         }
         playerIn.setActiveHand(handIn);
@@ -200,8 +206,8 @@ public class HeatRayGun extends TinkerToolCore {
 
     private int getChargeTicks(ItemStack stack) {
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
-        if (toolTag != null && toolTag.hasKey("chargeTime")) {
-            int chargeTicks = toolTag.getInteger("chargeTime");
+        if (toolTag != null && toolTag.hasKey(KEY_CHARGE_TIME)) {
+            int chargeTicks = toolTag.getInteger(KEY_CHARGE_TIME);
             int lowerBound = hasPulseTrait(stack) ? 5 : 10;
             return Math.max(lowerBound, chargeTicks);
         }
@@ -218,7 +224,7 @@ public class HeatRayGun extends TinkerToolCore {
 
     private float getPowerMultiplier(ItemStack stack) {
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
-        if (toolTag != null && toolTag.hasKey("powerMultiplier")) return toolTag.getFloat("powerMultiplier");
+        if (toolTag != null && toolTag.hasKey(KEY_POWER_MULTIPLIER)) return toolTag.getFloat(KEY_POWER_MULTIPLIER);
         return 1.0f;
     }
 
@@ -248,7 +254,7 @@ public class HeatRayGun extends TinkerToolCore {
 
     private float getFuelEfficiency(ItemStack stack) {
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
-        if (toolTag != null && toolTag.hasKey("fuelEfficiency")) return toolTag.getFloat("fuelEfficiency");
+        if (toolTag != null && toolTag.hasKey(KEY_FUEL_EFFICIENCY)) return toolTag.getFloat(KEY_FUEL_EFFICIENCY);
         return 1.0f;
     }
 
@@ -387,16 +393,16 @@ public class HeatRayGun extends TinkerToolCore {
     private boolean checkOverheat(ItemStack stack, EntityPlayer player) {
         NBTTagCompound itemTag = stack.getTagCompound();
         if (itemTag == null) return false;
-        long overheatEnd = itemTag.getLong("OverheatEndTick");
+        long overheatEnd = itemTag.getLong(KEY_OVERHEAT_END);
         long currentTime = player.world.getTotalWorldTime();
         if (overheatEnd - currentTime > 200L) {
-            itemTag.removeTag("OverheatEndTick");
+            itemTag.removeTag(KEY_OVERHEAT_END);
             setShotCount(stack, 0);
             return false;
         }
         if (currentTime < overheatEnd) return true;
-        if (itemTag.hasKey("OverheatEndTick")) {
-            itemTag.removeTag("OverheatEndTick");
+        if (itemTag.hasKey(KEY_OVERHEAT_END)) {
+            itemTag.removeTag(KEY_OVERHEAT_END);
             setShotCount(stack, 0);
         }
         return false;
@@ -405,12 +411,12 @@ public class HeatRayGun extends TinkerToolCore {
     private void incrementShotCount(ItemStack stack, EntityPlayer player) {
         NBTTagCompound itemTag = stack.getTagCompound();
         if (itemTag == null) itemTag = new NBTTagCompound();
-        int shots = itemTag.getInteger("ShotCount");
+        int shots = itemTag.getInteger(KEY_SHOT_COUNT);
         shots++;
         int threshold = getOverheatThreshold(stack);
         if (shots >= threshold) {
-            itemTag.setLong("OverheatEndTick", player.world.getTotalWorldTime() + 100);
-            itemTag.setInteger("ShotCount", 0);
+            itemTag.setLong(KEY_OVERHEAT_END, player.world.getTotalWorldTime() + 100);
+            itemTag.setInteger(KEY_SHOT_COUNT, 0);
             player.world.playSound(null, player.posX, player.posY, player.posZ,
                     SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 1.0F, 0.5F);
             if (player.world instanceof WorldServer) {
@@ -418,7 +424,7 @@ public class HeatRayGun extends TinkerToolCore {
                         player.posX, player.posY + 0.75D, player.posZ, 8, 0.5D, 0.75D, 0.5D, 0.1D);
             }
         } else {
-            itemTag.setInteger("ShotCount", shots);
+            itemTag.setInteger(KEY_SHOT_COUNT, shots);
         }
         stack.setTagCompound(itemTag);
     }
@@ -426,19 +432,19 @@ public class HeatRayGun extends TinkerToolCore {
     private void setShotCount(ItemStack stack, int count) {
         NBTTagCompound itemTag = stack.getTagCompound();
         if (itemTag == null) itemTag = new NBTTagCompound();
-        itemTag.setInteger("ShotCount", count);
+        itemTag.setInteger(KEY_SHOT_COUNT, count);
         stack.setTagCompound(itemTag);
     }
 
     private int getFuel(ItemStack stack) {
         NBTTagCompound itemTag = stack.getTagCompound();
-        return itemTag != null ? itemTag.getInteger("Fuel") : 0;
+        return itemTag != null ? itemTag.getInteger(KEY_ITEM_FUEL) : 0;
     }
 
     private void setFuel(ItemStack stack, int fuel) {
         NBTTagCompound itemTag = stack.getTagCompound();
         if (itemTag == null) itemTag = new NBTTagCompound();
-        itemTag.setInteger("Fuel", fuel);
+        itemTag.setInteger(KEY_ITEM_FUEL, fuel);
         stack.setTagCompound(itemTag);
     }
 
@@ -463,7 +469,7 @@ public class HeatRayGun extends TinkerToolCore {
             if (fuelStats != FuelTankMaterialStats.UNKNOWN) {
                 tag.setInteger(KEY_MAX_FUEL, fuelStats.maxFuel);
                 tag.setInteger(KEY_HEAT_CAPACITY, fuelStats.heatCapacity);
-                tag.setFloat("fuelEfficiency", fuelStats.efficiency);
+                tag.setFloat(KEY_FUEL_EFFICIENCY, fuelStats.efficiency);
             }
         }
         if (materials.size() > 3) {
@@ -471,15 +477,15 @@ public class HeatRayGun extends TinkerToolCore {
             HeatRayEmitterMaterialStats emitterStats = emitterMat.getStatsOrUnknown(HeatRayEmitterPartType.HEAT_RAY_EMITTER);
             if (emitterStats != HeatRayEmitterMaterialStats.UNKNOWN) {
                 int chargeTicks = Math.max(10, (int)(emitterStats.chargeTime * 20));
-                tag.setInteger("chargeTime", chargeTicks);
-                tag.setFloat("powerMultiplier", emitterStats.power);
+                tag.setInteger(KEY_CHARGE_TIME, chargeTicks);
+                tag.setFloat(KEY_POWER_MULTIPLIER, emitterStats.power);
             }
         }
         if (!tag.hasKey(KEY_MAX_FUEL)) tag.setInteger(KEY_MAX_FUEL, 10000);
         if (!tag.hasKey(KEY_HEAT_CAPACITY)) tag.setInteger(KEY_HEAT_CAPACITY, 10);
-        if (!tag.hasKey("fuelEfficiency")) tag.setFloat("fuelEfficiency", 1.0f);
-        if (!tag.hasKey("chargeTime")) tag.setInteger("chargeTime", 30);
-        if (!tag.hasKey("powerMultiplier")) tag.setFloat("powerMultiplier", 1.0f);
+        if (!tag.hasKey(KEY_FUEL_EFFICIENCY)) tag.setFloat(KEY_FUEL_EFFICIENCY, 1.0f);
+        if (!tag.hasKey(KEY_CHARGE_TIME)) tag.setInteger(KEY_CHARGE_TIME, 30);
+        if (!tag.hasKey(KEY_POWER_MULTIPLIER)) tag.setFloat(KEY_POWER_MULTIPLIER, 1.0f);
         return new ToolNBT(tag);
     }
 }

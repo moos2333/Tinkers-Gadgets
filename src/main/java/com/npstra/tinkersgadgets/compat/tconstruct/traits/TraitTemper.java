@@ -29,8 +29,8 @@ public class TraitTemper extends AbstractTrait {
         if (itemTag == null) return;
         NBTTagCompound traitTag = TinkerUtil.getModifierTag(tool, getModifierIdentifier());
 
-        boolean wasOverheated = itemTag.hasKey("OverheatEndTick");
-        long overheatEnd = itemTag.getLong("OverheatEndTick");
+        boolean wasOverheated = itemTag.hasKey(HeatRayGun.KEY_OVERHEAT_END);
+        long overheatEnd = itemTag.getLong(HeatRayGun.KEY_OVERHEAT_END);
         long currentTime = world.getTotalWorldTime();
         boolean ready = traitTag.getBoolean(TAG_TEMPER_READY);
 

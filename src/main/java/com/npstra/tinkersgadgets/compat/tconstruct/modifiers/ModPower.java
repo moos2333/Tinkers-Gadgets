@@ -22,10 +22,6 @@ public class ModPower extends ModifierTrait {
     private static final String KEY_BASE_COMBO = "baseComboBonus";
     private static final String KEY_BASE_PISTOL = "basePistolRanged";
 
-    private static final String TAG_POWER = "powerMultiplier";
-    private static final String TAG_COMBO = "comboBonus";
-    private static final String TAG_PISTOL = "gunBarrelRanged";
-
     public ModPower() {
         super("power_heatraygun", 0xFF4500, MAX_LEVEL, POINTS_PER_LEVEL);
         addRecipeMatch(new RecipeMatch.Item(new ItemStack(Items.FIRE_CHARGE), 1, 1));
@@ -42,12 +38,12 @@ public class ModPower extends ModifierTrait {
     public void applyEffect(NBTTagCompound rootCompound, NBTTagCompound modifierTag) {
         ModifierNBT.IntegerNBT modData = ModifierNBT.readInteger(modifierTag);
         NBTTagCompound toolTag = TagUtil.getToolTag(rootCompound);
-        if (toolTag.hasKey(TAG_POWER)) {
-            apply(toolTag, modData.current, KEY_BASE, TAG_POWER, PER_LEVEL, true);
-        } else if (toolTag.hasKey(TAG_COMBO)) {
-            apply(toolTag, modData.current, KEY_BASE_COMBO, TAG_COMBO, CHAIN_PER_LEVEL, false);
-        } else if (toolTag.hasKey(TAG_PISTOL)) {
-            apply(toolTag, modData.current, KEY_BASE_PISTOL, TAG_PISTOL, PER_LEVEL, true);
+        if (toolTag.hasKey(HeatRayGun.KEY_POWER_MULTIPLIER)) {
+            apply(toolTag, modData.current, KEY_BASE, HeatRayGun.KEY_POWER_MULTIPLIER, PER_LEVEL, true);
+        } else if (toolTag.hasKey(ChainBlade.KEY_COMBO_BONUS)) {
+            apply(toolTag, modData.current, KEY_BASE_COMBO, ChainBlade.KEY_COMBO_BONUS, CHAIN_PER_LEVEL, false);
+        } else if (toolTag.hasKey(PistolSword.KEY_BARREL_RANGED)) {
+            apply(toolTag, modData.current, KEY_BASE_PISTOL, PistolSword.KEY_BARREL_RANGED, PER_LEVEL, true);
         }
         TagUtil.setToolTag(rootCompound, toolTag);
     }

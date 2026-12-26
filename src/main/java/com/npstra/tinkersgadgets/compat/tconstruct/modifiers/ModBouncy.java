@@ -20,7 +20,7 @@ public class ModBouncy extends ModifierTrait {
 
     private static final String KEY_BASE_RANGE = "baseBounceRange";
     private static final String KEY_BASE_MAX_BOUNCES = "baseMaxBounces";
-    private static final String TAG_WALL_BOUNCES = "wallBounces";
+    public static final String KEY_WALL_BOUNCES = "wallBounces";
 
     public ModBouncy() {
         super("bouncy_boomerang", 0x7CFC00, MAX_LEVEL, POINTS_PER_LEVEL);
@@ -37,20 +37,20 @@ public class ModBouncy extends ModifierTrait {
     public void applyEffect(NBTTagCompound rootCompound, NBTTagCompound modifierTag) {
         ModifierNBT.IntegerNBT modData = ModifierNBT.readInteger(modifierTag);
         NBTTagCompound toolTag = TagUtil.getToolTag(rootCompound);
-        if (toolTag.hasKey("bounceRange")) {
+        if (toolTag.hasKey(ChainBlade.KEY_BOUNCE_RANGE)) {
             applyChainBlade(toolTag, modData.current);
         } else {
-            toolTag.setInteger(TAG_WALL_BOUNCES, modData.current * BOUNCES_PER_LEVEL / POINTS_PER_LEVEL);
+            toolTag.setInteger(KEY_WALL_BOUNCES, modData.current * BOUNCES_PER_LEVEL / POINTS_PER_LEVEL);
         }
         TagUtil.setToolTag(rootCompound, toolTag);
     }
 
     private void applyChainBlade(NBTTagCompound toolTag, int points) {
-        float baseRange = getOrStoreBaseFloat(toolTag, KEY_BASE_RANGE, "bounceRange", 4.0F);
-        toolTag.setFloat("bounceRange", baseRange + points * RANGE_PER_POINT);
+        float baseRange = getOrStoreBaseFloat(toolTag, KEY_BASE_RANGE, ChainBlade.KEY_BOUNCE_RANGE, 4.0F);
+        toolTag.setFloat(ChainBlade.KEY_BOUNCE_RANGE, baseRange + points * RANGE_PER_POINT);
 
-        int baseBounces = getOrStoreBase(toolTag, KEY_BASE_MAX_BOUNCES, "maxBounces", 3);
-        toolTag.setInteger("maxBounces", baseBounces + (points >= POINTS_FOR_EXTRA_BOUNCE ? 1 : 0));
+        int baseBounces = getOrStoreBase(toolTag, KEY_BASE_MAX_BOUNCES, ChainBlade.KEY_MAX_BOUNCES, 3);
+        toolTag.setInteger(ChainBlade.KEY_MAX_BOUNCES, baseBounces + (points >= POINTS_FOR_EXTRA_BOUNCE ? 1 : 0));
     }
 
     private static float getOrStoreBaseFloat(NBTTagCompound toolTag, String baseKey, String targetKey, float fallback) {

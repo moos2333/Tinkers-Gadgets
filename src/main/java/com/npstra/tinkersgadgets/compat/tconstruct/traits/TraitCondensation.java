@@ -9,6 +9,8 @@ import net.minecraft.world.World;
 import slimeknights.tconstruct.library.traits.AbstractTrait;
 import slimeknights.tconstruct.library.utils.TinkerUtil;
 
+import com.npstra.tinkersgadgets.compat.tconstruct.tools.HeatRayGun;
+
 public class TraitCondensation extends AbstractTrait {
     private static final String TAG_LAST_COOLDOWN = "condensation_last_cooldown";
     private static final int COOLDOWN_INTERVAL = 100;
@@ -34,7 +36,7 @@ public class TraitCondensation extends AbstractTrait {
         NBTTagCompound itemTag = tool.getTagCompound();
         if (itemTag == null) return;
 
-        int shotCount = itemTag.getInteger("ShotCount");
+        int shotCount = itemTag.getInteger(HeatRayGun.KEY_SHOT_COUNT);
         if (shotCount <= 0) return;
 
         NBTTagCompound traitTag = TinkerUtil.getModifierTag(tool, getModifierIdentifier());
@@ -46,7 +48,7 @@ public class TraitCondensation extends AbstractTrait {
         }
 
         if (currentTick - lastTick >= COOLDOWN_INTERVAL) {
-            itemTag.setInteger("ShotCount", shotCount - 1);
+            itemTag.setInteger(HeatRayGun.KEY_SHOT_COUNT, shotCount - 1);
             traitTag.setLong(TAG_LAST_COOLDOWN, currentTick);
         }
     }

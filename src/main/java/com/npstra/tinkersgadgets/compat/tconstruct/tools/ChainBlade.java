@@ -2,6 +2,7 @@ package com.npstra.tinkersgadgets.compat.tconstruct.tools;
 
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityChainBlade;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.ChainMaterialStats;
+import com.npstra.tinkersgadgets.compat.tconstruct.modifiers.ModEfficiency;
 import com.npstra.tinkersgadgets.compat.tconstruct.parts.ChainPartType;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.IChainBladeTrait;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.SweepContext;
@@ -53,7 +54,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ChainBlade extends ProjectileCore {
     private static final Map<String, Set<Entity>> activeChainBlades = new ConcurrentHashMap<>();
     private static final UUID CUSTOM_DAMAGE_UUID = UUID.fromString("c8f7e6d5-a4b3-2910-8271-6a5b4c3d2e1f");
-    private static final String TAG_TOOL_UUID = "chain_uuid";
     private static final int CHARGE_COST = 10;
     private static final int SWEEP_COOLDOWN_BASE = 20;
     private static final float SWEEP_BASE_RADIUS = 3.5f;
@@ -70,6 +70,9 @@ public class ChainBlade extends ProjectileCore {
     public static final String KEY_SPEED_RATE = "speedRate";
     public static final String KEY_COMBO_BONUS = "comboBonus";
     public static final String KEY_CHARGE = "chain_charge";
+    public static final String KEY_MAX_BOUNCES = "maxBounces";
+    public static final String KEY_BOUNCE_RANGE = "bounceRange";
+    public static final String TAG_TOOL_UUID = "chain_uuid";
     private static final String TAG_SWEEP_COOLDOWN = "sweep_cooldown";
 
     public ChainBlade() {
@@ -293,7 +296,7 @@ public class ChainBlade extends ProjectileCore {
 
     private int getChargeCost(ItemStack stack) {
         NBTTagCompound tag = TagUtil.getToolTag(stack);
-        int level = tag != null && tag.hasKey("efficiency_level") ? tag.getInteger("efficiency_level") : 0;
+        int level = tag != null && tag.hasKey(ModEfficiency.KEY_EFFICIENCY_LEVEL) ? tag.getInteger(ModEfficiency.KEY_EFFICIENCY_LEVEL) : 0;
         return Math.max(1, CHARGE_COST - level * 2);
     }
 
@@ -360,12 +363,12 @@ public class ChainBlade extends ProjectileCore {
 
     private int getMaxBounces(ItemStack stack) {
         NBTTagCompound tag = TagUtil.getToolTag(stack);
-        return tag != null && tag.hasKey("maxBounces") ? tag.getInteger("maxBounces") : 3;
+        return tag != null && tag.hasKey(KEY_MAX_BOUNCES) ? tag.getInteger(KEY_MAX_BOUNCES) : 3;
     }
 
     private float getBounceRange(ItemStack stack) {
         NBTTagCompound tag = TagUtil.getToolTag(stack);
-        return tag != null && tag.hasKey("bounceRange") ? tag.getFloat("bounceRange") : 4.0f;
+        return tag != null && tag.hasKey(KEY_BOUNCE_RANGE) ? tag.getFloat(KEY_BOUNCE_RANGE) : 4.0f;
     }
 
     private float getSpeedRate(ItemStack stack) {
@@ -389,8 +392,8 @@ public class ChainBlade extends ProjectileCore {
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
         if (toolTag == null) return info;
 
-        int maxBounces = toolTag.hasKey("maxBounces") ? toolTag.getInteger("maxBounces") : 3;
-        float bounceRange = toolTag.hasKey("bounceRange") ? toolTag.getFloat("bounceRange") : 4.0f;
+        int maxBounces = toolTag.hasKey(KEY_MAX_BOUNCES) ? toolTag.getInteger(KEY_MAX_BOUNCES) : 3;
+        float bounceRange = toolTag.hasKey(KEY_BOUNCE_RANGE) ? toolTag.getFloat(KEY_BOUNCE_RANGE) : 4.0f;
         float speedRate = toolTag.hasKey(KEY_SPEED_RATE) ? toolTag.getFloat(KEY_SPEED_RATE) : 0.0f;
         float comboBonus = toolTag.hasKey(KEY_COMBO_BONUS) ? toolTag.getFloat(KEY_COMBO_BONUS) : 0.0f;
 
@@ -446,8 +449,8 @@ public class ChainBlade extends ProjectileCore {
         if (stats == null) {
             stats = ChainMaterialStats.UNKNOWN;
         }
-        tag.setInteger("maxBounces", stats.maxBounces);
-        tag.setFloat("bounceRange", stats.bounceRange);
+        tag.setInteger(KEY_MAX_BOUNCES, stats.maxBounces);
+        tag.setFloat(KEY_BOUNCE_RANGE, stats.bounceRange);
         tag.setFloat(KEY_SPEED_RATE, stats.speedRate);
         tag.setFloat(KEY_COMBO_BONUS, stats.comboBonus);
         tag.setInteger(KEY_MAX_CHARGE, MAX_CHARGE);

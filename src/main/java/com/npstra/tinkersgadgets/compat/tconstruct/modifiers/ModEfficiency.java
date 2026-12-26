@@ -18,8 +18,7 @@ public class ModEfficiency extends ModifierTrait {
     private static final float FUEL_BONUS_PER_POINT = 0.015f;
 
     private static final String KEY_BASE_FUEL = "baseEfficiency";
-    private static final String TAG_FUEL_EFFICIENCY = "fuelEfficiency";
-    private static final String TAG_EFFICIENCY_LEVEL = "efficiency_level";
+    public static final String KEY_EFFICIENCY_LEVEL = "efficiency_level";
 
     public ModEfficiency() {
         super("efficiency_heatraygun", 0x66CC99, MAX_LEVEL, POINTS_PER_LEVEL);
@@ -37,7 +36,7 @@ public class ModEfficiency extends ModifierTrait {
     public void applyEffect(NBTTagCompound rootCompound, NBTTagCompound modifierTag) {
         ModifierNBT.IntegerNBT modData = ModifierNBT.readInteger(modifierTag);
         NBTTagCompound toolTag = TagUtil.getToolTag(rootCompound);
-        if (toolTag.hasKey(TAG_FUEL_EFFICIENCY)) {
+        if (toolTag.hasKey(HeatRayGun.KEY_FUEL_EFFICIENCY)) {
             applyHeatRayGun(toolTag, modData.current);
         } else {
             applyLevel(toolTag, modData.current);
@@ -50,15 +49,15 @@ public class ModEfficiency extends ModifierTrait {
         if (toolTag.hasKey(KEY_BASE_FUEL)) {
             base = toolTag.getFloat(KEY_BASE_FUEL);
         } else {
-            base = toolTag.getFloat(TAG_FUEL_EFFICIENCY);
+            base = toolTag.getFloat(HeatRayGun.KEY_FUEL_EFFICIENCY);
             toolTag.setFloat(KEY_BASE_FUEL, base);
         }
         float totalBonus = points * FUEL_BONUS_PER_POINT;
-        toolTag.setFloat(TAG_FUEL_EFFICIENCY, base + totalBonus);
+        toolTag.setFloat(HeatRayGun.KEY_FUEL_EFFICIENCY, base + totalBonus);
     }
 
     private void applyLevel(NBTTagCompound toolTag, int points) {
         int level = Math.min(points / POINTS_PER_LEVEL, MAX_LEVEL);
-        toolTag.setInteger(TAG_EFFICIENCY_LEVEL, level);
+        toolTag.setInteger(KEY_EFFICIENCY_LEVEL, level);
     }
 }

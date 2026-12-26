@@ -84,8 +84,8 @@ public class PistolSword extends TinkerToolCore {
     public static final String KEY_AMMO = "pistolSwordAmmo";
 
     private static final String KEY_PENDING = "pistolSwordPending";
-    private static final String KEY_BARREL_AMMO = "gunBarrelAmmo";
-    private static final String KEY_BARREL_RANGED = "gunBarrelRanged";
+    public static final String KEY_BARREL_AMMO = "gunBarrelAmmo";
+    public static final String KEY_BARREL_RANGED = "gunBarrelRanged";
 
     private static final byte[] EMPTY_AMMO = new byte[0];
 

@@ -20,6 +20,8 @@ import slimeknights.tconstruct.library.traits.IProjectileTrait;
 import slimeknights.tconstruct.library.utils.TagUtil;
 import slimeknights.tconstruct.library.utils.ToolHelper;
 import com.npstra.tinkersgadgets.compat.tconstruct.tools.Boomerang;
+import com.npstra.tinkersgadgets.compat.tconstruct.modifiers.ModBouncy;
+import com.npstra.tinkersgadgets.compat.tconstruct.modifiers.ModEfficiency;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.IBoomerangTrait;
 import slimeknights.tconstruct.tools.TinkerTools;
 
@@ -50,7 +52,6 @@ public class EntityBoomerang extends EntityProjectileBase {
     private static final float SPLIT_DAMAGE_RATIO = 0.5f;
     private static final double SPLIT_SEARCH_RADIUS = 3.0D;
 
-    private static final String TAG_EFFICIENCY_LEVEL = "efficiency_level";
     private static final int DURABILITY_PER_AMMO = 10;
     private static final float REFUND_CHANCE_PER_LEVEL = 0.25f;
 
@@ -88,8 +89,8 @@ public class EntityBoomerang extends EntityProjectileBase {
         this.initialSpeed = speed;
         this.shooterUuid = player.getUniqueID();
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
-        if (toolTag.hasKey("wallBounces")) {
-            this.wallBounceCount = Math.max(0, toolTag.getInteger("wallBounces"));
+        if (toolTag.hasKey(ModBouncy.KEY_WALL_BOUNCES)) {
+            this.wallBounceCount = Math.max(0, toolTag.getInteger(ModBouncy.KEY_WALL_BOUNCES));
         }
     }
 
@@ -373,7 +374,7 @@ public class EntityBoomerang extends EntityProjectileBase {
             stack = player.getHeldItemOffhand();
             if (!isMatchingBoomerang(stack)) return;
         }
-        int level = TagUtil.getToolTag(stack).getInteger(TAG_EFFICIENCY_LEVEL);
+        int level = TagUtil.getToolTag(stack).getInteger(ModEfficiency.KEY_EFFICIENCY_LEVEL);
         if (level <= 0) return;
         if (rand.nextFloat() >= level * REFUND_CHANCE_PER_LEVEL) return;
         int dmg = stack.getItemDamage();
@@ -616,7 +617,8 @@ public class EntityBoomerang extends EntityProjectileBase {
         data.writeInt(pierceCount);
         data.writeInt(bounceCount);
         data.writeInt(wallBounceCount);
-        data.writeBoolean(split);        data.writeDouble(totalDistanceTraveled);
+        data.writeBoolean(split);
+        data.writeDouble(totalDistanceTraveled);
         data.writeDouble(initialSpeed);
     }
 

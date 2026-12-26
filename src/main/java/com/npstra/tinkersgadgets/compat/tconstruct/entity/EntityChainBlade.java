@@ -68,13 +68,13 @@ public class EntityChainBlade extends EntityProjectileBase {
         this.baseDamage = damage;
         NBTTagCompound toolTag = TagUtil.getToolTag(weapon);
         if (toolTag != null) {
-            if (toolTag.hasKey("maxBounces")) {
-                this.maxBounces = Math.max(1, toolTag.getInteger("maxBounces"));
+            if (toolTag.hasKey(ChainBlade.KEY_MAX_BOUNCES)) {
+                this.maxBounces = Math.max(1, toolTag.getInteger(ChainBlade.KEY_MAX_BOUNCES));
             } else {
                 this.maxBounces = Math.max(1, maxBounces);
             }
-            if (toolTag.hasKey("bounceRange")) {
-                this.bounceRange = Math.max(0.5f, toolTag.getFloat("bounceRange"));
+            if (toolTag.hasKey(ChainBlade.KEY_BOUNCE_RANGE)) {
+                this.bounceRange = Math.max(0.5f, toolTag.getFloat(ChainBlade.KEY_BOUNCE_RANGE));
             } else {
                 this.bounceRange = Math.max(0.5f, bounceRange);
             }
@@ -100,10 +100,10 @@ public class EntityChainBlade extends EntityProjectileBase {
             tag = new NBTTagCompound();
             weapon.setTagCompound(tag);
         }
-        if (!tag.hasKey("chain_uuid")) {
-            tag.setString("chain_uuid", UUID.randomUUID().toString());
+        if (!tag.hasKey(ChainBlade.TAG_TOOL_UUID)) {
+            tag.setString(ChainBlade.TAG_TOOL_UUID, UUID.randomUUID().toString());
         }
-        this.weaponUuid = tag.getString("chain_uuid");
+        this.weaponUuid = tag.getString(ChainBlade.TAG_TOOL_UUID);
         setDamage((float) damage);
     }
 
@@ -367,14 +367,14 @@ public class EntityChainBlade extends EntityProjectileBase {
         ItemStack main = shooter.getHeldItemMainhand();
         if (!main.isEmpty() && main.getItem() instanceof ChainBlade) {
             NBTTagCompound tag = main.getTagCompound();
-            if (tag != null && weaponUuid.equals(tag.getString("chain_uuid"))) {
+            if (tag != null && weaponUuid.equals(tag.getString(ChainBlade.TAG_TOOL_UUID))) {
                 return main;
             }
         }
         ItemStack off = shooter.getHeldItemOffhand();
         if (!off.isEmpty() && off.getItem() instanceof ChainBlade) {
             NBTTagCompound tag = off.getTagCompound();
-            if (tag != null && weaponUuid.equals(tag.getString("chain_uuid"))) {
+            if (tag != null && weaponUuid.equals(tag.getString(ChainBlade.TAG_TOOL_UUID))) {
                 return off;
             }
         }

@@ -1,5 +1,6 @@
 package com.npstra.tinkersgadgets.compat.tconstruct.traits;
 
+import com.npstra.tinkersgadgets.compat.tconstruct.tools.HeatRayGun;
 import com.npstra.tinkersgadgets.compat.tconstruct.tools.PistolSword;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
@@ -13,9 +14,6 @@ public class TraitPressurized extends AbstractTrait {
     private static final float MAX_FUEL_BONUS = 0.25F;
     private static final float BONUS_PER_AMMO = 0.04F;
 
-    private static final String TAG_MAX_FUEL = "maxFuel";
-    private static final String TAG_FUEL = "Fuel";
-
     public static final String ID = "pressurized_heatraygun";
 
     public TraitPressurized() {
@@ -28,7 +26,7 @@ public class TraitPressurized extends AbstractTrait {
         NBTTagCompound toolTag = TagUtil.getToolTag(tool);
         if (toolTag == null) return newDamage;
 
-        if (toolTag.hasKey(TAG_MAX_FUEL)) {
+        if (toolTag.hasKey(HeatRayGun.KEY_MAX_FUEL)) {
             return applyFuelBonus(tool, toolTag, damage, newDamage);
         }
         if (toolTag.hasKey(PistolSword.KEY_MAX_AMMO)) {
@@ -40,9 +38,9 @@ public class TraitPressurized extends AbstractTrait {
     private float applyFuelBonus(ItemStack tool, NBTTagCompound toolTag, float damage, float newDamage) {
         NBTTagCompound itemTag = tool.getTagCompound();
         if (itemTag == null) return newDamage;
-        int maxFuel = toolTag.getInteger(TAG_MAX_FUEL);
+        int maxFuel = toolTag.getInteger(HeatRayGun.KEY_MAX_FUEL);
         if (maxFuel <= 0) return newDamage;
-        int fuel = itemTag.getInteger(TAG_FUEL);
+        int fuel = itemTag.getInteger(HeatRayGun.KEY_ITEM_FUEL);
         float progress = Math.min(1.0F, (float) fuel / maxFuel);
         return newDamage + damage * progress * MAX_FUEL_BONUS;
     }
