@@ -262,6 +262,8 @@ public class ChainBlade extends ProjectileCore {
         float comboBonus = getComboBonus(stack);
         float comboMult = Math.max(MIN_COMBO_MULT, 1.0f + Math.min(count * comboBonus, 1.0f));
 
+        List<IChainBladeTrait> traits = getChainBladeTraits(stack);
+
         if (!targets.isEmpty()) {
             EntityLivingBase primary = targets.get(0);
             double maxDist = primary.getDistance(player);
@@ -274,24 +276,34 @@ public class ChainBlade extends ProjectileCore {
                 }
             }
             float primaryDamage = (float) (baseDamage * (1.5 + count * 0.1)) * chargeMult * comboMult;
+            primaryDamage += baseDamage * getSweepDamageBonus(traits, stack, primary, hasCharge);
             attackWithTraits(stack, player, primary, null, primaryDamage);
             float secondaryDamage = (float) (baseDamage * (0.5 + count * 0.1)) * chargeMult * comboMult;
             for (EntityLivingBase e : targets) {
                 if (e == primary) continue;
-                e.attackEntityFrom(DamageSource.causePlayerDamage(player), secondaryDamage);
+                e.attackEntityFrom(DamageSource.causePlayerDamage(player),
+                        secondaryDamage + baseDamage * getSweepDamageBonus(traits, stack, e, hasCharge));
             }
         }
 
         world.playSound(null, player.posX, player.posY, player.posZ,
                 SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, SoundCategory.PLAYERS, 0.8F, 0.8F);
 
-        List<IChainBladeTrait> traits = getChainBladeTraits(stack);
         if (!traits.isEmpty()) {
             SweepContext ctx = new SweepContext(world, player, stack, targets, hasCharge);
             for (IChainBladeTrait trait : traits) {
                 trait.onSweepPerformed(ctx);
             }
         }
+    }
+
+    private static float getSweepDamageBonus(List<IChainBladeTrait> traits, ItemStack stack, EntityLivingBase target, boolean charged) {
+        if (traits.isEmpty()) return 0f;
+        float bonus = 0f;
+        for (IChainBladeTrait trait : traits) {
+            bonus += trait.getSweepDamageBonus(stack, target, charged);
+        }
+        return bonus;
     }
 
     private int getChargeCost(ItemStack stack) {

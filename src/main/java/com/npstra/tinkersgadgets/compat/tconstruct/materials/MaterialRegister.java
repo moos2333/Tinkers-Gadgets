@@ -113,12 +113,15 @@ public class MaterialRegister {
             new MaterialDef("brick", 0xb75a40, new ItemStack(Items.BRICK), Material.VALUE_Ingot)
                     .stat(new FuelTankMaterialStats(5000, 8, 0.9f))
                     .stat(new GunBarrelMaterialStats(-1, 0.85f, 0))
+                    .stat(new ChainMaterialStats(1, 1.5f, 0, -0.25f, 0f))
                     .trait(TraitsRegistry.TEMPER, FUEL_TANK),
 
             new MaterialDef("netherbrick", 0x49282e, new ItemStack(Items.NETHERBRICK), Material.VALUE_Ingot)
                     .stat(new FuelTankMaterialStats(10000, 15, 1.0f))
                     .stat(new GunBarrelMaterialStats(0, 0.95f, 0))
-                    .trait(TraitsRegistry.PRESSURIZED, FUEL_TANK, GUN_BARREL),
+                    .stat(new ChainMaterialStats(1, 1.0f, 0, -0.25f, 0f))
+                    .trait(TraitsRegistry.PRESSURIZED, FUEL_TANK, GUN_BARREL)
+                    .trait(TraitsRegistry.EXECUTE, CHAIN),
     };
 
     private static final MaterialDef[] PATCHES = {

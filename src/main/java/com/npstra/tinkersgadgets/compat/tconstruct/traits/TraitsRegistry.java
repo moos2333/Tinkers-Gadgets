@@ -34,6 +34,7 @@ public class TraitsRegistry {
     public static final AbstractTrait EBB = build(TraitEbb.ID, TraitEbb::new);
     public static final AbstractTrait IMPROVED = build(TraitImproved.ID, TraitImproved::new);
     public static final AbstractTrait SWIFT = build(TraitSwiftSweep.ID, TraitSwiftSweep::new);
+    public static final AbstractTrait EXECUTE = build(TraitExecute.ID, TraitExecute::new);
 
     private static final Set<String> DISABLED_TRAITS = new HashSet<>(Arrays.asList(Config.disabledTraits));
 
