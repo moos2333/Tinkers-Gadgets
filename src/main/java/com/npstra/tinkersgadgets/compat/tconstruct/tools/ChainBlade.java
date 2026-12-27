@@ -11,7 +11,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
-import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.EnumAction;
@@ -247,8 +246,7 @@ public class ChainBlade extends ProjectileCore {
                 origin.x + radius, origin.y + radius, origin.z + radius
         );
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != player && e.isEntityAlive()
-                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == player));
+                e -> e != player && e.isEntityAlive());
 
         targets.removeIf(e -> {
             Vec3d toTarget = new Vec3d(e.posX - origin.x, e.posY + e.getEyeHeight() * 0.5 - origin.y, e.posZ - origin.z);

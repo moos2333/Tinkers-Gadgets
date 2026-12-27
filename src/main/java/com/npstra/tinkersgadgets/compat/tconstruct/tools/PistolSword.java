@@ -312,8 +312,7 @@ public class PistolSword extends TinkerToolCore {
     private List<EntityLivingBase> findHits(World world, EntityPlayer player, Vec3d eye, Vec3d end) {
         AxisAlignedBB box = new AxisAlignedBB(eye, end).grow(0.5);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != player && e.isEntityAlive()
-                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == player));
+                e -> e != player && e.isEntityAlive());
 
         TreeMap<Double, EntityLivingBase> hits = new TreeMap<>();
         for (EntityLivingBase target : targets) {
