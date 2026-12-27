@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.37] - 2026-12-27
+
+### Added
+- Brick chain links grant the Reap trait: chain blade sweeps restore some charge for each target killed.
+
 ## [0.7.36] - 2026-12-26
 
 ### Added
