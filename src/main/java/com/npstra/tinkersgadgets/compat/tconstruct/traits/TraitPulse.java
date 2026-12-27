@@ -4,12 +4,18 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import slimeknights.tconstruct.library.traits.AbstractTrait;
 
-public class TraitPulse extends AbstractTrait {
+public class TraitPulse extends AbstractTrait implements IHeatRayTrait {
 
     public static final String ID = "pulse_throwingknife";
+    private static final int MIN_CHARGE_TICKS = 5;
 
     public TraitPulse() {
         super(ID, 0xCC0000);
+    }
+
+    @Override
+    public int getMinChargeTicks(ItemStack stack) {
+        return MIN_CHARGE_TICKS;
     }
 
     @Override

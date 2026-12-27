@@ -2,6 +2,7 @@ package com.npstra.tinkersgadgets.compat.tconstruct.traits;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import slimeknights.tconstruct.library.entity.EntityProjectileBase;
@@ -10,15 +11,27 @@ import slimeknights.tconstruct.library.modifiers.ProjectileModifierTrait;
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityBoomerang;
 import com.npstra.tinkersgadgets.compat.tconstruct.entity.EntityBoomerangShard;
 
-public class TraitPiercing extends ProjectileModifierTrait implements IBoomerangTrait {
+public class TraitPiercing extends ProjectileModifierTrait implements IBoomerangTrait, IHeatRayTrait {
 
     private static final int PIERCE_COUNT = 10;
+    private static final int RAY_TARGETS = 4;
+    private static final float RAY_DECAY_PER_TARGET = 0.25f;
 
     public static final String ID = "boomerang_piercing";
 
     public TraitPiercing() {
         super(ID, 0x8B0000);
         addAspects(ModifierAspect.projectileOnly);
+    }
+
+    @Override
+    public int getMaxRayTargets(ItemStack stack) {
+        return RAY_TARGETS;
+    }
+
+    @Override
+    public float getRayDamageDecay(ItemStack stack, int targetIndex) {
+        return RAY_DECAY_PER_TARGET * targetIndex;
     }
 
     @Override

@@ -4,8 +4,7 @@ import com.npstra.tinkersgadgets.compat.tconstruct.parts.FuelTankPartType;
 import com.npstra.tinkersgadgets.compat.tconstruct.parts.HeatRayEmitterPartType;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.FuelTankMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.HeatRayEmitterMaterialStats;
-import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitPiercing;
-import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitPulse;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.IHeatRayTrait;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -28,6 +27,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.IHeatRayTrait;
+import slimeknights.tconstruct.library.traits.ITrait;
 import slimeknights.tconstruct.library.Util;
 import slimeknights.tconstruct.library.materials.Material;
 import slimeknights.tconstruct.library.tinkering.Category;
@@ -35,12 +36,12 @@ import slimeknights.tconstruct.library.tinkering.PartMaterialType;
 import slimeknights.tconstruct.library.tools.TinkerToolCore;
 import slimeknights.tconstruct.library.tools.ToolNBT;
 import slimeknights.tconstruct.library.utils.TagUtil;
-import slimeknights.tconstruct.library.utils.TinkerUtil;
 import slimeknights.tconstruct.library.utils.ToolHelper;
 import slimeknights.tconstruct.tools.TinkerTools;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -56,6 +57,8 @@ public class HeatRayGun extends TinkerToolCore {
     private static final UUID DAMAGE_BONUS_UUID = UUID.fromString("b8f6d5f0-8d5a-11e6-ae22-56b6b6499612");
     private static final int BASE_FUEL_PER_SHOT = 100;
     private static final int MAX_RANGE = 16;
+    private static final int CHARGE_TICKS_LOWER_BOUND = 10;
+    private static final float MAX_RAY_DAMAGE_DECAY = 0.75f;
 
     public HeatRayGun() {
         super(PartMaterialType.handle(TinkerTools.toughToolRod),
@@ -208,18 +211,24 @@ public class HeatRayGun extends TinkerToolCore {
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
         if (toolTag != null && toolTag.hasKey(KEY_CHARGE_TIME)) {
             int chargeTicks = toolTag.getInteger(KEY_CHARGE_TIME);
-            int lowerBound = hasPulseTrait(stack) ? 5 : 10;
+            int lowerBound = CHARGE_TICKS_LOWER_BOUND;
+            for (IHeatRayTrait trait : getHeatRayTraits(stack)) {
+                lowerBound = Math.min(lowerBound, trait.getMinChargeTicks(stack));
+            }
             return Math.max(lowerBound, chargeTicks);
         }
         return 30;
     }
 
-    private boolean hasPulseTrait(ItemStack stack) {
-        return TinkerUtil.hasTrait(TagUtil.getTagSafe(stack), TraitPulse.ID);
-    }
-
-    private boolean hasPiercingTrait(ItemStack stack) {
-        return TinkerUtil.hasTrait(TagUtil.getTagSafe(stack), TraitPiercing.ID);
+    private static List<IHeatRayTrait> getHeatRayTraits(ItemStack stack) {
+        List<IHeatRayTrait> traits = null;
+        for (ITrait trait : ToolHelper.getTraits(stack)) {
+            if (trait instanceof IHeatRayTrait) {
+                if (traits == null) traits = new ArrayList<>();
+                traits.add((IHeatRayTrait) trait);
+            }
+        }
+        return traits != null ? traits : Collections.emptyList();
     }
 
     private float getPowerMultiplier(ItemStack stack) {
@@ -331,8 +340,11 @@ public class HeatRayGun extends TinkerToolCore {
         }
         float power = getPowerMultiplier(stack);
         float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
-        boolean piercing = hasPiercingTrait(stack);
-        int maxTargets = piercing ? 4 : 1;
+        List<IHeatRayTrait> heatTraits = getHeatRayTraits(stack);
+        int maxTargets = 1;
+        for (IHeatRayTrait trait : heatTraits) {
+            maxTargets = Math.max(maxTargets, trait.getMaxRayTargets(stack));
+        }
         int hitCount = Math.min(hitTargets.size(), maxTargets);
         Vec3d beamEnd = hitCount > 0 ? hitPoints.get(hitCount - 1) : rayEnd;
         spawnBeamParticles(world, player, beamEnd);
@@ -341,7 +353,11 @@ public class HeatRayGun extends TinkerToolCore {
         for (int i = 0; i < hitCount; i++) {
             EntityLivingBase target = hitTargets.get(i);
             float damage = baseDamage * 2.0f * power;
-            if (piercing) damage *= 1.0f - 0.25f * i;
+            float decay = 0f;
+            for (IHeatRayTrait trait : heatTraits) {
+                decay += trait.getRayDamageDecay(stack, i);
+            }
+            damage *= 1.0f - Math.min(MAX_RAY_DAMAGE_DECAY, decay);
             float cooldown = player.getCooledAttackStrength(0.5F);
             float cooldownFactor = 0.2F + cooldown * cooldown * 0.8F;
             float modifierAmount = (float)(damage / cooldownFactor - currentAttack);
