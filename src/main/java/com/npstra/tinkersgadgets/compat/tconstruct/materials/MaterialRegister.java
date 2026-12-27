@@ -146,7 +146,8 @@ public class MaterialRegister {
                     .stat(new HeatRayEmitterMaterialStats(1.0f, 0.7f))
                     .trait(TraitsRegistry.DEFLECT, CONNECTOR)
                     .trait(TraitsRegistry.REBOUND, GRIP)
-                    .trait(TraitsRegistry.CONDUCTION, FUEL_TANK, CHAIN, GUN_BARREL),
+                    .trait(TraitsRegistry.CONDUCTION, FUEL_TANK, CHAIN, GUN_BARREL)
+                    .trait(TraitsRegistry.REFRACTION, HEAT_RAY_EMITTER),
 
             new MaterialDef("magmaslime")
                     .stat(new ConnectorMaterialStats())

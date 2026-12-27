@@ -58,6 +58,8 @@ public class HeatRayGun extends TinkerToolCore {
     private static final int MAX_RANGE = 16;
     private static final int CHARGE_TICKS_LOWER_BOUND = 10;
     private static final float MAX_RAY_DAMAGE_DECAY = 0.75f;
+    private static final int MAX_RAY_BOUNCES = 1;
+    private static final double RAY_BOUNCE_OFFSET = 0.05D;
 
     public HeatRayGun() {
         super(PartMaterialType.handle(TinkerTools.toughToolRod),
@@ -314,13 +316,34 @@ public class HeatRayGun extends TinkerToolCore {
     private void shootRay(World world, EntityPlayer player, ItemStack stack) {
         world.playSound(null, player.posX, player.posY, player.posZ,
                 SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1.0F, 1.0F);
-        Vec3d eyePos = player.getPositionEyes(1.0F);
-        Vec3d lookVec = player.getLookVec();
-        Vec3d rayEnd = eyePos.add(lookVec.scale(MAX_RANGE));
-        RayTraceResult hitBlock = world.rayTraceBlocks(eyePos, rayEnd, false, true, false);
-        if (hitBlock != null) rayEnd = hitBlock.hitVec;
         spawnShotParticles(world, player, true);
-        AxisAlignedBB checkBox = new AxisAlignedBB(eyePos, rayEnd).grow(0.5);
+        List<IHeatRayTrait> heatTraits = getHeatRayTraits(stack);
+        int bounceCount = 0;
+        for (IHeatRayTrait trait : heatTraits) {
+            bounceCount += trait.getRayBounceCount(stack);
+        }
+        bounceCount = Math.min(bounceCount, MAX_RAY_BOUNCES);
+        float power = getPowerMultiplier(stack);
+        float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
+
+        Vec3d origin = player.getPositionEyes(1.0F);
+        Vec3d dir = player.getLookVec();
+        for (int bounce = 0; ; bounce++) {
+            RayTraceResult hitBlock = fireRaySegment(world, player, stack, origin, dir, baseDamage, power, heatTraits);
+            if (bounce >= bounceCount || hitBlock == null || hitBlock.typeOfHit != RayTraceResult.Type.BLOCK) break;
+            Vec3d normal = new Vec3d(hitBlock.sideHit.getDirectionVec());
+            dir = dir.subtract(normal.scale(2.0D * dir.dotProduct(normal))).normalize();
+            origin = hitBlock.hitVec.add(normal.scale(RAY_BOUNCE_OFFSET));
+        }
+    }
+
+    private RayTraceResult fireRaySegment(World world, EntityPlayer player, ItemStack stack,
+                                          Vec3d origin, Vec3d dir, float baseDamage, float power,
+                                          List<IHeatRayTrait> heatTraits) {
+        Vec3d rayEnd = origin.add(dir.scale(MAX_RANGE));
+        RayTraceResult hitBlock = world.rayTraceBlocks(origin, rayEnd, false, true, false);
+        if (hitBlock != null) rayEnd = hitBlock.hitVec;
+        AxisAlignedBB checkBox = new AxisAlignedBB(origin, rayEnd).grow(0.5);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
                 e -> e != player && e.isEntityAlive());
         List<EntityLivingBase> hitTargets = new ArrayList<>();
@@ -328,25 +351,22 @@ public class HeatRayGun extends TinkerToolCore {
         List<Vec3d> hitPoints = new ArrayList<>();
         for (EntityLivingBase target : targets) {
             AxisAlignedBB entityBox = target.getEntityBoundingBox().grow(0.3);
-            RayTraceResult entityHit = entityBox.calculateIntercept(eyePos, rayEnd);
+            RayTraceResult entityHit = entityBox.calculateIntercept(origin, rayEnd);
             if (entityHit == null) continue;
-            double distSq = eyePos.squareDistanceTo(entityHit.hitVec);
+            double distSq = origin.squareDistanceTo(entityHit.hitVec);
             int insertIdx = 0;
             while (insertIdx < hitDistances.size() && hitDistances.get(insertIdx) <= distSq) insertIdx++;
             hitDistances.add(insertIdx, distSq);
             hitTargets.add(insertIdx, target);
             hitPoints.add(insertIdx, entityHit.hitVec);
         }
-        float power = getPowerMultiplier(stack);
-        float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
-        List<IHeatRayTrait> heatTraits = getHeatRayTraits(stack);
         int maxTargets = 1;
         for (IHeatRayTrait trait : heatTraits) {
             maxTargets = Math.max(maxTargets, trait.getMaxRayTargets(stack));
         }
         int hitCount = Math.min(hitTargets.size(), maxTargets);
         Vec3d beamEnd = hitCount > 0 ? hitPoints.get(hitCount - 1) : rayEnd;
-        spawnBeamParticles(world, player, beamEnd);
+        spawnBeamParticles(world, origin, beamEnd);
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
         double currentAttack = attackAttr.getAttributeValue();
         for (int i = 0; i < hitCount; i++) {
@@ -372,6 +392,7 @@ public class HeatRayGun extends TinkerToolCore {
             world.playSound(null, target.posX, target.posY, target.posZ,
                     SoundEvents.ENTITY_PLAYER_HURT_ON_FIRE, SoundCategory.PLAYERS, 0.7F, 0.9F);
         }
+        return hitBlock;
     }
 
     private void spawnShotParticles(World world, EntityPlayer player, boolean fired) {
@@ -389,16 +410,14 @@ public class HeatRayGun extends TinkerToolCore {
         }
     }
 
-    private void spawnBeamParticles(World world, EntityPlayer player, Vec3d rayEnd) {
+    private void spawnBeamParticles(World world, Vec3d from, Vec3d to) {
         if (!(world instanceof WorldServer)) return;
         WorldServer server = (WorldServer) world;
-        Vec3d eyePos = player.getPositionEyes(1.0F);
-        Vec3d lookVec = player.getLookVec();
-        double distance = eyePos.distanceTo(rayEnd);
+        double distance = from.distanceTo(to);
         int steps = Math.max(1, (int) (distance * 0.8));
         for (int i = 0; i <= steps; i++) {
             double t = (double) i / steps;
-            Vec3d pathPos = eyePos.add(lookVec.scale(distance * t));
+            Vec3d pathPos = from.add(to.subtract(from).scale(t));
             server.spawnParticle(EnumParticleTypes.FLAME, false,
                     pathPos.x, pathPos.y, pathPos.z, 1,
                     0, 0, 0, 0.01D);
