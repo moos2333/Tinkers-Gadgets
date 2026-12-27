@@ -135,7 +135,8 @@ public class MaterialRegister {
                     .stat(new HeatRayEmitterMaterialStats(1.75f, 1.0f))
                     .trait(TraitsRegistry.BOUNCING, CONNECTOR)
                     .trait(TraitsRegistry.REBOUND, GRIP)
-                    .trait(TraitsRegistry.CONDUCTION, FUEL_TANK, CHAIN, GUN_BARREL),
+                    .trait(TraitsRegistry.CONDUCTION, FUEL_TANK, CHAIN, GUN_BARREL)
+                    .trait(TraitsRegistry.SCATTER, HEAT_RAY_EMITTER),
 
             new MaterialDef("blueslime")
                     .stat(new ConnectorMaterialStats())

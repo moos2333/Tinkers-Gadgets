@@ -5,6 +5,7 @@ import com.npstra.tinkersgadgets.compat.tconstruct.parts.HeatRayEmitterPartType;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.FuelTankMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.HeatRayEmitterMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.IHeatRayTrait;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitScatter;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -59,6 +60,7 @@ public class HeatRayGun extends TinkerToolCore {
     private static final int CHARGE_TICKS_LOWER_BOUND = 10;
     private static final float MAX_RAY_DAMAGE_DECAY = 0.75f;
     private static final int MAX_RAY_BOUNCES = 1;
+    private static final int MAX_RAY_SCATTER = 2;
     private static final double RAY_BOUNCE_OFFSET = 0.05D;
 
     public HeatRayGun() {
@@ -323,8 +325,14 @@ public class HeatRayGun extends TinkerToolCore {
             bounceCount += trait.getRayBounceCount(stack);
         }
         bounceCount = Math.min(bounceCount, MAX_RAY_BOUNCES);
+        int scatterCount = 0;
+        for (IHeatRayTrait trait : heatTraits) {
+            scatterCount += trait.getScatterRayCount(stack);
+        }
+        scatterCount = Math.min(scatterCount, MAX_RAY_SCATTER);
         float power = getPowerMultiplier(stack);
         float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
+        if (scatterCount > 0) baseDamage *= TraitScatter.SCATTER_RAY_DAMAGE;
 
         Vec3d origin = player.getPositionEyes(1.0F);
         Vec3d dir = player.getLookVec();
@@ -334,6 +342,14 @@ public class HeatRayGun extends TinkerToolCore {
             Vec3d normal = new Vec3d(hitBlock.sideHit.getDirectionVec());
             dir = dir.subtract(normal.scale(2.0D * dir.dotProduct(normal))).normalize();
             origin = hitBlock.hitVec.add(normal.scale(RAY_BOUNCE_OFFSET));
+        }
+        for (int i = 0; i < scatterCount; i++) {
+            int side = (i % 2 == 0) ? 1 : -1;
+            double cos = Math.cos(side * TraitScatter.SCATTER_RAY_ANGLE);
+            double sin = Math.sin(side * TraitScatter.SCATTER_RAY_ANGLE);
+            Vec3d spreadDir = new Vec3d(dir.x * cos - dir.z * sin, dir.y, dir.x * sin + dir.z * cos).normalize();
+            fireRaySegment(world, player, stack, origin, spreadDir, baseDamage, power,
+                    Collections.emptyList());
         }
     }
 

@@ -39,6 +39,7 @@ public class TraitsRegistry {
     public static final AbstractTrait EXECUTE = build(TraitExecute.ID, TraitExecute::new);
     public static final AbstractTrait REAP = build(TraitReap.ID, TraitReap::new);
     public static final AbstractTrait REFRACTION = build(TraitRefraction.ID, TraitRefraction::new);
+    public static final AbstractTrait SCATTER = build(TraitScatter.ID, TraitScatter::new);
 
     private static AbstractTrait build(String identifier, Supplier<AbstractTrait> factory) {
         return DISABLED_TRAITS.contains(identifier) ? null : factory.get();

@@ -10,4 +10,6 @@ public interface IHeatRayTrait {
     default float getRayDamageDecay(ItemStack stack, int targetIndex) { return 0f; }
 
     default int getRayBounceCount(ItemStack stack) { return 0; }
+
+    default int getScatterRayCount(ItemStack stack) { return 0; }
 }
