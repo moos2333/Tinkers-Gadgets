@@ -114,7 +114,8 @@ public class MaterialRegister {
                     .stat(new FuelTankMaterialStats(5000, 8, 0.9f))
                     .stat(new GunBarrelMaterialStats(-1, 0.85f, 0))
                     .stat(new ChainMaterialStats(1, 1.5f, 0, -0.25f, 0f))
-                    .trait(TraitsRegistry.TEMPER, FUEL_TANK),
+                    .trait(TraitsRegistry.TEMPER, FUEL_TANK)
+                    .trait(TraitsRegistry.REAP, CHAIN),
 
             new MaterialDef("netherbrick", 0x49282e, new ItemStack(Items.NETHERBRICK), Material.VALUE_Ingot)
                     .stat(new FuelTankMaterialStats(10000, 15, 1.0f))

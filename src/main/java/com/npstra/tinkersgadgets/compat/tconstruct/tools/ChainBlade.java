@@ -356,7 +356,7 @@ public class ChainBlade extends ProjectileCore {
         return traits;
     }
 
-    private int getCharge(ItemStack stack) {
+    private static int getCharge(ItemStack stack) {
         NBTTagCompound tag = stack.getTagCompound();
         return tag != null ? tag.getInteger(KEY_CHARGE) : 0;
     }
@@ -371,6 +371,16 @@ public class ChainBlade extends ProjectileCore {
         }
         tag.setInteger(KEY_CHARGE, charge - amount);
         return true;
+    }
+
+    public static void addCharge(ItemStack stack, int amount) {
+        if (amount <= 0) return;
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag == null) {
+            tag = new NBTTagCompound();
+            stack.setTagCompound(tag);
+        }
+        tag.setInteger(KEY_CHARGE, Math.min(getMaxCharge(stack), getCharge(stack) + amount));
     }
 
     private int getMaxBounces(ItemStack stack) {
