@@ -61,6 +61,7 @@ public class HeatRayGun extends TinkerToolCore {
     private static final float MAX_RAY_DAMAGE_DECAY = 0.75f;
     private static final int MAX_RAY_BOUNCES = 1;
     private static final int MAX_RAY_SCATTER = 2;
+    private static final int MAX_RAY_AFTERBURN = 3;
     private static final double RAY_BOUNCE_OFFSET = 0.05D;
 
     public HeatRayGun() {
@@ -407,6 +408,25 @@ public class HeatRayGun extends TinkerToolCore {
             target.setFire(4);
             world.playSound(null, target.posX, target.posY, target.posZ,
                     SoundEvents.ENTITY_PLAYER_HURT_ON_FIRE, SoundCategory.PLAYERS, 0.7F, 0.9F);
+        }
+        int afterburnSeconds = 0;
+        for (IHeatRayTrait trait : heatTraits) {
+            afterburnSeconds += trait.getAfterburnSeconds(stack);
+        }
+        afterburnSeconds = Math.min(afterburnSeconds, MAX_RAY_AFTERBURN);
+        if (afterburnSeconds > 0 && hitCount > 0) {
+            for (EntityLivingBase target : world.getEntitiesWithinAABB(EntityLivingBase.class,
+                    new AxisAlignedBB(beamEnd, rayEnd).grow(0.5),
+                    e -> e != player && e.isEntityAlive() && !hitTargets.contains(e))) {
+                if (target.getEntityBoundingBox().grow(0.3).calculateIntercept(beamEnd, rayEnd) == null) continue;
+                target.setFire(afterburnSeconds);
+                if (world instanceof WorldServer) {
+                    ((WorldServer) world).spawnParticle(EnumParticleTypes.FLAME, false,
+                            target.posX, target.posY + target.height * 0.5D, target.posZ, 4,
+                            0.3D, 0.4D, 0.3D, 0.02D);
+                }
+            }
+            spawnBeamParticles(world, beamEnd, rayEnd);
         }
         return hitBlock;
     }
