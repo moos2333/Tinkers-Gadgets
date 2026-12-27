@@ -7,6 +7,7 @@ import com.npstra.tinkersgadgets.compat.tconstruct.traits.ShotContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EnumCreatureAttribute;
+import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.init.MobEffects;
@@ -178,7 +179,8 @@ public class PistolSword extends TinkerToolCore {
     private void performBurst(ItemStack stack, EntityPlayer player, EntityLivingBase primary, float baseDamage) {
         AxisAlignedBB box = primary.getEntityBoundingBox().grow(BURST_RADIUS);
         List<EntityLivingBase> nearby = player.world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != player && e != primary && e.isEntityAlive());
+                e -> e != player && e != primary && e.isEntityAlive()
+                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == player));
         if (nearby.isEmpty()) return;
         for (EntityLivingBase target : nearby) {
             ChainBlade.attackWithTraits(stack, player, target, null, baseDamage);
@@ -310,7 +312,8 @@ public class PistolSword extends TinkerToolCore {
     private List<EntityLivingBase> findHits(World world, EntityPlayer player, Vec3d eye, Vec3d end) {
         AxisAlignedBB box = new AxisAlignedBB(eye, end).grow(0.5);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != player && e.isEntityAlive());
+                e -> e != player && e.isEntityAlive()
+                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == player));
 
         TreeMap<Double, EntityLivingBase> hits = new TreeMap<>();
         for (EntityLivingBase target : targets) {

@@ -246,7 +246,8 @@ public class EntityChainBlade extends EntityProjectileBase {
         if (shooter == null) return;
         AxisAlignedBB box = getEntityBoundingBox().grow(2.0D);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != shooter && e.isEntityAlive() && !hitEntities.contains(e.getUniqueID()));
+                e -> e != shooter && e.isEntityAlive() && !hitEntities.contains(e.getUniqueID())
+                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == shooter));
         if (targets.isEmpty()) return;
         ItemStack actual = resolveWeapon();
         for (EntityLivingBase target : targets) {

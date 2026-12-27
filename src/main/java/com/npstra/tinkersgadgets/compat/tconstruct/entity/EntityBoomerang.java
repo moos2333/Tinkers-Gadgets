@@ -214,7 +214,8 @@ public class EntityBoomerang extends EntityProjectileBase {
                 posX - SPLIT_SEARCH_RADIUS, posY - SPLIT_SEARCH_RADIUS, posZ - SPLIT_SEARCH_RADIUS,
                 posX + SPLIT_SEARCH_RADIUS, posY + SPLIT_SEARCH_RADIUS, posZ + SPLIT_SEARCH_RADIUS);
         List<EntityLivingBase> candidates = world.getEntitiesWithinAABB(EntityLivingBase.class, searchBox,
-                e -> e != target && e != shooter && e.isEntityAlive());
+                e -> e != target && e != shooter && e.isEntityAlive()
+                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == shooter));
 
         EntityLivingBase rightTarget = null;
         EntityLivingBase leftTarget = null;
