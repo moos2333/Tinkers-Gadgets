@@ -3,6 +3,16 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.38] - 2026-12-28
+
+### Added
+- Blue slime emitters grant the Refraction trait: heat rays bounce off blocks once.
+- Green slime emitters grant the Scatter trait: each shot fans out into several rays, with reduced damage per ray.
+- Magma slime emitters grant the Wildfire trait: rays additionally strike the nearest nearby target after a hit.
+
+### Fixed
+- Passive target selection no longer attacks the shooter's own tamed animals.
+
 ## [0.7.37] - 2026-12-27
 
 ### Added
