@@ -364,7 +364,9 @@ public class HeatRayGun extends TinkerToolCore {
         if (hitBlock != null) rayEnd = hitBlock.hitVec;
         AxisAlignedBB checkBox = new AxisAlignedBB(origin, rayEnd).grow(0.5);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
-                e -> e != player && e != excludedTarget && e.isEntityAlive());
+                e -> e != player && e != excludedTarget && e.isEntityAlive()
+                        && !(e instanceof EntityPlayer && (((EntityPlayer) e).isSpectator()
+                                || !player.canAttackPlayer((EntityPlayer) e))));
         List<EntityLivingBase> hitTargets = new ArrayList<>();
         List<Double> hitDistances = new ArrayList<>();
         List<Vec3d> hitPoints = new ArrayList<>();
@@ -418,15 +420,18 @@ public class HeatRayGun extends TinkerToolCore {
         leapCount = Math.min(leapCount, MAX_RAY_LEAPS);
         if (leapCount > 0 && hitCount > 0 && world instanceof WorldServer) {
             EntityLivingBase source = hitTargets.get(hitCount - 1);
+            double maxLeapDistSq = TraitWildfire.LEAP_RANGE * TraitWildfire.LEAP_RANGE;
             List<EntityLivingBase> leapCandidates = world.getEntitiesWithinAABB(EntityLivingBase.class,
                     source.getEntityBoundingBox().grow(TraitWildfire.LEAP_RANGE),
                     e -> e != player && e != source && e.isEntityAlive() && !hitTargets.contains(e)
+                            && !(e instanceof EntityPlayer && (((EntityPlayer) e).isSpectator()
+                                    || !player.canAttackPlayer((EntityPlayer) e)))
                             && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == player));
             EntityLivingBase leapTarget = null;
             double nearestSq = Double.MAX_VALUE;
             for (EntityLivingBase candidate : leapCandidates) {
                 double distSq = source.getDistanceSq(candidate);
-                if (distSq < nearestSq) {
+                if (distSq < nearestSq && distSq <= maxLeapDistSq) {
                     nearestSq = distSq;
                     leapTarget = candidate;
                 }
