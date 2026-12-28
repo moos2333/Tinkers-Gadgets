@@ -93,8 +93,6 @@ public class HeatRayGun extends TinkerToolCore {
         float efficiency = toolTag.hasKey(KEY_FUEL_EFFICIENCY) ? toolTag.getFloat(KEY_FUEL_EFFICIENCY) : 1.0f;
         float power = toolTag.hasKey(KEY_POWER_MULTIPLIER) ? toolTag.getFloat(KEY_POWER_MULTIPLIER) : 1.0f;
         int chargeTicks = getChargeTicks(stack);
-        int fuel = itemTag.hasKey(KEY_ITEM_FUEL) ? itemTag.getInteger(KEY_ITEM_FUEL) : 0;
-        int shots = itemTag.hasKey(KEY_SHOT_COUNT) ? itemTag.getInteger(KEY_SHOT_COUNT) : 0;
 
         int effPercent = (int)(efficiency * 100);
         String effColor = effPercent >= 100 ? TextFormatting.GREEN.toString() : TextFormatting.RED.toString();
@@ -108,12 +106,7 @@ public class HeatRayGun extends TinkerToolCore {
         info.add(Util.translateFormatted("stat.heat_ray_emitter.charge_time.name", chargeColor + chargeRatio + "%" + TextFormatting.RESET));
 
         if (detailed) {
-            info.add(Util.translateFormatted("stat.heat_ray_gun.fuel",
-                    TextFormatting.GOLD + String.valueOf(fuel) + TextFormatting.RESET,
-                    TextFormatting.GOLD + String.valueOf(maxFuel) + TextFormatting.RESET));
-            info.add(Util.translateFormatted("stat.heat_ray_gun.heat",
-                    TextFormatting.GOLD + String.valueOf(shots) + TextFormatting.RESET,
-                    TextFormatting.GOLD + String.valueOf(threshold) + TextFormatting.RESET));
+            addFuelHeatInfo(info, itemTag, maxFuel, threshold);
         }
         return info;
     }
@@ -128,12 +121,16 @@ public class HeatRayGun extends TinkerToolCore {
         if (itemTag == null) itemTag = new NBTTagCompound();
         int maxFuel = toolTag.hasKey(KEY_MAX_FUEL) ? toolTag.getInteger(KEY_MAX_FUEL) : 10000;
         int threshold = toolTag.hasKey(KEY_HEAT_CAPACITY) ? toolTag.getInteger(KEY_HEAT_CAPACITY) : 10;
+        addFuelHeatInfo(tooltip, itemTag, maxFuel, threshold);
+    }
+
+    private void addFuelHeatInfo(List<String> lines, NBTTagCompound itemTag, int maxFuel, int threshold) {
         int fuel = itemTag.hasKey(KEY_ITEM_FUEL) ? itemTag.getInteger(KEY_ITEM_FUEL) : 0;
         int shots = itemTag.hasKey(KEY_SHOT_COUNT) ? itemTag.getInteger(KEY_SHOT_COUNT) : 0;
-        tooltip.add(Util.translateFormatted("stat.heat_ray_gun.fuel",
+        lines.add(Util.translateFormatted("stat.heat_ray_gun.fuel",
                 TextFormatting.GOLD + String.valueOf(fuel) + TextFormatting.RESET,
                 TextFormatting.GOLD + String.valueOf(maxFuel) + TextFormatting.RESET));
-        tooltip.add(Util.translateFormatted("stat.heat_ray_gun.heat",
+        lines.add(Util.translateFormatted("stat.heat_ray_gun.heat",
                 TextFormatting.GOLD + String.valueOf(shots) + TextFormatting.RESET,
                 TextFormatting.GOLD + String.valueOf(threshold) + TextFormatting.RESET));
     }
