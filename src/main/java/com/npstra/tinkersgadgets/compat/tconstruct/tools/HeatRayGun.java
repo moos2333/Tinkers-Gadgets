@@ -296,9 +296,17 @@ public class HeatRayGun extends TinkerToolCore {
             int newFuel = Math.min(currentFuel + burnTime, maxFuel);
             if (!world.isRemote) {
                 if (!player.capabilities.isCreativeMode) {
-                    ItemStack copy = invStack.copy();
-                    copy.shrink(1);
-                    player.inventory.setInventorySlotContents(i, copy.isEmpty() ? ItemStack.EMPTY : copy);
+                    ItemStack remainder = invStack.copy();
+                    remainder.shrink(1);
+                    ItemStack container = invStack.getItem().getContainerItem(invStack);
+                    if (remainder.isEmpty()) {
+                        player.inventory.setInventorySlotContents(i, container);
+                    } else {
+                        player.inventory.setInventorySlotContents(i, remainder);
+                        if (!container.isEmpty() && !player.inventory.addItemStackToInventory(container)) {
+                            player.dropItem(container, false);
+                        }
+                    }
                 }
                 setFuel(stack, newFuel);
                 world.playSound(null, player.posX, player.posY, player.posZ,
