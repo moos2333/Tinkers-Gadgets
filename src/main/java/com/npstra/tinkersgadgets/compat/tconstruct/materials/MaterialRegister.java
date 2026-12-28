@@ -161,7 +161,7 @@ public class MaterialRegister {
                     .trait(TraitsRegistry.CONDUCTION, CONNECTOR, GRIP, FUEL_TANK)
                     .trait(TraitsRegistry.REBOUND, GRIP)
                     .trait(TraitsRegistry.EBB, CHAIN)
-                    .trait(TraitsRegistry.AFTERBURN, HEAT_RAY_EMITTER),
+                    .trait(TraitsRegistry.WILDFIRE, HEAT_RAY_EMITTER),
 
             new MaterialDef("iron")
                     .stat(new ConnectorMaterialStats())

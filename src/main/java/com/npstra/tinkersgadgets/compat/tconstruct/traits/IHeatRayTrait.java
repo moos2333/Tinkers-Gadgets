@@ -13,5 +13,5 @@ public interface IHeatRayTrait {
 
     default int getScatterRayCount(ItemStack stack) { return 0; }
 
-    default int getAfterburnSeconds(ItemStack stack) { return 0; }
+    default int getRayLeapCount(ItemStack stack) { return 0; }
 }
