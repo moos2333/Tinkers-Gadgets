@@ -1,7 +1,7 @@
 item.tinkersgadgets.boomerang.name=Boomerang
 item.tinkersgadgets.boomerang.desc=A returning thrown weapon.\nRight-click: Charge to throw. Returns after impact.
 item.tinkersgadgets.throwing_knife.name=Throwing Knife
-item.tinkersgadgets.throwing_knife.desc=A throwable knife with moderate damage.\nRight-click: short charge to throw one.\nSneak + right-click: long charge to fan three blades.
+item.tinkersgadgets.throwing_knife.desc=A throwable knife with moderate damage.\nRight-click: short charge to throw one.\nSneak + Right-click: long charge to fan three blades.
 item.tinkersgadgets.heat_ray_gun.name=Heat Ray Gun
 item.tinkersgadgets.heat_ray_gun.desc=A high-tech energy weapon powered by solid fuel that fires devastating heat rays.\nRight-click: fire.\nSneak + Right-click: refuel.
 stat.heat_ray_gun.fuel=Fuel: %s/%s
@@ -12,7 +12,7 @@ stat.chain.charge.tooltip=Charge: %s/%s
 item.tinkersgadgets.gadget_book.name=Gadgets & Gizmos
 item.tinkersgadgets.gadget_book.tooltip=The book every Gadgeteer needs\nby moos2333
 item.tinkersgadgets.pistol_sword.name=Pistol Sword
-item.tinkersgadgets.pistol_sword.desc=A hybrid weapon that gathers bullets in melee and fires them at range.\nLeft-click: Slash and gather ammo\nRight-click: Fire current bullet\nSneak-right-click: Reload using gunpowder and a matching material
+item.tinkersgadgets.pistol_sword.desc=A hybrid weapon that gathers bullets in melee and fires them at range.\nLeft-click: Slash and gather ammo.\nRight-click: Fire current bullet.\nSneak + Right-click: Reload using gunpowder and a matching material.
 stat.pistol_sword.ammo.name=Ammo:
 modifier.boomerang_piercing.name=Piercing
 modifier.boomerang_piercing.desc=§oClean through!§r\nAttacks pierce through additional enemies.
