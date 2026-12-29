@@ -3,6 +3,16 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.39] - 2026-12-29
+
+### Changed
+- Loading furnace fuel into the heat ray gun now returns the emptied container, such as an empty bucket for a lava bucket.
+- The heat ray gun's description text has been streamlined.
+- Chinese wording, punctuation, and operation wording have been polished, and the Rapid and Efficiency modifiers received new Chinese names.
+
+### Fixed
+- Ray splash and homing effects no longer hit spectators or other players when PvP is disabled.
+
 ## [0.7.38] - 2026-12-28
 
 ### Added
