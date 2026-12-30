@@ -5,6 +5,11 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ## [0.7.40] - 2026-12-30
 
+### Added
+- Iron fuel tanks grant the Steady trait: the heat ray gun's overheat lockout is shortened.
+- Iron heat ray emitters grant the Converge trait: firing also launches two side rays that converge toward the crosshair ahead.
+- Cobalt fuel tanks grant the Reclaim trait: killing a target with the heat ray gun recovers fuel based on its maximum health, without exceeding the fuel cost of that shot.
+
 ### Fixed
 - Pistol sword piercing rounds, dragon's breath ignition, and chain blade sweeps now respect PvP settings, team friendly-fire rules, and spectator status.
 - Pistol sword melee no longer consumes loaded ammo effects or triggers lifesteal, splash damage, or effects when the main hit is blocked.
