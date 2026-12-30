@@ -120,11 +120,11 @@ public class RayBeamRenderer {
                 Vec3d v = axis.crossProduct(u).normalize();
 
                 emitTubeShell(buffer, p0, p1, u, v, width * 3.4F,
-                        1.0F, 0.38F, 0.06F, 0.10F * fade, false);
+                        1.0F, 0.38F, 0.06F, 0.10F * fade);
                 emitTubeShell(buffer, p0, p1, u, v, width * 1.7F,
-                        1.0F, 0.64F, 0.18F, 0.28F * fade, false);
-                emitTubeShell(buffer, p0, p1, u, v, width * 0.65F,
-                        1.0F, 0.95F, 0.82F, 0.85F * fade, true);
+                        1.0F, 0.64F, 0.18F, 0.28F * fade);
+                emitTubeShell(buffer, p0, p1, u, v, width * 0.55F,
+                        1.0F, 0.95F, 0.82F, 0.55F * fade);
             }
         }
 
@@ -148,7 +148,7 @@ public class RayBeamRenderer {
     }
 
     private static void emitTubeShell(BufferBuilder buffer, Vec3d p0, Vec3d p1, Vec3d u, Vec3d v,
-                                      float radius, float r, float g, float b, float alpha, boolean capEnd) {
+                                      float radius, float r, float g, float b, float alpha) {
         for (int k = 0; k < 8; k++) {
             int kn = (k + 1) & 7;
             double c0x = u.x * COS8[k] + v.x * SIN8[k];
@@ -170,12 +170,6 @@ public class RayBeamRenderer {
             buffer.pos(ax0, ay0, az0).color(r, g, b, alpha).endVertex();
             buffer.pos(bx1, by1, bz1).color(r, g, b, alpha).endVertex();
             buffer.pos(bx0, by0, bz0).color(r, g, b, alpha).endVertex();
-
-            if (capEnd) {
-                buffer.pos(p1.x, p1.y, p1.z).color(r, g, b, alpha).endVertex();
-                buffer.pos(bx0, by0, bz0).color(r, g, b, alpha).endVertex();
-                buffer.pos(bx1, by1, bz1).color(r, g, b, alpha).endVertex();
-            }
         }
     }
 
