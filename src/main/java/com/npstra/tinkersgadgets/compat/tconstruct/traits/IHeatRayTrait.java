@@ -14,4 +14,8 @@ public interface IHeatRayTrait {
     default int getScatterRayCount(ItemStack stack) { return 0; }
 
     default int getRayLeapCount(ItemStack stack) { return 0; }
+
+    default int getOverheatCooldownReduction(ItemStack stack) { return 0; }
+
+    default int getConvergeRayCount(ItemStack stack) { return 0; }
 }

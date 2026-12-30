@@ -5,6 +5,7 @@ import com.npstra.tinkersgadgets.compat.tconstruct.parts.HeatRayEmitterPartType;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.FuelTankMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.HeatRayEmitterMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.IHeatRayTrait;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitConverge;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitScatter;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitWildfire;
 import net.minecraft.entity.Entity;
@@ -64,6 +65,9 @@ public class HeatRayGun extends TinkerToolCore {
     private static final int MAX_RAY_BOUNCES = 1;
     private static final int MAX_RAY_SCATTER = 2;
     private static final int MAX_RAY_LEAPS = 1;
+    private static final int MAX_RAY_CONVERGE = 2;
+    private static final int BASE_OVERHEAT_TICKS = 100;
+    private static final int MIN_OVERHEAT_TICKS = 20;
     private static final double RAY_BOUNCE_OFFSET = 0.05D;
 
     public HeatRayGun() {
@@ -340,6 +344,7 @@ public class HeatRayGun extends TinkerToolCore {
         scatterCount = Math.min(scatterCount, MAX_RAY_SCATTER);
         float power = getPowerMultiplier(stack);
         float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
+        float unscaledBaseDamage = baseDamage;
         if (scatterCount > 0) baseDamage *= TraitScatter.SCATTER_RAY_DAMAGE;
 
         Vec3d origin = player.getPositionEyes(1.0F);
@@ -358,6 +363,26 @@ public class HeatRayGun extends TinkerToolCore {
             Vec3d spreadDir = new Vec3d(dir.x * cos - dir.z * sin, dir.y, dir.x * sin + dir.z * cos).normalize();
             fireRaySegment(world, player, stack, origin, spreadDir, baseDamage, power,
                     Collections.emptyList(), null);
+        }
+        int convergeCount = 0;
+        for (IHeatRayTrait trait : heatTraits) {
+            convergeCount += trait.getConvergeRayCount(stack);
+        }
+        convergeCount = Math.min(convergeCount, MAX_RAY_CONVERGE);
+        if (convergeCount > 0) {
+            Vec3d eyePos = player.getPositionEyes(1.0F);
+            Vec3d look = player.getLookVec().normalize();
+            Vec3d right = look.crossProduct(new Vec3d(0.0D, 1.0D, 0.0D));
+            right = right.lengthSquared() < 1.0E-4D ? new Vec3d(1.0D, 0.0D, 0.0D) : right.normalize();
+            Vec3d convergePoint = eyePos.add(look.scale(TraitConverge.CONVERGE_DISTANCE));
+            for (int i = 0; i < convergeCount; i++) {
+                double side = (i % 2 == 0) ? 1.0D : -1.0D;
+                Vec3d sideOrigin = eyePos.add(right.scale(side * TraitConverge.CONVERGE_OFFSET));
+                Vec3d convergeDir = convergePoint.subtract(sideOrigin).normalize();
+                fireRaySegment(world, player, stack, sideOrigin, convergeDir,
+                        unscaledBaseDamage * TraitConverge.CONVERGE_DAMAGE, power,
+                        Collections.emptyList(), null);
+            }
         }
     }
 
@@ -511,7 +536,12 @@ public class HeatRayGun extends TinkerToolCore {
         shots++;
         int threshold = getOverheatThreshold(stack);
         if (shots >= threshold) {
-            itemTag.setLong(KEY_OVERHEAT_END, player.world.getTotalWorldTime() + 100);
+            int reduction = 0;
+            for (IHeatRayTrait trait : getHeatRayTraits(stack)) {
+                reduction += trait.getOverheatCooldownReduction(stack);
+            }
+            long cooldown = Math.max(MIN_OVERHEAT_TICKS, BASE_OVERHEAT_TICKS - reduction);
+            itemTag.setLong(KEY_OVERHEAT_END, player.world.getTotalWorldTime() + cooldown);
             itemTag.setInteger(KEY_SHOT_COUNT, 0);
             player.world.playSound(null, player.posX, player.posY, player.posZ,
                     SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 1.0F, 0.5F);

@@ -41,6 +41,9 @@ public class TraitsRegistry {
     public static final AbstractTrait REFRACTION = build(TraitRefraction.ID, TraitRefraction::new);
     public static final AbstractTrait SCATTER = build(TraitScatter.ID, TraitScatter::new);
     public static final AbstractTrait WILDFIRE = build(TraitWildfire.ID, TraitWildfire::new);
+    public static final AbstractTrait STEADY = build(TraitSteady.ID, TraitSteady::new);
+    public static final AbstractTrait CONVERGE = build(TraitConverge.ID, TraitConverge::new);
+    public static final AbstractTrait RECLAIM = build(TraitReclaim.ID, TraitReclaim::new);
 
     private static AbstractTrait build(String identifier, Supplier<AbstractTrait> factory) {
         return DISABLED_TRAITS.contains(identifier) ? null : factory.get();

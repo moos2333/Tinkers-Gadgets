@@ -172,7 +172,9 @@ public class MaterialRegister {
                     .stat(new GunBarrelMaterialStats(0, 1.0f, 100))
                     .trait(TraitsRegistry.INERTIA, GRIP, CONNECTOR)
                     .trait(TraitsRegistry.IMPROVED, GUN_BARREL)
-                    .trait(TraitsRegistry.SWIFT, CHAIN),
+                    .trait(TraitsRegistry.SWIFT, CHAIN)
+                    .trait(TraitsRegistry.STEADY, FUEL_TANK)
+                    .trait(TraitsRegistry.CONVERGE, HEAT_RAY_EMITTER),
 
             new MaterialDef("stone")
                     .stat(new FuelTankMaterialStats(1, 1, 0.01f))
@@ -187,7 +189,8 @@ public class MaterialRegister {
                     .stat(new ChainMaterialStats(4, 3.0f, 30, 0.75f, 0.01f))
                     .stat(new HeatRayEmitterMaterialStats(0.75f, 0.75f))
                     .stat(new GunBarrelMaterialStats(1, 1.15f, 300))
-                    .trait(TraitsRegistry.KINETIC, CONNECTOR, GRIP, GUN_BARREL, CHAIN),
+                    .trait(TraitsRegistry.KINETIC, CONNECTOR, GRIP, GUN_BARREL, CHAIN)
+                    .trait(TraitsRegistry.RECLAIM, FUEL_TANK),
     };
 
     private static boolean materialsInitialized = false;
