@@ -16,10 +16,11 @@ import slimeknights.tconstruct.library.utils.TinkerUtil;
 public class TraitDiffraction extends AbstractTrait {
 
     public static final int MAX_STACKS = 6;
-    public static final float RADIUS_PER_STACK = 0.2F;
+    public static final float RADIUS_PER_STACK = 0.1F;
     public static final float MAX_EXTRA_RADIUS = MAX_STACKS * RADIUS_PER_STACK;
 
     private static final int DECAY_INTERVAL = 30;
+    private static final double RING_MIN_RADIUS = 0.25F;
     private static final String KEY_STACKS = "diffraction_stacks";
     private static final String KEY_LAST_SHOT = "diffraction_last_shot";
 
@@ -52,7 +53,7 @@ public class TraitDiffraction extends AbstractTrait {
     }
 
     public static void spawnWideBeamParticles(World world, Vec3d from, Vec3d to, float extraRadius) {
-        if (!(world instanceof WorldServer)) return;
+        if (!(world instanceof WorldServer) || extraRadius <= 0.0F) return;
         WorldServer server = (WorldServer) world;
         Vec3d delta = to.subtract(from);
         double distance = delta.length();
@@ -61,23 +62,39 @@ public class TraitDiffraction extends AbstractTrait {
         Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
         Vec3d u = axis.crossProduct(upRef).normalize();
         Vec3d v = axis.crossProduct(u).normalize();
-        int steps = Math.max(2, (int) (distance * 1.0));
+        int steps = Math.max(2, (int) Math.ceil(distance / 0.35D));
         double strandRadius = extraRadius * 0.85D;
         for (int i = 0; i <= steps; i++) {
             double t = (double) i / steps;
             Vec3d center = from.add(delta.scale(t));
-            server.spawnParticle(EnumParticleTypes.FLAME, false,
-                    center.x, center.y, center.z, 1, 0.0D, 0.0D, 0.0D, 0.01D);
+            spawnExactFlame(server, center.x, center.y, center.z);
             for (int s = 0; s < 3; s++) {
-                double angle = i * 0.45D + s * (Math.PI * 2.0D / 3.0D);
+                double angle = i * 0.38D + s * (Math.PI * 2.0D / 3.0D);
                 double cos = Math.cos(angle) * strandRadius;
                 double sin = Math.sin(angle) * strandRadius;
-                server.spawnParticle(EnumParticleTypes.FLAME, false,
+                spawnExactFlame(server,
                         center.x + u.x * cos + v.x * sin,
                         center.y + u.y * cos + v.y * sin,
-                        center.z + u.z * cos + v.z * sin, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                        center.z + u.z * cos + v.z * sin);
+            }
+            if (extraRadius >= RING_MIN_RADIUS && i % 6 == 0 && t * distance >= 1.5D) {
+                double ringRadius = extraRadius * 0.55D;
+                for (int r = 0; r < 8; r++) {
+                    double ringAngle = r * (Math.PI / 4.0D);
+                    double rc = Math.cos(ringAngle) * ringRadius;
+                    double rs = Math.sin(ringAngle) * ringRadius;
+                    spawnExactFlame(server,
+                            center.x + u.x * rc + v.x * rs,
+                            center.y + u.y * rc + v.y * rs,
+                            center.z + u.z * rc + v.z * rs);
+                }
             }
         }
+    }
+
+    private static void spawnExactFlame(WorldServer server, double x, double y, double z) {
+        server.spawnParticle(EnumParticleTypes.FLAME, false, x, y, z,
+                0, 0.0D, 0.0D, 0.0D, 0.0D);
     }
 
     private static float getExtraRadius(int stacks) {
