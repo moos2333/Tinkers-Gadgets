@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.41] - Unreleased
+
+### Changed
+- Heat ray gun beams now render as continuous glowing rays with an incandescent core and warm halo instead of particle trails.
+
 ## [0.7.40] - 2026-12-30
 
 ### Added
@@ -10,9 +15,6 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 - Iron heat ray emitters grant the Converge trait: heat rays weave into two interleaved beams that repeatedly cross ahead of the crosshair.
 - Cobalt fuel tanks grant the Reclaim trait: killing a target with the heat ray gun recovers fuel based on its maximum health, without exceeding the fuel cost of that shot.
 - Cobalt heat ray emitters grant the Diffraction trait: continuous firing widens the beam and expands its hit area, which gradually narrows after firing stops.
-
-### Changed
-- Heat ray gun beams now render as continuous glowing rays with an incandescent core and warm halo instead of particle trails.
 
 ### Fixed
 - Pistol sword piercing rounds, dragon's breath ignition, and chain blade sweeps now respect PvP settings, team friendly-fire rules, and spectator status.
