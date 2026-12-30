@@ -43,7 +43,8 @@ public class MessageRayBeams implements IMessage {
             double y2 = buf.readDouble();
             double z2 = buf.readDouble();
             float width = buf.readFloat();
-            segments.add(new Segment(new Vec3d(x1, y1, z1), new Vec3d(x2, y2, z2), width));
+            boolean impact = buf.readBoolean();
+            segments.add(new Segment(new Vec3d(x1, y1, z1), new Vec3d(x2, y2, z2), width, impact));
         }
     }
 
@@ -60,6 +61,7 @@ public class MessageRayBeams implements IMessage {
             buf.writeDouble(s.end.y);
             buf.writeDouble(s.end.z);
             buf.writeFloat(s.width);
+            buf.writeBoolean(s.impact);
         }
     }
 
@@ -67,11 +69,13 @@ public class MessageRayBeams implements IMessage {
         public final Vec3d start;
         public final Vec3d end;
         public final float width;
+        public final boolean impact;
 
-        public Segment(Vec3d start, Vec3d end, float width) {
+        public Segment(Vec3d start, Vec3d end, float width, boolean impact) {
             this.start = start;
             this.end = end;
             this.width = width;
+            this.impact = impact;
         }
     }
 

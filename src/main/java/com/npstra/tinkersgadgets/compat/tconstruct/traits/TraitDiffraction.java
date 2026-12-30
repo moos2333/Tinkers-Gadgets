@@ -67,15 +67,13 @@ public class TraitDiffraction extends AbstractTrait {
         for (int i = 0; i <= strandSteps; i++) {
             double along = i * 2.2D;
             Vec3d center = from.add(axis.scale(along));
-            for (int s = 0; s < 2; s++) {
-                double angle = phase + along * 1.1D + s * Math.PI;
-                double cos = Math.cos(angle) * strandRadius;
-                double sin = Math.sin(angle) * strandRadius;
-                spawnExactFlame(server,
-                        center.x + u.x * cos + v.x * sin,
-                        center.y + u.y * cos + v.y * sin,
-                        center.z + u.z * cos + v.z * sin);
-            }
+            double angle = phase + along * 1.1D;
+            double cos = Math.cos(angle) * strandRadius;
+            double sin = Math.sin(angle) * strandRadius;
+            spawnExactFlame(server,
+                    center.x + u.x * cos + v.x * sin,
+                    center.y + u.y * cos + v.y * sin,
+                    center.z + u.z * cos + v.z * sin);
         }
     }
 

@@ -6,7 +6,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ## [0.7.41] - Unreleased
 
 ### Changed
-- Heat ray gun beams now render as continuous glowing rays with an incandescent core and warm halo instead of flame particle trails, and muzzle and impact flame particles have been removed.
+- Heat ray gun beams now render as continuous glowing rays with an incandescent core and warm halo instead of flame particle trails, with a small fading orange glow on impact and no muzzle or impact flame particles.
 
 ## [0.7.40] - 2026-12-30
 
