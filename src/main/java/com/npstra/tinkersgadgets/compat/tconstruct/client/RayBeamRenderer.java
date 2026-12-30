@@ -93,38 +93,34 @@ public class RayBeamRenderer {
 
             int n = beam.points.size();
             Vec3d[] pts = new Vec3d[n];
-            Vec3d[] sides = new Vec3d[n];
             for (int i = 0; i < n; i++) {
                 pts[i] = new Vec3d(beam.points.get(i).x - vx, beam.points.get(i).y - vy, beam.points.get(i).z - vz);
             }
-            for (int i = 0; i < n; i++) {
-                Vec3d prev = pts[Math.max(0, i - 1)];
-                Vec3d next = pts[Math.min(n - 1, i + 1)];
-                Vec3d tangent = next.subtract(prev);
-                if (tangent.lengthSquared() < 1.0E-8D) continue;
-                tangent = tangent.normalize();
-                Vec3d toCam = new Vec3d(vx, vy, vz).subtract(beam.points.get(i));
-                if (toCam.lengthSquared() < 1.0E-4D) toCam = new Vec3d(0.0D, 1.0D, 0.0D);
-                Vec3d side = tangent.crossProduct(toCam);
-                if (side.lengthSquared() < 1.0E-8D) {
-                    side = tangent.crossProduct(new Vec3d(1.0D, 0.0D, 0.0D));
-                }
-                double lenSq = side.lengthSquared();
-                sides[i] = lenSq < 1.0E-8D ? new Vec3d(width, 0.0D, 0.0D) : side.normalize().scale(width);
-            }
+            double spin = (now * 0.15D) % (Math.PI * 2.0D);
 
             for (int i = 0; i < n - 1; i++) {
-                Vec3d s0 = sides[i];
-                Vec3d s1 = sides[i + 1];
-                if (s0 == null) s0 = sides[Math.min(n - 1, i + 1)];
-                if (s1 == null) s1 = s0;
-                if (s0 == null || s1 == null) continue;
+                Vec3d axis = pts[i + 1].subtract(pts[i]);
+                if (axis.lengthSquared() < 1.0E-6D) continue;
+                axis = axis.normalize();
+                Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
+                Vec3d u = axis.crossProduct(upRef).normalize();
+                Vec3d v = axis.crossProduct(u).normalize();
                 Vec3d p0 = pts[i];
                 Vec3d p1 = pts[i + 1];
 
-                emitQuad(buffer, p0, p1, s0, s1, 3.4D, 1.0F, 0.42F, 0.08F, 0.20F * fade);
-                emitQuad(buffer, p0, p1, s0, s1, 1.7D, 1.0F, 0.66F, 0.20F, 0.45F * fade);
-                emitQuad(buffer, p0, p1, s0, s1, 0.6D, 1.0F, 0.96F, 0.84F, 1.0F * fade);
+                for (int plane = 0; plane < 3; plane++) {
+                    double angle = spin + plane * (Math.PI / 3.0D);
+                    double cos = Math.cos(angle);
+                    double sin = Math.sin(angle);
+                    Vec3d d = new Vec3d(u.x * cos + v.x * sin, u.y * cos + v.y * sin, u.z * cos + v.z * sin);
+
+                    emitGradientLayer(buffer, p0, p1, d, width * 3.4F, 0.4F,
+                            1.0F, 0.40F, 0.07F, 0.14F * fade);
+                    emitGradientLayer(buffer, p0, p1, d, width * 1.7F, 0.5F,
+                            1.0F, 0.65F, 0.18F, 0.22F * fade);
+                    emitGradientLayer(buffer, p0, p1, d, width * 0.55F, 0.65F,
+                            1.0F, 0.96F, 0.85F, 0.8F * fade);
+                }
             }
         }
 
@@ -145,14 +141,20 @@ public class RayBeamRenderer {
         GlStateManager.popMatrix();
     }
 
-    private static void emitQuad(BufferBuilder buffer, Vec3d p0, Vec3d p1, Vec3d s0, Vec3d s1,
-                                 double scale, float r, float g, float b, float a) {
-        double w0x = s0.x * scale, w0y = s0.y * scale, w0z = s0.z * scale;
-        double w1x = s1.x * scale, w1y = s1.y * scale, w1z = s1.z * scale;
-        buffer.pos(p0.x + w0x, p0.y + w0y, p0.z + w0z).color(r, g, b, a).endVertex();
-        buffer.pos(p0.x - w0x, p0.y - w0y, p0.z - w0z).color(r, g, b, a).endVertex();
-        buffer.pos(p1.x - w1x, p1.y - w1y, p1.z - w1z).color(r, g, b, a).endVertex();
-        buffer.pos(p1.x + w1x, p1.y + w1y, p1.z + w1z).color(r, g, b, a).endVertex();
+    private static void emitGradientLayer(BufferBuilder buffer, Vec3d p0, Vec3d p1, Vec3d d, float halfW,
+                                          float coreFrac, float r, float g, float b, float alpha) {
+        float[] offsets = {-1.0F, -coreFrac, coreFrac, 1.0F};
+        float[] alphas = {0.0F, alpha, alpha, 0.0F};
+        for (int k = 0; k < 3; k++) {
+            float a0 = offsets[k] * halfW;
+            float a1 = offsets[k + 1] * halfW;
+            float c0 = alphas[k];
+            float c1 = alphas[k + 1];
+            buffer.pos(p0.x + d.x * a0, p0.y + d.y * a0, p0.z + d.z * a0).color(r, g, b, c0).endVertex();
+            buffer.pos(p0.x + d.x * a1, p0.y + d.y * a1, p0.z + d.z * a1).color(r, g, b, c1).endVertex();
+            buffer.pos(p1.x + d.x * a1, p1.y + d.y * a1, p1.z + d.z * a1).color(r, g, b, c1).endVertex();
+            buffer.pos(p1.x + d.x * a0, p1.y + d.y * a0, p1.z + d.z * a0).color(r, g, b, c0).endVertex();
+        }
     }
 
     private static void clearAndUnregister() {

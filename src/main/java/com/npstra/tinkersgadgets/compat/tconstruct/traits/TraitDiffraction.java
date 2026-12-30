@@ -20,7 +20,6 @@ public class TraitDiffraction extends AbstractTrait {
     public static final float MAX_EXTRA_RADIUS = MAX_STACKS * RADIUS_PER_STACK;
 
     private static final int DECAY_INTERVAL = 30;
-    private static final double RING_MIN_RADIUS = 0.25F;
     private static final String KEY_STACKS = "diffraction_stacks";
     private static final String KEY_LAST_SHOT = "diffraction_last_shot";
 
@@ -62,40 +61,20 @@ public class TraitDiffraction extends AbstractTrait {
         Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
         Vec3d u = axis.crossProduct(upRef).normalize();
         Vec3d v = axis.crossProduct(u).normalize();
-        int coreSteps = Math.max(1, (int) Math.ceil(distance / 0.5D));
-        for (int i = 0; i <= coreSteps; i++) {
-            Vec3d center = from.add(delta.scale((double) i / coreSteps));
-            spawnExactFlame(server, center.x, center.y, center.z);
-        }
-        double strandRadius = extraRadius * 0.85D;
+        double strandRadius = extraRadius * 1.05D;
         double phase = server.rand.nextDouble() * Math.PI * 2.0D;
-        int strandSteps = Math.max(1, (int) Math.floor(distance / 0.85D));
+        int strandSteps = Math.max(1, (int) Math.floor(distance / 2.2D));
         for (int i = 0; i <= strandSteps; i++) {
-            double along = i * 0.85D;
+            double along = i * 2.2D;
             Vec3d center = from.add(axis.scale(along));
-            for (int s = 0; s < 3; s++) {
-                double angle = phase + along * 1.25D + s * (Math.PI * 2.0D / 3.0D);
+            for (int s = 0; s < 2; s++) {
+                double angle = phase + along * 1.1D + s * Math.PI;
                 double cos = Math.cos(angle) * strandRadius;
                 double sin = Math.sin(angle) * strandRadius;
                 spawnExactFlame(server,
                         center.x + u.x * cos + v.x * sin,
                         center.y + u.y * cos + v.y * sin,
                         center.z + u.z * cos + v.z * sin);
-            }
-        }
-        if (extraRadius >= RING_MIN_RADIUS) {
-            double ringRadius = extraRadius * 0.55D;
-            for (double along = 1.8D; along < distance - 0.2D; along += 3.0D) {
-                Vec3d center = from.add(axis.scale(along));
-                for (int r = 0; r < 6; r++) {
-                    double ringAngle = phase + r * (Math.PI / 3.0D);
-                    double rc = Math.cos(ringAngle) * ringRadius;
-                    double rs = Math.sin(ringAngle) * ringRadius;
-                    spawnExactFlame(server,
-                            center.x + u.x * rc + v.x * rs,
-                            center.y + u.y * rc + v.y * rs,
-                            center.z + u.z * rc + v.z * rs);
-                }
             }
         }
     }
