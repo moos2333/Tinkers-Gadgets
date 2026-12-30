@@ -251,11 +251,13 @@ public class EntityChainBlade extends EntityProjectileBase {
         if (targets.isEmpty()) return;
         ItemStack actual = resolveWeapon();
         for (EntityLivingBase target : targets) {
-            ChainBlade.attackWithTraits(actual, shooter, target, this, calculateDamage());
-            totalHitCount++;
+            boolean hit = ChainBlade.attackWithTraits(actual, shooter, target, this, calculateDamage());
             hitEntities.add(target.getUniqueID());
-            pullEntityTowardsPlayer(target, shooter, PULL_STRENGTH_RETURN);
-            playSound(SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 0.8F + rand.nextFloat() * 0.4F);
+            if (hit) {
+                totalHitCount++;
+                pullEntityTowardsPlayer(target, shooter, PULL_STRENGTH_RETURN);
+                playSound(SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 0.8F + rand.nextFloat() * 0.4F);
+            }
         }
     }
 
@@ -284,20 +286,18 @@ public class EntityChainBlade extends EntityProjectileBase {
         if (hitEntities.contains(id)) return;
         if (!(shootingEntity instanceof EntityLivingBase)) return;
 
-        if (!world.isRemote) {
-            ItemStack actual = resolveWeapon();
-            ChainBlade.attackWithTraits(actual, shooter, target, this, calculateDamage());
-        }
-
         hitCount++;
-        totalHitCount++;
         hitEntities.add(id);
 
         if (!world.isRemote) {
-            if (target instanceof EntityLivingBase) {
-                pullEntityTowardsPlayer((EntityLivingBase) target, shooter, PULL_STRENGTH_HIT);
+            ItemStack actual = resolveWeapon();
+            if (ChainBlade.attackWithTraits(actual, shooter, target, this, calculateDamage())) {
+                totalHitCount++;
+                if (target instanceof EntityLivingBase) {
+                    pullEntityTowardsPlayer((EntityLivingBase) target, shooter, PULL_STRENGTH_HIT);
+                }
+                playHitEntitySound();
             }
-            playHitEntitySound();
         }
 
         if (bounceCount < maxBounces) {
