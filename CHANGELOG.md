@@ -9,6 +9,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 - Iron fuel tanks grant the Steady trait: the heat ray gun's overheat lockout is shortened.
 - Iron heat ray emitters grant the Converge trait: firing also launches two side rays that converge toward the crosshair ahead.
 - Cobalt fuel tanks grant the Reclaim trait: killing a target with the heat ray gun recovers fuel based on its maximum health, without exceeding the fuel cost of that shot.
+- Cobalt heat ray emitters grant the Diffraction trait: continuous firing widens the beam and expands its hit area, which gradually narrows after firing stops.
 
 ### Fixed
 - Pistol sword piercing rounds, dragon's breath ignition, and chain blade sweeps now respect PvP settings, team friendly-fire rules, and spectator status.

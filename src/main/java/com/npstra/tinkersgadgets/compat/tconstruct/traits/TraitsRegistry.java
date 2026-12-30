@@ -44,6 +44,7 @@ public class TraitsRegistry {
     public static final AbstractTrait STEADY = build(TraitSteady.ID, TraitSteady::new);
     public static final AbstractTrait CONVERGE = build(TraitConverge.ID, TraitConverge::new);
     public static final AbstractTrait RECLAIM = build(TraitReclaim.ID, TraitReclaim::new);
+    public static final AbstractTrait DIFFRACTION = build(TraitDiffraction.ID, TraitDiffraction::new);
 
     private static AbstractTrait build(String identifier, Supplier<AbstractTrait> factory) {
         return DISABLED_TRAITS.contains(identifier) ? null : factory.get();

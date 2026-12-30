@@ -6,6 +6,7 @@ import com.npstra.tinkersgadgets.compat.tconstruct.materials.FuelTankMaterialSta
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.HeatRayEmitterMaterialStats;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.IHeatRayTrait;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitConverge;
+import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitDiffraction;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitScatter;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitWildfire;
 import net.minecraft.entity.Entity;
@@ -328,8 +329,10 @@ public class HeatRayGun extends TinkerToolCore {
     }
 
     private void shootRay(World world, EntityPlayer player, ItemStack stack) {
+        float beamRadius = TraitDiffraction.onShotFired(stack, world);
         world.playSound(null, player.posX, player.posY, player.posZ,
-                SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1.0F, 1.0F);
+                SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1.0F,
+                TraitDiffraction.getSoundPitch(beamRadius));
         spawnShotParticles(world, player, true);
         List<IHeatRayTrait> heatTraits = getHeatRayTraits(stack);
         int bounceCount = 0;
@@ -350,7 +353,7 @@ public class HeatRayGun extends TinkerToolCore {
         Vec3d origin = player.getPositionEyes(1.0F);
         Vec3d dir = player.getLookVec();
         for (int bounce = 0; ; bounce++) {
-            RayTraceResult hitBlock = fireRaySegment(world, player, stack, origin, dir, baseDamage, power, heatTraits, null);
+            RayTraceResult hitBlock = fireRaySegment(world, player, stack, origin, dir, baseDamage, power, heatTraits, null, beamRadius);
             if (bounce >= bounceCount || hitBlock == null || hitBlock.typeOfHit != RayTraceResult.Type.BLOCK) break;
             Vec3d normal = new Vec3d(hitBlock.sideHit.getDirectionVec());
             dir = dir.subtract(normal.scale(2.0D * dir.dotProduct(normal))).normalize();
@@ -362,7 +365,7 @@ public class HeatRayGun extends TinkerToolCore {
             double sin = Math.sin(side * TraitScatter.SCATTER_RAY_ANGLE);
             Vec3d spreadDir = new Vec3d(dir.x * cos - dir.z * sin, dir.y, dir.x * sin + dir.z * cos).normalize();
             fireRaySegment(world, player, stack, origin, spreadDir, baseDamage, power,
-                    Collections.emptyList(), null);
+                    Collections.emptyList(), null, 0.0F);
         }
         int convergeCount = 0;
         for (IHeatRayTrait trait : heatTraits) {
@@ -381,18 +384,19 @@ public class HeatRayGun extends TinkerToolCore {
                 Vec3d convergeDir = convergePoint.subtract(sideOrigin).normalize();
                 fireRaySegment(world, player, stack, sideOrigin, convergeDir,
                         unscaledBaseDamage * TraitConverge.CONVERGE_DAMAGE, power,
-                        Collections.emptyList(), null);
+                        Collections.emptyList(), null, 0.0F);
             }
         }
     }
 
     private RayTraceResult fireRaySegment(World world, EntityPlayer player, ItemStack stack,
                                           Vec3d origin, Vec3d dir, float baseDamage, float power,
-                                          List<IHeatRayTrait> heatTraits, EntityLivingBase excludedTarget) {
+                                          List<IHeatRayTrait> heatTraits, EntityLivingBase excludedTarget,
+                                          float extraRadius) {
         Vec3d rayEnd = origin.add(dir.scale(MAX_RANGE));
         RayTraceResult hitBlock = world.rayTraceBlocks(origin, rayEnd, false, true, false);
         if (hitBlock != null) rayEnd = hitBlock.hitVec;
-        AxisAlignedBB checkBox = new AxisAlignedBB(origin, rayEnd).grow(0.5);
+        AxisAlignedBB checkBox = new AxisAlignedBB(origin, rayEnd).grow(0.5D + extraRadius);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
                 e -> e != player && e != excludedTarget && e.isEntityAlive()
                         && !(e instanceof EntityPlayer && (((EntityPlayer) e).isSpectator()
@@ -401,9 +405,10 @@ public class HeatRayGun extends TinkerToolCore {
         List<Double> hitDistances = new ArrayList<>();
         List<Vec3d> hitPoints = new ArrayList<>();
         for (EntityLivingBase target : targets) {
-            AxisAlignedBB entityBox = target.getEntityBoundingBox().grow(0.3);
+            AxisAlignedBB entityBox = target.getEntityBoundingBox().grow(0.3D + extraRadius);
             RayTraceResult entityHit = entityBox.calculateIntercept(origin, rayEnd);
             if (entityHit == null) continue;
+            if (extraRadius > 0.0F && !TraitDiffraction.isBeamClear(world, origin, target)) continue;
             double distSq = origin.squareDistanceTo(entityHit.hitVec);
             int insertIdx = 0;
             while (insertIdx < hitDistances.size() && hitDistances.get(insertIdx) <= distSq) insertIdx++;
@@ -417,7 +422,11 @@ public class HeatRayGun extends TinkerToolCore {
         }
         int hitCount = Math.min(hitTargets.size(), maxTargets);
         Vec3d beamEnd = hitCount > 0 ? hitPoints.get(hitCount - 1) : rayEnd;
-        spawnBeamParticles(world, origin, beamEnd);
+        if (extraRadius > 0.0F) {
+            TraitDiffraction.spawnWideBeamParticles(world, origin, beamEnd, extraRadius);
+        } else {
+            spawnBeamParticles(world, origin, beamEnd);
+        }
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
         double currentAttack = attackAttr.getAttributeValue();
         for (int i = 0; i < hitCount; i++) {
@@ -475,7 +484,7 @@ public class HeatRayGun extends TinkerToolCore {
                             source.posX, source.posY + source.height * 0.5D, source.posZ, 6,
                             0.3D, 0.4D, 0.3D, 0.02D);
                     fireRaySegment(world, player, stack, leapOrigin, leapDir,
-                            baseDamage * TraitWildfire.LEAP_DAMAGE, power, Collections.emptyList(), source);
+                            baseDamage * TraitWildfire.LEAP_DAMAGE, power, Collections.emptyList(), source, 0.0F);
                 }
             }
         }
