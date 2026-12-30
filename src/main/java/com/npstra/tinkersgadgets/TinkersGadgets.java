@@ -3,6 +3,7 @@ package com.npstra.tinkersgadgets;
 import com.npstra.tinkersgadgets.compat.tconstruct.common.CommonProxy;
 import com.npstra.tinkersgadgets.compat.tconstruct.materials.MaterialRegister;
 import com.npstra.tinkersgadgets.compat.tconstruct.modifiers.ModifierRegister;
+import com.npstra.tinkersgadgets.compat.tconstruct.network.RayBeamNetwork;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -24,6 +25,7 @@ public class TinkersGadgets {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        RayBeamNetwork.init();
         Config.preInit(event);
         proxy.registerRenderers();
         MaterialRegister.preInit(event);

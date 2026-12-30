@@ -9,6 +9,8 @@ import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitConverge;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitDiffraction;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitScatter;
 import com.npstra.tinkersgadgets.compat.tconstruct.traits.TraitWildfire;
+import com.npstra.tinkersgadgets.compat.tconstruct.network.MessageRayBeams;
+import com.npstra.tinkersgadgets.compat.tconstruct.network.RayBeamNetwork;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -355,6 +357,7 @@ public class HeatRayGun extends TinkerToolCore {
         }
         convergeCount = Math.min(convergeCount, MAX_RAY_CONVERGE);
 
+        List<MessageRayBeams.Segment> beamSegments = new ArrayList<>();
         Vec3d origin = player.getPositionEyes(1.0F);
         Vec3d dir = player.getLookVec();
         if (convergeCount > 0) {
@@ -373,13 +376,13 @@ public class HeatRayGun extends TinkerToolCore {
                     double segLen = segDelta.length();
                     if (segLen < 0.01D) break;
                     RaySegmentResult result = fireRaySegment(world, player, stack, segStart, segDelta.scale(1.0D / segLen),
-                            baseDamage, power, heatTraits, null, beamRadius, segLen);
+                            baseDamage, power, heatTraits, null, beamRadius, segLen, beamSegments);
                     if (!result.reachedEnd) break;
                 }
             }
         } else {
             for (int bounce = 0; ; bounce++) {
-                RaySegmentResult result = fireRaySegment(world, player, stack, origin, dir, baseDamage, power, heatTraits, null, beamRadius, 0.0D);
+                RaySegmentResult result = fireRaySegment(world, player, stack, origin, dir, baseDamage, power, heatTraits, null, beamRadius, 0.0D, beamSegments);
                 RayTraceResult hitBlock = result.blockHit;
                 if (bounce >= bounceCount || hitBlock == null || hitBlock.typeOfHit != RayTraceResult.Type.BLOCK) break;
                 Vec3d normal = new Vec3d(hitBlock.sideHit.getDirectionVec());
@@ -393,8 +396,9 @@ public class HeatRayGun extends TinkerToolCore {
             double sin = Math.sin(side * TraitScatter.SCATTER_RAY_ANGLE);
             Vec3d spreadDir = new Vec3d(dir.x * cos - dir.z * sin, dir.y, dir.x * sin + dir.z * cos).normalize();
             fireRaySegment(world, player, stack, origin, spreadDir, baseDamage, power,
-                    Collections.emptyList(), null, 0.0F, 0.0D);
+                    Collections.emptyList(), null, 0.0F, 0.0D, beamSegments);
         }
+        RayBeamNetwork.sendWorldBeams(beamSegments, world, player.getPositionEyes(1.0F));
     }
 
     private static final class RaySegmentResult {
@@ -410,7 +414,8 @@ public class HeatRayGun extends TinkerToolCore {
     private RaySegmentResult fireRaySegment(World world, EntityPlayer player, ItemStack stack,
                                             Vec3d origin, Vec3d dir, float baseDamage, float power,
                                             List<IHeatRayTrait> heatTraits, EntityLivingBase excludedTarget,
-                                            float extraRadius, double maxLength) {
+                                            float extraRadius, double maxLength,
+                                            List<MessageRayBeams.Segment> visuals) {
         double limit = maxLength > 0.0D ? Math.min(maxLength, MAX_RANGE) : MAX_RANGE;
         Vec3d nominalEnd = origin.add(dir.scale(limit));
         RayTraceResult hitBlock = world.rayTraceBlocks(origin, nominalEnd, false, true, false);
@@ -443,8 +448,10 @@ public class HeatRayGun extends TinkerToolCore {
         Vec3d beamEnd = hitCount > 0 ? hitPoints.get(hitCount - 1) : rayEnd;
         if (extraRadius > 0.0F) {
             TraitDiffraction.spawnWideBeamParticles(world, origin, beamEnd, extraRadius);
-        } else {
-            spawnBeamParticles(world, origin, beamEnd);
+        }
+        if (visuals != null) {
+            visuals.add(new MessageRayBeams.Segment(origin.add(dir.scale(0.5D)), beamEnd,
+                    0.07F + extraRadius * 0.6F));
         }
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
         double currentAttack = attackAttr.getAttributeValue();
@@ -503,8 +510,20 @@ public class HeatRayGun extends TinkerToolCore {
                             source.posX, source.posY + source.height * 0.5D, source.posZ, 6,
                             0.3D, 0.4D, 0.3D, 0.02D);
                     fireRaySegment(world, player, stack, leapOrigin, leapDir,
-                            baseDamage * TraitWildfire.LEAP_DAMAGE, power, Collections.emptyList(), source, 0.0F, 0.0D);
+                            baseDamage * TraitWildfire.LEAP_DAMAGE, power, Collections.emptyList(), source, 0.0F, 0.0D, visuals);
                 }
+            }
+        }
+        if (world instanceof WorldServer) {
+            WorldServer server = (WorldServer) world;
+            for (int i = 0; i < hitCount; i++) {
+                Vec3d hp = hitPoints.get(i);
+                server.spawnParticle(EnumParticleTypes.FLAME, false, hp.x, hp.y, hp.z,
+                        3, 0.12D, 0.12D, 0.12D, 0.03D);
+            }
+            if (hitCount == 0 && hitBlock != null) {
+                server.spawnParticle(EnumParticleTypes.FLAME, false, rayEnd.x, rayEnd.y, rayEnd.z,
+                        4, 0.1D, 0.1D, 0.1D, 0.03D);
             }
         }
         return new RaySegmentResult(hitBlock, hitBlock == null && hitCount == 0);
@@ -522,20 +541,6 @@ public class HeatRayGun extends TinkerToolCore {
             server.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, false,
                     muzzlePos.x, muzzlePos.y, muzzlePos.z, 4,
                     0.25D, 0.25D, 0.25D, 0.02D);
-        }
-    }
-
-    private void spawnBeamParticles(World world, Vec3d from, Vec3d to) {
-        if (!(world instanceof WorldServer)) return;
-        WorldServer server = (WorldServer) world;
-        double distance = from.distanceTo(to);
-        int steps = Math.max(1, (int) (distance * 0.8));
-        for (int i = 0; i <= steps; i++) {
-            double t = (double) i / steps;
-            Vec3d pathPos = from.add(to.subtract(from).scale(t));
-            server.spawnParticle(EnumParticleTypes.FLAME, false,
-                    pathPos.x, pathPos.y, pathPos.z, 1,
-                    0, 0, 0, 0.01D);
         }
     }
 
