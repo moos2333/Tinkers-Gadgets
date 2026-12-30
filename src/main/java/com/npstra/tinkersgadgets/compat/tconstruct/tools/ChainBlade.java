@@ -90,11 +90,11 @@ public class ChainBlade extends ProjectileCore {
     public void reduceDurabilityOnHit(ItemStack stack, EntityPlayer player, float damage) {
     }
 
-    public static void attackWithTraits(ItemStack weaponStack, EntityPlayer player, Entity target, Entity projectile, float customDamage) {
-        if (player == null || target == null) return;
+    public static boolean attackWithTraits(ItemStack weaponStack, EntityPlayer player, Entity target, Entity projectile, float customDamage) {
+        if (player == null || target == null) return false;
         if (weaponStack == null || weaponStack.isEmpty() || !(weaponStack.getItem() instanceof ToolCore)) {
             target.attackEntityFrom(DamageSource.causePlayerDamage(player), customDamage);
-            return;
+            return true;
         }
         ToolCore tool = (ToolCore) weaponStack.getItem();
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
@@ -107,9 +107,9 @@ public class ChainBlade extends ProjectileCore {
         attackAttr.applyModifier(mod);
         try {
             if (projectile != null) {
-                ToolHelper.attackEntity(weaponStack, tool, player, target, projectile);
+                return ToolHelper.attackEntity(weaponStack, tool, player, target, projectile);
             } else {
-                ToolHelper.attackEntity(weaponStack, tool, player, target);
+                return ToolHelper.attackEntity(weaponStack, tool, player, target);
             }
         } finally {
             attackAttr.removeModifier(CUSTOM_DAMAGE_UUID);
@@ -246,7 +246,9 @@ public class ChainBlade extends ProjectileCore {
                 origin.x + radius, origin.y + radius, origin.z + radius
         );
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != player && e.isEntityAlive());
+                e -> e != player && e.isEntityAlive()
+                        && !(e instanceof EntityPlayer && (((EntityPlayer) e).isSpectator()
+                                || !player.canAttackPlayer((EntityPlayer) e))));
 
         targets.removeIf(e -> {
             Vec3d toTarget = new Vec3d(e.posX - origin.x, e.posY + e.getEyeHeight() * 0.5 - origin.y, e.posZ - origin.z);

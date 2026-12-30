@@ -379,6 +379,19 @@ public class EntityChainBlade extends EntityProjectileBase {
                 return off;
             }
         }
+        return findInInventory(shooter);
+    }
+
+    private ItemStack findInInventory(EntityPlayer player) {
+        List<ItemStack> inventory = player.inventory.mainInventory;
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack slot = inventory.get(i);
+            if (slot.isEmpty() || !(slot.getItem() instanceof ChainBlade)) continue;
+            NBTTagCompound tag = slot.getTagCompound();
+            if (tag != null && weaponUuid.equals(tag.getString(ChainBlade.TAG_TOOL_UUID))) {
+                return slot;
+            }
+        }
         return ItemStack.EMPTY;
     }
 
@@ -405,6 +418,7 @@ public class EntityChainBlade extends EntityProjectileBase {
 
     @Override
     protected void playHitEntitySound() {
+        if (world.isRemote) return;
         playSound(SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 0.8F + rand.nextFloat() * 0.4F);
     }
 
@@ -462,7 +476,7 @@ public class EntityChainBlade extends EntityProjectileBase {
             if (isDead && !deadHandled) {
                 deadHandled = true;
                 if (!weaponUuid.isEmpty() && shooter != null && totalHitCount > 0) {
-                    ItemStack actual = findActualWeapon();
+                    ItemStack actual = findInInventory(shooter);
                     if (!actual.isEmpty()) {
                         int charge = getCharge(actual);
                         charge = Math.min(ChainBlade.getMaxCharge(actual), charge + totalHitCount);

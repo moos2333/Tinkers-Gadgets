@@ -36,8 +36,6 @@ public class TraitTemper extends AbstractTrait {
 
         if (wasOverheated && currentTime >= overheatEnd) {
             if (!ready) traitTag.setBoolean(TAG_TEMPER_READY, true);
-        } else {
-            if (ready) traitTag.setBoolean(TAG_TEMPER_READY, false);
         }
     }
 

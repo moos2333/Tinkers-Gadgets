@@ -14,7 +14,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import slimeknights.tconstruct.library.entity.EntityProjectileBase;
-import com.npstra.tinkersgadgets.compat.tconstruct.tools.Boomerang;
 
 import javax.annotation.Nullable;
 import java.util.HashSet;
@@ -254,14 +253,6 @@ public class EntityBoomerangShard extends EntityProjectileBase {
     }
 
     @Override
-    public void setDead() {
-        if (!world.isRemote && !toolId.isEmpty()) {
-            Boomerang.removeActiveBoomerang(toolId, this);
-        }
-        super.setDead();
-    }
-
-    @Override
     public void writeEntityToNBT(NBTTagCompound compound) {
         super.writeEntityToNBT(compound);
         compound.setBoolean("TG_Returning", returning);
@@ -299,17 +290,6 @@ public class EntityBoomerangShard extends EntityProjectileBase {
         if (compound.hasUniqueId("TG_Shooter")) {
             shooterUuid = compound.getUniqueId("TG_Shooter");
         }
-        if (world != null && !world.isRemote && !toolId.isEmpty()) {
-            Boomerang.addActiveBoomerang(toolId, this);
-        }
-    }
-
-    @Override
-    public void onRemovedFromWorld() {
-        if (world != null && !world.isRemote && !toolId.isEmpty()) {
-            Boomerang.removeActiveBoomerang(toolId, this);
-        }
-        super.onRemovedFromWorld();
     }
 
     @Override
@@ -345,6 +325,7 @@ public class EntityBoomerangShard extends EntityProjectileBase {
 
     @Override
     protected void playHitEntitySound() {
+        if (world.isRemote) return;
         this.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 1.2F / (this.rand.nextFloat() * 0.2F + 0.9F));
     }
 }

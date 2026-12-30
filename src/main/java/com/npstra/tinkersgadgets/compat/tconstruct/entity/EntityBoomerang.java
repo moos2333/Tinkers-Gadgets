@@ -268,7 +268,6 @@ public class EntityBoomerang extends EntityProjectileBase {
                 trait.onBoomerangShardCreated(this, shard);
             }
             world.spawnEntity(shard);
-            Boomerang.addActiveBoomerang(this.toolId, shard);
         }
         setDead();
     }

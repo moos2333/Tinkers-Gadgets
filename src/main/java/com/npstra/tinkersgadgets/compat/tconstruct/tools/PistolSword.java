@@ -145,7 +145,9 @@ public class PistolSword extends TinkerToolCore {
         boolean shotBonus = pending != AMMO_EMPTY && rangedMult > 1.0f;
 
         float meleeDamage = shotBonus ? baseDamage * rangedMult : baseDamage;
-        ChainBlade.attackWithTraits(stack, player, primary, null, meleeDamage);
+        if (!ChainBlade.attackWithTraits(stack, player, primary, null, meleeDamage)) {
+            return false;
+        }
 
         if (pending != AMMO_EMPTY) {
             clearPending(stack);
@@ -180,6 +182,8 @@ public class PistolSword extends TinkerToolCore {
         AxisAlignedBB box = primary.getEntityBoundingBox().grow(BURST_RADIUS);
         List<EntityLivingBase> nearby = player.world.getEntitiesWithinAABB(EntityLivingBase.class, box,
                 e -> e != player && e != primary && e.isEntityAlive()
+                        && !(e instanceof EntityPlayer && (((EntityPlayer) e).isSpectator()
+                                || !player.canAttackPlayer((EntityPlayer) e)))
                         && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == player));
         if (nearby.isEmpty()) return;
         for (EntityLivingBase target : nearby) {
@@ -300,8 +304,9 @@ public class PistolSword extends TinkerToolCore {
             if (ctx.ammoType == AMMO_PIERCE) {
                 target.attackEntityFrom(buildPierceDamage(ctx.player), damage);
             } else if (ctx.ammoType == AMMO_DRAGON) {
-                ChainBlade.attackWithTraits(ctx.stack, ctx.player, target, null, damage * DRAGON_DAMAGE_RATIO);
-                target.setFire(DRAGON_FIRE_SECONDS);
+                if (ChainBlade.attackWithTraits(ctx.stack, ctx.player, target, null, damage * DRAGON_DAMAGE_RATIO)) {
+                    target.setFire(DRAGON_FIRE_SECONDS);
+                }
             } else {
                 ChainBlade.attackWithTraits(ctx.stack, ctx.player, target, null, damage);
             }
@@ -312,7 +317,9 @@ public class PistolSword extends TinkerToolCore {
     private List<EntityLivingBase> findHits(World world, EntityPlayer player, Vec3d eye, Vec3d end) {
         AxisAlignedBB box = new AxisAlignedBB(eye, end).grow(0.5);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != player && e.isEntityAlive());
+                e -> e != player && e.isEntityAlive()
+                        && !(e instanceof EntityPlayer && (((EntityPlayer) e).isSpectator()
+                                || !player.canAttackPlayer((EntityPlayer) e))));
 
         TreeMap<Double, EntityLivingBase> hits = new TreeMap<>();
         for (EntityLivingBase target : targets) {
