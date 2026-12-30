@@ -24,6 +24,16 @@ public class RayBeamRenderer {
 
     private static final double LIFE_TICKS = 6.0D;
     private static final double HOLD_TICKS = 2.0D;
+    private static final double[] COS8 = new double[8];
+    private static final double[] SIN8 = new double[8];
+
+    static {
+        for (int i = 0; i < 8; i++) {
+            double angle = i * (Math.PI / 4.0D);
+            COS8[i] = Math.cos(angle);
+            SIN8[i] = Math.sin(angle);
+        }
+    }
 
     private static final RayBeamRenderer INSTANCE = new RayBeamRenderer();
     private static final List<ActiveBeam> ACTIVE = new ArrayList<>();
@@ -105,21 +115,16 @@ public class RayBeamRenderer {
                 Vec3d axis = p1.subtract(p0);
                 if (axis.lengthSquared() < 1.0E-8D) continue;
                 axis = axis.normalize();
-                Vec3d mid = p0.add(p1).scale(0.5D);
-                Vec3d side = axis.crossProduct(mid.scale(-1.0D));
-                if (side.lengthSquared() < 1.0E-4D) {
-                    Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
-                    side = axis.crossProduct(upRef);
-                }
-                if (side.lengthSquared() < 1.0E-8D) continue;
-                side = side.normalize();
+                Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
+                Vec3d u = axis.crossProduct(upRef).normalize();
+                Vec3d v = axis.crossProduct(u).normalize();
 
-                emitGradientLayer(buffer, p0, p1, side, width * 3.4F, 0.4F,
-                        1.0F, 0.40F, 0.07F, 0.14F * fade);
-                emitGradientLayer(buffer, p0, p1, side, width * 1.7F, 0.5F,
-                        1.0F, 0.65F, 0.18F, 0.22F * fade);
-                emitGradientLayer(buffer, p0, p1, side, width * 0.55F, 0.65F,
-                        1.0F, 0.96F, 0.85F, 0.8F * fade);
+                emitTubeShell(buffer, p0, p1, u, v, width * 3.4F,
+                        1.0F, 0.38F, 0.06F, 0.10F * fade, false);
+                emitTubeShell(buffer, p0, p1, u, v, width * 1.7F,
+                        1.0F, 0.64F, 0.18F, 0.28F * fade, false);
+                emitTubeShell(buffer, p0, p1, u, v, width * 0.65F,
+                        1.0F, 0.95F, 0.82F, 0.85F * fade, true);
             }
         }
 
@@ -142,21 +147,35 @@ public class RayBeamRenderer {
         GlStateManager.popMatrix();
     }
 
-    private static void emitGradientLayer(BufferBuilder buffer, Vec3d p0, Vec3d p1, Vec3d d, float halfW,
-                                          float coreFrac, float r, float g, float b, float alpha) {
-        float[] offsets = {-1.0F, -coreFrac, coreFrac, 1.0F};
-        float[] alphas = {0.0F, alpha, alpha, 0.0F};
-        for (int k = 0; k < 3; k++) {
-            float a0 = offsets[k] * halfW;
-            float a1 = offsets[k + 1] * halfW;
-            float c0 = alphas[k];
-            float c1 = alphas[k + 1];
-            buffer.pos(p0.x + d.x * a0, p0.y + d.y * a0, p0.z + d.z * a0).color(r, g, b, c0).endVertex();
-            buffer.pos(p0.x + d.x * a1, p0.y + d.y * a1, p0.z + d.z * a1).color(r, g, b, c1).endVertex();
-            buffer.pos(p1.x + d.x * a1, p1.y + d.y * a1, p1.z + d.z * a1).color(r, g, b, c1).endVertex();
-            buffer.pos(p0.x + d.x * a0, p0.y + d.y * a0, p0.z + d.z * a0).color(r, g, b, c0).endVertex();
-            buffer.pos(p1.x + d.x * a1, p1.y + d.y * a1, p1.z + d.z * a1).color(r, g, b, c1).endVertex();
-            buffer.pos(p1.x + d.x * a0, p1.y + d.y * a0, p1.z + d.z * a0).color(r, g, b, c0).endVertex();
+    private static void emitTubeShell(BufferBuilder buffer, Vec3d p0, Vec3d p1, Vec3d u, Vec3d v,
+                                      float radius, float r, float g, float b, float alpha, boolean capEnd) {
+        for (int k = 0; k < 8; k++) {
+            int kn = (k + 1) & 7;
+            double c0x = u.x * COS8[k] + v.x * SIN8[k];
+            double c0y = u.y * COS8[k] + v.y * SIN8[k];
+            double c0z = u.z * COS8[k] + v.z * SIN8[k];
+            double c1x = u.x * COS8[kn] + v.x * SIN8[kn];
+            double c1y = u.y * COS8[kn] + v.y * SIN8[kn];
+            double c1z = u.z * COS8[kn] + v.z * SIN8[kn];
+
+            double ax0 = p0.x + c0x * radius, ay0 = p0.y + c0y * radius, az0 = p0.z + c0z * radius;
+            double ax1 = p0.x + c1x * radius, ay1 = p0.y + c1y * radius, az1 = p0.z + c1z * radius;
+            double bx0 = p1.x + c0x * radius, by0 = p1.y + c0y * radius, bz0 = p1.z + c0z * radius;
+            double bx1 = p1.x + c1x * radius, by1 = p1.y + c1y * radius, bz1 = p1.z + c1z * radius;
+
+            buffer.pos(ax0, ay0, az0).color(r, g, b, alpha).endVertex();
+            buffer.pos(ax1, ay1, az1).color(r, g, b, alpha).endVertex();
+            buffer.pos(bx1, by1, bz1).color(r, g, b, alpha).endVertex();
+
+            buffer.pos(ax0, ay0, az0).color(r, g, b, alpha).endVertex();
+            buffer.pos(bx1, by1, bz1).color(r, g, b, alpha).endVertex();
+            buffer.pos(bx0, by0, bz0).color(r, g, b, alpha).endVertex();
+
+            if (capEnd) {
+                buffer.pos(p1.x, p1.y, p1.z).color(r, g, b, alpha).endVertex();
+                buffer.pos(bx0, by0, bz0).color(r, g, b, alpha).endVertex();
+                buffer.pos(bx1, by1, bz1).color(r, g, b, alpha).endVertex();
+            }
         }
     }
 
