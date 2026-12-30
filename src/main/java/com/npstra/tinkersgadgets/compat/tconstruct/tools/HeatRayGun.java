@@ -347,17 +347,45 @@ public class HeatRayGun extends TinkerToolCore {
         scatterCount = Math.min(scatterCount, MAX_RAY_SCATTER);
         float power = getPowerMultiplier(stack);
         float baseDamage = ToolHelper.getActualAttack(stack) + 1f;
-        float unscaledBaseDamage = baseDamage;
         if (scatterCount > 0) baseDamage *= TraitScatter.SCATTER_RAY_DAMAGE;
+
+        int convergeCount = 0;
+        for (IHeatRayTrait trait : heatTraits) {
+            convergeCount += trait.getConvergeRayCount(stack);
+        }
+        convergeCount = Math.min(convergeCount, MAX_RAY_CONVERGE);
 
         Vec3d origin = player.getPositionEyes(1.0F);
         Vec3d dir = player.getLookVec();
-        for (int bounce = 0; ; bounce++) {
-            RayTraceResult hitBlock = fireRaySegment(world, player, stack, origin, dir, baseDamage, power, heatTraits, null, beamRadius);
-            if (bounce >= bounceCount || hitBlock == null || hitBlock.typeOfHit != RayTraceResult.Type.BLOCK) break;
-            Vec3d normal = new Vec3d(hitBlock.sideHit.getDirectionVec());
-            dir = dir.subtract(normal.scale(2.0D * dir.dotProduct(normal))).normalize();
-            origin = hitBlock.hitVec.add(normal.scale(RAY_BOUNCE_OFFSET));
+        if (convergeCount > 0) {
+            Vec3d forward = dir.normalize();
+            Vec3d right = forward.crossProduct(new Vec3d(0.0D, 1.0D, 0.0D));
+            right = right.lengthSquared() < 1.0E-4D ? new Vec3d(1.0D, 0.0D, 0.0D) : right.normalize();
+            for (int i = 0; i < convergeCount; i++) {
+                int sideSign = (i % 2 == 0) ? 1 : -1;
+                for (int segIndex = 0; ; segIndex++) {
+                    double t0 = segIndex * TraitConverge.WAVE_STEP;
+                    if (t0 >= MAX_RANGE) break;
+                    double t1 = Math.min(MAX_RANGE, t0 + TraitConverge.WAVE_STEP);
+                    Vec3d segStart = TraitConverge.getWavePoint(origin, forward, right, sideSign, t0);
+                    Vec3d segEnd = TraitConverge.getWavePoint(origin, forward, right, sideSign, t1);
+                    Vec3d segDelta = segEnd.subtract(segStart);
+                    double segLen = segDelta.length();
+                    if (segLen < 0.01D) break;
+                    RaySegmentResult result = fireRaySegment(world, player, stack, segStart, segDelta.scale(1.0D / segLen),
+                            baseDamage, power, heatTraits, null, beamRadius, segLen);
+                    if (!result.reachedEnd) break;
+                }
+            }
+        } else {
+            for (int bounce = 0; ; bounce++) {
+                RaySegmentResult result = fireRaySegment(world, player, stack, origin, dir, baseDamage, power, heatTraits, null, beamRadius, 0.0D);
+                RayTraceResult hitBlock = result.blockHit;
+                if (bounce >= bounceCount || hitBlock == null || hitBlock.typeOfHit != RayTraceResult.Type.BLOCK) break;
+                Vec3d normal = new Vec3d(hitBlock.sideHit.getDirectionVec());
+                dir = dir.subtract(normal.scale(2.0D * dir.dotProduct(normal))).normalize();
+                origin = hitBlock.hitVec.add(normal.scale(RAY_BOUNCE_OFFSET));
+            }
         }
         for (int i = 0; i < scatterCount; i++) {
             int side = (i % 2 == 0) ? 1 : -1;
@@ -365,37 +393,28 @@ public class HeatRayGun extends TinkerToolCore {
             double sin = Math.sin(side * TraitScatter.SCATTER_RAY_ANGLE);
             Vec3d spreadDir = new Vec3d(dir.x * cos - dir.z * sin, dir.y, dir.x * sin + dir.z * cos).normalize();
             fireRaySegment(world, player, stack, origin, spreadDir, baseDamage, power,
-                    Collections.emptyList(), null, 0.0F);
-        }
-        int convergeCount = 0;
-        for (IHeatRayTrait trait : heatTraits) {
-            convergeCount += trait.getConvergeRayCount(stack);
-        }
-        convergeCount = Math.min(convergeCount, MAX_RAY_CONVERGE);
-        if (convergeCount > 0) {
-            Vec3d eyePos = player.getPositionEyes(1.0F);
-            Vec3d look = player.getLookVec().normalize();
-            Vec3d right = look.crossProduct(new Vec3d(0.0D, 1.0D, 0.0D));
-            right = right.lengthSquared() < 1.0E-4D ? new Vec3d(1.0D, 0.0D, 0.0D) : right.normalize();
-            Vec3d convergePoint = eyePos.add(look.scale(TraitConverge.CONVERGE_DISTANCE));
-            for (int i = 0; i < convergeCount; i++) {
-                double side = (i % 2 == 0) ? 1.0D : -1.0D;
-                Vec3d sideOrigin = eyePos.add(right.scale(side * TraitConverge.CONVERGE_OFFSET));
-                Vec3d convergeDir = convergePoint.subtract(sideOrigin).normalize();
-                fireRaySegment(world, player, stack, sideOrigin, convergeDir,
-                        unscaledBaseDamage * TraitConverge.CONVERGE_DAMAGE, power,
-                        Collections.emptyList(), null, 0.0F);
-            }
+                    Collections.emptyList(), null, 0.0F, 0.0D);
         }
     }
 
-    private RayTraceResult fireRaySegment(World world, EntityPlayer player, ItemStack stack,
-                                          Vec3d origin, Vec3d dir, float baseDamage, float power,
-                                          List<IHeatRayTrait> heatTraits, EntityLivingBase excludedTarget,
-                                          float extraRadius) {
-        Vec3d rayEnd = origin.add(dir.scale(MAX_RANGE));
-        RayTraceResult hitBlock = world.rayTraceBlocks(origin, rayEnd, false, true, false);
-        if (hitBlock != null) rayEnd = hitBlock.hitVec;
+    private static final class RaySegmentResult {
+        final RayTraceResult blockHit;
+        final boolean reachedEnd;
+
+        RaySegmentResult(RayTraceResult blockHit, boolean reachedEnd) {
+            this.blockHit = blockHit;
+            this.reachedEnd = reachedEnd;
+        }
+    }
+
+    private RaySegmentResult fireRaySegment(World world, EntityPlayer player, ItemStack stack,
+                                            Vec3d origin, Vec3d dir, float baseDamage, float power,
+                                            List<IHeatRayTrait> heatTraits, EntityLivingBase excludedTarget,
+                                            float extraRadius, double maxLength) {
+        double limit = maxLength > 0.0D ? Math.min(maxLength, MAX_RANGE) : MAX_RANGE;
+        Vec3d nominalEnd = origin.add(dir.scale(limit));
+        RayTraceResult hitBlock = world.rayTraceBlocks(origin, nominalEnd, false, true, false);
+        Vec3d rayEnd = hitBlock != null ? hitBlock.hitVec : nominalEnd;
         AxisAlignedBB checkBox = new AxisAlignedBB(origin, rayEnd).grow(0.5D + extraRadius);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
                 e -> e != player && e != excludedTarget && e.isEntityAlive()
@@ -484,11 +503,11 @@ public class HeatRayGun extends TinkerToolCore {
                             source.posX, source.posY + source.height * 0.5D, source.posZ, 6,
                             0.3D, 0.4D, 0.3D, 0.02D);
                     fireRaySegment(world, player, stack, leapOrigin, leapDir,
-                            baseDamage * TraitWildfire.LEAP_DAMAGE, power, Collections.emptyList(), source, 0.0F);
+                            baseDamage * TraitWildfire.LEAP_DAMAGE, power, Collections.emptyList(), source, 0.0F, 0.0D);
                 }
             }
         }
-        return hitBlock;
+        return new RaySegmentResult(hitBlock, hitBlock == null && hitCount == 0);
     }
 
     private void spawnShotParticles(World world, EntityPlayer player, boolean fired) {
