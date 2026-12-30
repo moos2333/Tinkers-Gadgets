@@ -7,6 +7,10 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ### Changed
 - Heat ray gun beams now render as continuous glowing rays with an incandescent core and warm halo instead of flame particle trails, with a small fading orange glow on impact and no muzzle or impact flame particles.
+- Converge beams deal reduced damage per segment, so hitting a target on multiple beams at crossing points no longer spikes burst damage excessively.
+
+### Fixed
+- Refraction rays now stop when absorbed by a hit target instead of continuing behind it to bounce off a wall.
 
 ## [0.7.40] - 2026-12-30
 

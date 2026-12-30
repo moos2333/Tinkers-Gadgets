@@ -8,6 +8,7 @@ import slimeknights.tconstruct.library.traits.AbstractTrait;
 public class TraitConverge extends AbstractTrait implements IHeatRayTrait {
 
     public static final int CONVERGE_RAY_COUNT = 2;
+    public static final float CONVERGE_RAY_DAMAGE = 0.6F;
     public static final double WAVE_AMPLITUDE = 0.5D;
     public static final double WAVE_STEP = 5.0D;
 

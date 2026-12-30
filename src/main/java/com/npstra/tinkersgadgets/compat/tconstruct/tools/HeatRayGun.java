@@ -375,7 +375,7 @@ public class HeatRayGun extends TinkerToolCore {
                     double segLen = segDelta.length();
                     if (segLen < 0.01D) break;
                     RaySegmentResult result = fireRaySegment(world, player, stack, segStart, segDelta.scale(1.0D / segLen),
-                            baseDamage, power, heatTraits, null, beamRadius, segLen, beamSegments);
+                            baseDamage * TraitConverge.CONVERGE_RAY_DAMAGE, power, heatTraits, null, beamRadius, segLen, beamSegments);
                     if (!result.reachedEnd) break;
                 }
             }
@@ -510,7 +510,7 @@ public class HeatRayGun extends TinkerToolCore {
                 }
             }
         }
-        return new RaySegmentResult(hitBlock, hitBlock == null && hitCount == 0);
+        return new RaySegmentResult(hitCount > 0 ? null : hitBlock, hitBlock == null && hitCount == 0);
     }
 
     private void spawnFailSmoke(World world, EntityPlayer player) {
