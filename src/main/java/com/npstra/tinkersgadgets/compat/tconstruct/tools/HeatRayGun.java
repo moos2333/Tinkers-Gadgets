@@ -507,8 +507,8 @@ public class HeatRayGun extends TinkerToolCore {
                         .subtract(leapOrigin).normalize();
                 if (leapDir.lengthSquared() > 1.0E-4D) {
                     ((WorldServer) world).spawnParticle(EnumParticleTypes.FLAME, false,
-                            source.posX, source.posY + source.height * 0.5D, source.posZ, 6,
-                            0.3D, 0.4D, 0.3D, 0.02D);
+                            source.posX, source.posY + source.height * 0.5D, source.posZ, 2,
+                            0.2D, 0.25D, 0.2D, 0.015D);
                     fireRaySegment(world, player, stack, leapOrigin, leapDir,
                             baseDamage * TraitWildfire.LEAP_DAMAGE, power, Collections.emptyList(), source, 0.0F, 0.0D, visuals);
                 }
@@ -519,11 +519,11 @@ public class HeatRayGun extends TinkerToolCore {
             for (int i = 0; i < hitCount; i++) {
                 Vec3d hp = hitPoints.get(i);
                 server.spawnParticle(EnumParticleTypes.FLAME, false, hp.x, hp.y, hp.z,
-                        3, 0.12D, 0.12D, 0.12D, 0.03D);
+                        1, 0.05D, 0.05D, 0.05D, 0.015D);
             }
             if (hitCount == 0 && hitBlock != null) {
                 server.spawnParticle(EnumParticleTypes.FLAME, false, rayEnd.x, rayEnd.y, rayEnd.z,
-                        4, 0.1D, 0.1D, 0.1D, 0.03D);
+                        1, 0.04D, 0.04D, 0.04D, 0.015D);
             }
         }
         return new RaySegmentResult(hitBlock, hitBlock == null && hitCount == 0);
@@ -535,8 +535,8 @@ public class HeatRayGun extends TinkerToolCore {
         Vec3d muzzlePos = player.getPositionEyes(1.0F).add(player.getLookVec().scale(1.5));
         if (fired) {
             server.spawnParticle(EnumParticleTypes.FLAME, false,
-                    muzzlePos.x, muzzlePos.y, muzzlePos.z, 2,
-                    0.25D, 0.25D, 0.25D, 0.02D);
+                    muzzlePos.x, muzzlePos.y, muzzlePos.z, 1,
+                    0.1D, 0.1D, 0.1D, 0.01D);
         } else {
             server.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, false,
                     muzzlePos.x, muzzlePos.y, muzzlePos.z, 4,
