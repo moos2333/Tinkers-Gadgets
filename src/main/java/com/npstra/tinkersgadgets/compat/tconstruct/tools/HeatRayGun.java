@@ -450,7 +450,7 @@ public class HeatRayGun extends TinkerToolCore {
         }
         if (visuals != null) {
             visuals.add(new MessageRayBeams.Segment(origin.add(dir.scale(0.5D)), beamEnd,
-                    0.07F + extraRadius * 0.6F, hitCount > 0 || hitBlock != null));
+                    0.07F + extraRadius * 0.6F));
         }
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
         double currentAttack = attackAttr.getAttributeValue();

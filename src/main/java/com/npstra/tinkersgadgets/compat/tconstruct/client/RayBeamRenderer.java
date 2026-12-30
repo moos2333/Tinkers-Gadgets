@@ -15,9 +15,6 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -27,16 +24,9 @@ public class RayBeamRenderer {
 
     private static final double LIFE_TICKS = 6.0D;
     private static final double HOLD_TICKS = 2.0D;
-    private static final double HALO_LIFE_TICKS = 5.0D;
-    private static final float HALO_OUTER_RADIUS = 0.23F;
-    private static final float HALO_INNER_RADIUS = 0.105F;
-    private static final int HALO_SEGMENTS = 12;
 
     private static final RayBeamRenderer INSTANCE = new RayBeamRenderer();
     private static final List<ActiveBeam> ACTIVE = new ArrayList<>();
-    private static final List<ActiveHalo> HALOS = new ArrayList<>();
-    private static final FloatBuffer MATRIX_BUFFER =
-            ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder()).asFloatBuffer();
     private static boolean registered = false;
 
     private RayBeamRenderer() {
@@ -49,11 +39,8 @@ public class RayBeamRenderer {
         for (MessageRayBeams.Segment s : message.getSegments()) {
             if (s.width <= 0.0F || s.start.distanceTo(s.end) < 0.02D) continue;
             ACTIVE.add(new ActiveBeam(s, now));
-            if (s.impact) {
-                HALOS.add(new ActiveHalo(s.end, now));
-            }
         }
-        if (!registered && (!ACTIVE.isEmpty() || !HALOS.isEmpty())) {
+        if (!registered && !ACTIVE.isEmpty()) {
             MinecraftForge.EVENT_BUS.register(INSTANCE);
             registered = true;
         }
@@ -74,13 +61,7 @@ public class RayBeamRenderer {
             double age = now - b.startTick;
             if (b.world != mc.world || age < 0.0D || age >= LIFE_TICKS) it.remove();
         }
-        Iterator<ActiveHalo> hit = HALOS.iterator();
-        while (hit.hasNext()) {
-            ActiveHalo h = hit.next();
-            double age = now - h.startTick;
-            if (h.world != mc.world || age < 0.0D || age >= HALO_LIFE_TICKS) hit.remove();
-        }
-        if (ACTIVE.isEmpty() && HALOS.isEmpty()) {
+        if (ACTIVE.isEmpty()) {
             clearAndUnregister();
             return;
         }
@@ -117,61 +98,28 @@ public class RayBeamRenderer {
             for (int i = 0; i < n; i++) {
                 pts[i] = new Vec3d(beam.points.get(i).x - vx, beam.points.get(i).y - vy, beam.points.get(i).z - vz);
             }
-            double spin = (now * 0.15D) % (Math.PI * 2.0D);
 
             for (int i = 0; i < n - 1; i++) {
-                Vec3d axis = pts[i + 1].subtract(pts[i]);
-                if (axis.lengthSquared() < 1.0E-6D) continue;
-                axis = axis.normalize();
-                Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
-                Vec3d u = axis.crossProduct(upRef).normalize();
-                Vec3d v = axis.crossProduct(u).normalize();
                 Vec3d p0 = pts[i];
                 Vec3d p1 = pts[i + 1];
-
-                for (int plane = 0; plane < 3; plane++) {
-                    double angle = spin + plane * (Math.PI / 3.0D);
-                    double cos = Math.cos(angle);
-                    double sin = Math.sin(angle);
-                    Vec3d d = new Vec3d(u.x * cos + v.x * sin, u.y * cos + v.y * sin, u.z * cos + v.z * sin);
-
-                    emitGradientLayer(buffer, p0, p1, d, width * 3.4F, 0.4F,
-                            1.0F, 0.40F, 0.07F, 0.14F * fade);
-                    emitGradientLayer(buffer, p0, p1, d, width * 1.7F, 0.5F,
-                            1.0F, 0.65F, 0.18F, 0.22F * fade);
-                    emitGradientLayer(buffer, p0, p1, d, width * 0.55F, 0.65F,
-                            1.0F, 0.96F, 0.85F, 0.8F * fade);
+                Vec3d axis = p1.subtract(p0);
+                if (axis.lengthSquared() < 1.0E-8D) continue;
+                axis = axis.normalize();
+                Vec3d mid = p0.add(p1).scale(0.5D);
+                Vec3d side = axis.crossProduct(mid.scale(-1.0D));
+                if (side.lengthSquared() < 1.0E-4D) {
+                    Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
+                    side = axis.crossProduct(upRef);
                 }
-            }
-        }
+                if (side.lengthSquared() < 1.0E-8D) continue;
+                side = side.normalize();
 
-        if (!HALOS.isEmpty()) {
-            MATRIX_BUFFER.clear();
-            org.lwjgl.opengl.GL11.glGetFloat(org.lwjgl.opengl.GL11.GL_MODELVIEW_MATRIX, MATRIX_BUFFER);
-            double rx = MATRIX_BUFFER.get(0), ry = MATRIX_BUFFER.get(4), rz = MATRIX_BUFFER.get(8);
-            double ux = MATRIX_BUFFER.get(1), uy = MATRIX_BUFFER.get(5), uz = MATRIX_BUFFER.get(9);
-
-            for (ActiveHalo halo : HALOS) {
-                double age = now - halo.startTick;
-                float t = (float) Math.min(1.0D, Math.max(0.0D, age / HALO_LIFE_TICKS));
-                float shrink = (float) Math.pow(1.0D - t, 1.25D);
-                if (shrink <= 0.001F) continue;
-
-                double px = halo.pos.x - vx;
-                double py = halo.pos.y - vy;
-                double pz = halo.pos.z - vz;
-                Vec3d toCam = new Vec3d(vx - halo.pos.x, vy - halo.pos.y, vz - halo.pos.z);
-                if (toCam.lengthSquared() > 1.0E-4D) {
-                    Vec3d push = toCam.normalize().scale(0.18D);
-                    px += push.x;
-                    py += push.y;
-                    pz += push.z;
-                }
-
-                emitHaloDisc(buffer, px, py, pz, rx, ry, rz, ux, uy, uz, HALO_OUTER_RADIUS * shrink,
-                        1.0F, 0.50F, 0.10F, 0.65F * shrink);
-                emitHaloDisc(buffer, px, py, pz, rx, ry, rz, ux, uy, uz, HALO_INNER_RADIUS * shrink,
-                        1.0F, 0.86F, 0.55F, 0.85F * shrink);
+                emitGradientLayer(buffer, p0, p1, side, width * 3.4F, 0.4F,
+                        1.0F, 0.40F, 0.07F, 0.14F * fade);
+                emitGradientLayer(buffer, p0, p1, side, width * 1.7F, 0.5F,
+                        1.0F, 0.65F, 0.18F, 0.22F * fade);
+                emitGradientLayer(buffer, p0, p1, side, width * 0.55F, 0.65F,
+                        1.0F, 0.96F, 0.85F, 0.8F * fade);
             }
         }
 
@@ -212,25 +160,8 @@ public class RayBeamRenderer {
         }
     }
 
-    private static void emitHaloDisc(BufferBuilder buffer, double cx, double cy, double cz,
-                                     double rx, double ry, double rz, double ux, double uy, double uz,
-                                     float radius, float r, float g, float b, float alpha) {
-        for (int i = 0; i < HALO_SEGMENTS; i++) {
-            double a0 = i * (Math.PI * 2.0D / HALO_SEGMENTS);
-            double a1 = (i + 1) * (Math.PI * 2.0D / HALO_SEGMENTS);
-            double c0 = Math.cos(a0) * radius, s0 = Math.sin(a0) * radius;
-            double c1 = Math.cos(a1) * radius, s1 = Math.sin(a1) * radius;
-            buffer.pos(cx, cy, cz).color(r, g, b, alpha).endVertex();
-            buffer.pos(cx + rx * c0 + ux * s0, cy + ry * c0 + uy * s0, cz + rz * c0 + uz * s0)
-                    .color(r, g, b, 0.0F).endVertex();
-            buffer.pos(cx + rx * c1 + ux * s1, cy + ry * c1 + uy * s1, cz + rz * c1 + uz * s1)
-                    .color(r, g, b, 0.0F).endVertex();
-        }
-    }
-
     private static void clearAndUnregister() {
         ACTIVE.clear();
-        HALOS.clear();
         if (registered) {
             MinecraftForge.EVENT_BUS.unregister(INSTANCE);
             registered = false;
@@ -248,18 +179,6 @@ public class RayBeamRenderer {
             this.points.add(segment.start);
             this.points.add(segment.end);
             this.width = segment.width;
-            this.startTick = startTick;
-            this.world = Minecraft.getMinecraft().world;
-        }
-    }
-
-    private static final class ActiveHalo {
-        final Vec3d pos;
-        final long startTick;
-        final net.minecraft.world.World world;
-
-        ActiveHalo(Vec3d pos, long startTick) {
-            this.pos = pos;
             this.startTick = startTick;
             this.world = Minecraft.getMinecraft().world;
         }
