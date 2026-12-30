@@ -14,9 +14,9 @@
 | `enableChainBlade` | `true` | 链刃工具与链节部件。 |
 | `enablePistolSword` | `true` | 枪刃工具与枪管部件。 |
 | `enableCapacity` | `true` | 扩容强化。 |
-| `enableRapid` | `true` | 高频强化。 |
+| `enableRapid` | `true` | 迅捷强化。 |
 | `enablePower` | `true` | 高热强化。 |
-| `enableEfficiency` | `true` | 节能强化。 |
+| `enableEfficiency` | `true` | 节约强化。 |
 | `enableBouncy` | `true` | 弹力强化。 |
 
 禁用工具或强化后，其部件与配方也会从指南书中移除——书籍由实时注册表生成。
