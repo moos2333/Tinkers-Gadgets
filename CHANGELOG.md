@@ -3,6 +3,15 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.40] - 2026-12-30
+
+### Fixed
+- Pistol sword piercing rounds, dragon's breath ignition, and chain blade sweeps now respect PvP settings, team friendly-fire rules, and spectator status.
+- Pistol sword melee no longer consumes loaded ammo effects or triggers lifesteal, splash damage, or effects when the main hit is blocked.
+- Split boomerang shards no longer count against the maximum number of active boomerangs, so throwing another boomerang is not blocked after a split.
+- The Temper trait's empowered shot after overheating is no longer lost when a shot misses or fails to fire due to lack of fuel.
+- A chain blade now properly receives charge from hits even when the player moves it from their hand to their inventory before it finishes flying.
+
 ## [0.7.39] - 2026-12-29
 
 ### Changed
