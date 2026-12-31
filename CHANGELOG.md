@@ -8,9 +8,12 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ### Changed
 - Heat ray gun beams now render as continuous glowing rays with an incandescent core and warm halo instead of flame particle trails, and muzzle and impact flame particles have been removed.
 - Converge beams deal reduced damage per segment, so hitting a target on multiple beams at crossing points no longer spikes burst damage excessively.
+- Diffraction now expands only the hit area without widening the rendered beam.
+- Shortened the maximum fuel capacity label in material stats, and simplified the Steady trait description.
 
 ### Fixed
 - Refraction rays now stop when absorbed by a hit target instead of continuing behind it to bounce off a wall.
+- Heat rays no longer set targets on fire or play hit sounds when their attack is blocked, and main beams now ignore tamed animals owned by the shooter and entities that cannot be attacked with items.
 
 ## [0.7.40] - 2026-12-30
 

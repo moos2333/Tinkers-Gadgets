@@ -9,11 +9,13 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -24,6 +26,7 @@ public class RayBeamRenderer {
 
     private static final double LIFE_TICKS = 6.0D;
     private static final double HOLD_TICKS = 2.0D;
+    private static final int MAX_ACTIVE_BEAMS = 256;
     private static final double[] COS8 = new double[8];
     private static final double[] SIN8 = new double[8];
 
@@ -48,7 +51,8 @@ public class RayBeamRenderer {
         long now = mc.world.getTotalWorldTime();
         for (MessageRayBeams.Segment s : message.getSegments()) {
             if (s.width <= 0.0F || s.start.distanceTo(s.end) < 0.02D) continue;
-            ACTIVE.add(new ActiveBeam(s, now));
+            if (ACTIVE.size() >= MAX_ACTIVE_BEAMS) ACTIVE.remove(0);
+            ACTIVE.add(new ActiveBeam(s, now, mc.world));
         }
         if (!registered && !ACTIVE.isEmpty()) {
             MinecraftForge.EVENT_BUS.register(INSTANCE);
@@ -81,12 +85,19 @@ public class RayBeamRenderer {
         double vy = rm.viewerPosY;
         double vz = rm.viewerPosZ;
 
-        GlStateManager.pushMatrix();
+        boolean prevCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        boolean prevLighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
+        boolean prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
+        boolean prevAlpha = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
+        boolean prevTexture = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
+        boolean prevDepthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+        int prevShadeModel = GL11.glGetInteger(GL11.GL_SHADE_MODEL);
+
         GlStateManager.disableTexture2D();
         GlStateManager.disableLighting();
         GlStateManager.disableCull();
         GlStateManager.disableAlpha();
-        GlStateManager.shadeModel(7425);
+        GlStateManager.shadeModel(GL11.GL_SMOOTH);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE,
                 GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
@@ -95,56 +106,53 @@ public class RayBeamRenderer {
 
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
-        buffer.begin(4, DefaultVertexFormats.POSITION_COLOR);
+        buffer.begin(GL11.GL_TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
 
         for (ActiveBeam beam : ACTIVE) {
             double age = now - beam.startTick;
-            float fade = age <= HOLD_TICKS ? 1.0F
-                    : (float) Math.max(0.0D, 1.0D - (age - HOLD_TICKS) / (LIFE_TICKS - HOLD_TICKS));
+            float u = age <= HOLD_TICKS ? 0.0F
+                    : (float) Math.min(1.0D, (age - HOLD_TICKS) / (LIFE_TICKS - HOLD_TICKS));
+            float fade = 1.0F - u * u * (3.0F - 2.0F * u);
             float width = beam.width * (0.55F + 0.45F * fade);
 
-            int n = beam.points.size();
-            Vec3d[] pts = new Vec3d[n];
-            for (int i = 0; i < n; i++) {
-                pts[i] = new Vec3d(beam.points.get(i).x - vx, beam.points.get(i).y - vy, beam.points.get(i).z - vz);
-            }
+            Vec3d p0 = new Vec3d(beam.start.x - vx, beam.start.y - vy, beam.start.z - vz);
+            Vec3d p1 = new Vec3d(beam.end.x - vx, beam.end.y - vy, beam.end.z - vz);
+            Vec3d axis = p1.subtract(p0);
+            if (axis.lengthSquared() < 1.0E-8D) continue;
+            axis = axis.normalize();
+            Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
+            Vec3d uVec = axis.crossProduct(upRef).normalize();
+            Vec3d vVec = axis.crossProduct(uVec).normalize();
 
-            for (int i = 0; i < n - 1; i++) {
-                Vec3d p0 = pts[i];
-                Vec3d p1 = pts[i + 1];
-                Vec3d axis = p1.subtract(p0);
-                if (axis.lengthSquared() < 1.0E-8D) continue;
-                axis = axis.normalize();
-                Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
-                Vec3d u = axis.crossProduct(upRef).normalize();
-                Vec3d v = axis.crossProduct(u).normalize();
-
-                emitTubeShell(buffer, p0, p1, u, v, width * 3.4F,
-                        1.0F, 0.38F, 0.06F, 0.10F * fade);
-                emitTubeShell(buffer, p0, p1, u, v, width * 1.7F,
-                        1.0F, 0.64F, 0.18F, 0.28F * fade);
-                emitTubeShell(buffer, p0, p1, u, v, width * 0.55F,
-                        1.0F, 0.95F, 0.82F, 0.55F * fade);
-            }
+            emitTubeShell(buffer, p0, p1, uVec, vVec, width * 3.4F,
+                    1.0F, 0.38F, 0.06F, 0.10F * fade);
+            emitTubeShell(buffer, p0, p1, uVec, vVec, width * 1.7F,
+                    1.0F, 0.64F, 0.18F, 0.28F * fade);
+            emitTubeShell(buffer, p0, p1, uVec, vVec, width * 0.55F,
+                    1.0F, 0.95F, 0.82F, 0.55F * fade);
         }
 
         tessellator.draw();
 
-        GlStateManager.depthMask(true);
-        GlStateManager.disableBlend();
-        GlStateManager.enableLighting();
-        GlStateManager.enableCull();
-        GlStateManager.enableAlpha();
-        GlStateManager.shadeModel(7424);
-        GlStateManager.enableTexture2D();
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        if (prevDepthMask) GlStateManager.depthMask(true);
+        else GlStateManager.depthMask(false);
+        if (prevBlend) GlStateManager.enableBlend();
+        else GlStateManager.disableBlend();
         GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                 GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        GlStateManager.alphaFunc(516, 0.1F);
+        if (prevLighting) GlStateManager.enableLighting();
+        else GlStateManager.disableLighting();
+        if (prevCull) GlStateManager.enableCull();
+        else GlStateManager.disableCull();
+        if (prevAlpha) GlStateManager.enableAlpha();
+        else GlStateManager.disableAlpha();
+        if (prevTexture) GlStateManager.enableTexture2D();
+        else GlStateManager.disableTexture2D();
+        GlStateManager.shadeModel(prevShadeModel);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,
                 OpenGlHelper.lastBrightnessX, OpenGlHelper.lastBrightnessY);
-        GlStateManager.popMatrix();
     }
 
     private static void emitTubeShell(BufferBuilder buffer, Vec3d p0, Vec3d p1, Vec3d u, Vec3d v,
@@ -182,18 +190,18 @@ public class RayBeamRenderer {
     }
 
     private static final class ActiveBeam {
-        final List<Vec3d> points;
+        final Vec3d start;
+        final Vec3d end;
         final float width;
         final long startTick;
-        final net.minecraft.world.World world;
+        final World world;
 
-        ActiveBeam(MessageRayBeams.Segment segment, long startTick) {
-            this.points = new ArrayList<>();
-            this.points.add(segment.start);
-            this.points.add(segment.end);
+        ActiveBeam(MessageRayBeams.Segment segment, long startTick, World world) {
+            this.start = segment.start;
+            this.end = segment.end;
             this.width = segment.width;
             this.startTick = startTick;
-            this.world = Minecraft.getMinecraft().world;
+            this.world = world;
         }
     }
 }

@@ -72,6 +72,7 @@ public class HeatRayGun extends TinkerToolCore {
     private static final int BASE_OVERHEAT_TICKS = 100;
     private static final int MIN_OVERHEAT_TICKS = 20;
     private static final double RAY_BOUNCE_OFFSET = 0.05D;
+    private static final float BEAM_WIDTH = 0.07F;
 
     public HeatRayGun() {
         super(PartMaterialType.handle(TinkerTools.toughToolRod),
@@ -421,9 +422,7 @@ public class HeatRayGun extends TinkerToolCore {
         Vec3d rayEnd = hitBlock != null ? hitBlock.hitVec : nominalEnd;
         AxisAlignedBB checkBox = new AxisAlignedBB(origin, rayEnd).grow(0.5D + extraRadius);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
-                e -> e != player && e != excludedTarget && e.isEntityAlive()
-                        && !(e instanceof EntityPlayer && (((EntityPlayer) e).isSpectator()
-                                || !player.canAttackPlayer((EntityPlayer) e))));
+                e -> isValidTarget(player, e, excludedTarget));
         List<EntityLivingBase> hitTargets = new ArrayList<>();
         List<Double> hitDistances = new ArrayList<>();
         List<Vec3d> hitPoints = new ArrayList<>();
@@ -449,8 +448,7 @@ public class HeatRayGun extends TinkerToolCore {
             TraitDiffraction.spawnWideBeamParticles(world, origin, beamEnd, extraRadius);
         }
         if (visuals != null) {
-            visuals.add(new MessageRayBeams.Segment(origin.add(dir.scale(0.5D)), beamEnd,
-                    0.07F + extraRadius * 0.6F));
+            visuals.add(new MessageRayBeams.Segment(origin.add(dir.scale(0.5D)), beamEnd, BEAM_WIDTH));
         }
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
         double currentAttack = attackAttr.getAttributeValue();
@@ -468,11 +466,13 @@ public class HeatRayGun extends TinkerToolCore {
             AttributeModifier damageMod = new AttributeModifier(DAMAGE_BONUS_UUID, "HeatRay damage bonus", modifierAmount, 0);
             attackAttr.removeModifier(damageMod);
             attackAttr.applyModifier(damageMod);
+            boolean attacked;
             try {
-                ToolHelper.attackEntity(stack, this, player, target);
+                attacked = ToolHelper.attackEntity(stack, this, player, target);
             } finally {
                 attackAttr.removeModifier(damageMod);
             }
+            if (!attacked) continue;
             target.setFire(4);
             world.playSound(null, target.posX, target.posY, target.posZ,
                     SoundEvents.ENTITY_PLAYER_HURT_ON_FIRE, SoundCategory.PLAYERS, 0.7F, 0.9F);
@@ -487,10 +487,7 @@ public class HeatRayGun extends TinkerToolCore {
             double maxLeapDistSq = TraitWildfire.LEAP_RANGE * TraitWildfire.LEAP_RANGE;
             List<EntityLivingBase> leapCandidates = world.getEntitiesWithinAABB(EntityLivingBase.class,
                     source.getEntityBoundingBox().grow(TraitWildfire.LEAP_RANGE),
-                    e -> e != player && e != source && e.isEntityAlive() && !hitTargets.contains(e)
-                            && !(e instanceof EntityPlayer && (((EntityPlayer) e).isSpectator()
-                                    || !player.canAttackPlayer((EntityPlayer) e)))
-                            && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == player));
+                    e -> e != source && !hitTargets.contains(e) && isValidTarget(player, e, source));
             EntityLivingBase leapTarget = null;
             double nearestSq = Double.MAX_VALUE;
             for (EntityLivingBase candidate : leapCandidates) {
@@ -511,6 +508,13 @@ public class HeatRayGun extends TinkerToolCore {
             }
         }
         return new RaySegmentResult(hitCount > 0 ? null : hitBlock, hitBlock == null && hitCount == 0);
+    }
+
+    private static boolean isValidTarget(EntityPlayer player, EntityLivingBase target, EntityLivingBase excluded) {
+        if (target == player || target == excluded || !target.isEntityAlive() || !target.canBeAttackedWithItem()) return false;
+        if (target instanceof EntityPlayer && (((EntityPlayer) target).isSpectator()
+                || !player.canAttackPlayer((EntityPlayer) target))) return false;
+        return !(target instanceof EntityTameable && ((EntityTameable) target).getOwner() == player);
     }
 
     private void spawnFailSmoke(World world, EntityPlayer player) {
