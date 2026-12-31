@@ -26,6 +26,7 @@ public class RayBeamRenderer {
 
     private static final double LIFE_TICKS = 6.0D;
     private static final double HOLD_TICKS = 2.0D;
+    private static final double MUZZLE_FADE_LENGTH = 2.5D;
     private static final int MAX_ACTIVE_BEAMS = 256;
     private static final double[] COS8 = new double[8];
     private static final double[] SIN8 = new double[8];
@@ -124,12 +125,12 @@ public class RayBeamRenderer {
             Vec3d uVec = axis.crossProduct(upRef).normalize();
             Vec3d vVec = axis.crossProduct(uVec).normalize();
 
-            emitTubeShell(buffer, p0, p1, uVec, vVec, width * 3.4F,
-                    1.0F, 0.38F, 0.06F, 0.10F * fade);
-            emitTubeShell(buffer, p0, p1, uVec, vVec, width * 1.7F,
-                    1.0F, 0.64F, 0.18F, 0.28F * fade);
-            emitTubeShell(buffer, p0, p1, uVec, vVec, width * 0.55F,
-                    1.0F, 0.95F, 0.82F, 0.55F * fade);
+            emitBeamShell(buffer, p0, p1, uVec, vVec, width * 3.4F,
+                    1.0F, 0.38F, 0.06F, 0.10F * fade, beam.muzzleFade);
+            emitBeamShell(buffer, p0, p1, uVec, vVec, width * 1.7F,
+                    1.0F, 0.64F, 0.18F, 0.28F * fade, beam.muzzleFade);
+            emitBeamShell(buffer, p0, p1, uVec, vVec, width * 0.55F,
+                    1.0F, 0.95F, 0.82F, 0.55F * fade, beam.muzzleFade);
         }
 
         tessellator.draw();
@@ -155,8 +156,24 @@ public class RayBeamRenderer {
                 OpenGlHelper.lastBrightnessX, OpenGlHelper.lastBrightnessY);
     }
 
+    private static void emitBeamShell(BufferBuilder buffer, Vec3d p0, Vec3d p1, Vec3d u, Vec3d v,
+                                      float radius, float r, float g, float b, float alpha, boolean muzzleFade) {
+        if (!muzzleFade) {
+            emitTubeShell(buffer, p0, p1, u, v, radius, r, g, b, alpha, alpha);
+            return;
+        }
+        Vec3d delta = p1.subtract(p0);
+        double length = delta.length();
+        double t = length > 1.0E-4D ? Math.min(1.0D, MUZZLE_FADE_LENGTH / length) : 1.0D;
+        Vec3d mid = p0.add(delta.scale(t));
+        emitTubeShell(buffer, p0, mid, u, v, radius, r, g, b, 0.0F, alpha);
+        if (t < 1.0D) {
+            emitTubeShell(buffer, mid, p1, u, v, radius, r, g, b, alpha, alpha);
+        }
+    }
+
     private static void emitTubeShell(BufferBuilder buffer, Vec3d p0, Vec3d p1, Vec3d u, Vec3d v,
-                                      float radius, float r, float g, float b, float alpha) {
+                                      float radius, float r, float g, float b, float alphaStart, float alphaEnd) {
         for (int k = 0; k < 8; k++) {
             int kn = (k + 1) & 7;
             double c0x = u.x * COS8[k] + v.x * SIN8[k];
@@ -171,13 +188,13 @@ public class RayBeamRenderer {
             double bx0 = p1.x + c0x * radius, by0 = p1.y + c0y * radius, bz0 = p1.z + c0z * radius;
             double bx1 = p1.x + c1x * radius, by1 = p1.y + c1y * radius, bz1 = p1.z + c1z * radius;
 
-            buffer.pos(ax0, ay0, az0).color(r, g, b, alpha).endVertex();
-            buffer.pos(ax1, ay1, az1).color(r, g, b, alpha).endVertex();
-            buffer.pos(bx1, by1, bz1).color(r, g, b, alpha).endVertex();
+            buffer.pos(ax0, ay0, az0).color(r, g, b, alphaStart).endVertex();
+            buffer.pos(ax1, ay1, az1).color(r, g, b, alphaStart).endVertex();
+            buffer.pos(bx1, by1, bz1).color(r, g, b, alphaEnd).endVertex();
 
-            buffer.pos(ax0, ay0, az0).color(r, g, b, alpha).endVertex();
-            buffer.pos(bx1, by1, bz1).color(r, g, b, alpha).endVertex();
-            buffer.pos(bx0, by0, bz0).color(r, g, b, alpha).endVertex();
+            buffer.pos(ax0, ay0, az0).color(r, g, b, alphaStart).endVertex();
+            buffer.pos(bx1, by1, bz1).color(r, g, b, alphaEnd).endVertex();
+            buffer.pos(bx0, by0, bz0).color(r, g, b, alphaEnd).endVertex();
         }
     }
 
@@ -193,6 +210,7 @@ public class RayBeamRenderer {
         final Vec3d start;
         final Vec3d end;
         final float width;
+        final boolean muzzleFade;
         final long startTick;
         final World world;
 
@@ -200,6 +218,7 @@ public class RayBeamRenderer {
             this.start = segment.start;
             this.end = segment.end;
             this.width = segment.width;
+            this.muzzleFade = segment.muzzleFade;
             this.startTick = startTick;
             this.world = world;
         }

@@ -376,13 +376,13 @@ public class HeatRayGun extends TinkerToolCore {
                     double segLen = segDelta.length();
                     if (segLen < 0.01D) break;
                     RaySegmentResult result = fireRaySegment(world, player, stack, segStart, segDelta.scale(1.0D / segLen),
-                            baseDamage * TraitConverge.CONVERGE_RAY_DAMAGE, power, heatTraits, null, beamRadius, segLen, beamSegments);
+                            baseDamage * TraitConverge.CONVERGE_RAY_DAMAGE, power, heatTraits, null, beamRadius, segLen, beamSegments, segIndex == 0);
                     if (!result.reachedEnd) break;
                 }
             }
         } else {
             for (int bounce = 0; ; bounce++) {
-                RaySegmentResult result = fireRaySegment(world, player, stack, origin, dir, baseDamage, power, heatTraits, null, beamRadius, 0.0D, beamSegments);
+                RaySegmentResult result = fireRaySegment(world, player, stack, origin, dir, baseDamage, power, heatTraits, null, beamRadius, 0.0D, beamSegments, bounce == 0);
                 RayTraceResult hitBlock = result.blockHit;
                 if (bounce >= bounceCount || hitBlock == null || hitBlock.typeOfHit != RayTraceResult.Type.BLOCK) break;
                 Vec3d normal = new Vec3d(hitBlock.sideHit.getDirectionVec());
@@ -396,7 +396,7 @@ public class HeatRayGun extends TinkerToolCore {
             double sin = Math.sin(side * TraitScatter.SCATTER_RAY_ANGLE);
             Vec3d spreadDir = new Vec3d(dir.x * cos - dir.z * sin, dir.y, dir.x * sin + dir.z * cos).normalize();
             fireRaySegment(world, player, stack, origin, spreadDir, baseDamage, power,
-                    Collections.emptyList(), null, 0.0F, 0.0D, beamSegments);
+                    Collections.emptyList(), null, 0.0F, 0.0D, beamSegments, true);
         }
         RayBeamNetwork.sendWorldBeams(beamSegments, world, player.getPositionEyes(1.0F));
     }
@@ -415,7 +415,7 @@ public class HeatRayGun extends TinkerToolCore {
                                             Vec3d origin, Vec3d dir, float baseDamage, float power,
                                             List<IHeatRayTrait> heatTraits, EntityLivingBase excludedTarget,
                                             float extraRadius, double maxLength,
-                                            List<MessageRayBeams.Segment> visuals) {
+                                            List<MessageRayBeams.Segment> visuals, boolean muzzleFade) {
         double limit = maxLength > 0.0D ? Math.min(maxLength, MAX_RANGE) : MAX_RANGE;
         Vec3d nominalEnd = origin.add(dir.scale(limit));
         RayTraceResult hitBlock = world.rayTraceBlocks(origin, nominalEnd, false, true, false);
@@ -448,7 +448,7 @@ public class HeatRayGun extends TinkerToolCore {
             TraitDiffraction.spawnWideBeamParticles(world, origin, beamEnd, extraRadius);
         }
         if (visuals != null) {
-            visuals.add(new MessageRayBeams.Segment(origin.add(dir.scale(0.5D)), beamEnd, BEAM_WIDTH));
+            visuals.add(new MessageRayBeams.Segment(origin.add(dir.scale(0.5D)), beamEnd, BEAM_WIDTH, muzzleFade));
         }
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
         double currentAttack = attackAttr.getAttributeValue();
@@ -503,7 +503,7 @@ public class HeatRayGun extends TinkerToolCore {
                         .subtract(leapOrigin).normalize();
                 if (leapDir.lengthSquared() > 1.0E-4D) {
                     fireRaySegment(world, player, stack, leapOrigin, leapDir,
-                            baseDamage * TraitWildfire.LEAP_DAMAGE, power, Collections.emptyList(), source, 0.0F, 0.0D, visuals);
+                            baseDamage * TraitWildfire.LEAP_DAMAGE, power, Collections.emptyList(), source, 0.0F, 0.0D, visuals, false);
                 }
             }
         }

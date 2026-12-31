@@ -6,6 +6,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ## [0.7.42] - Unreleased
 
 ### Changed
+- Heat ray beams now brighten smoothly over a short distance from the muzzle instead of starting at full brightness, reducing first-person crosshair glare without dimming reflected or linked segments.
 - Diffraction now expands only the hit area without widening the rendered beam.
 - Shortened the maximum fuel capacity label in material stats, and simplified the Steady trait description.
 
