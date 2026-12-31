@@ -13,6 +13,8 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ### Fixed
 - Heat rays no longer set targets on fire or play hit sounds when their attack is blocked, and main beams now ignore tamed animals owned by the shooter and entities that cannot be attacked with items.
 - Guide book pages now accurately describe pistol sword reload materials and modifier scaling, with clearer chain blade sweep instructions.
+- Overheated heat ray guns now display full heat and remaining cooldown time on tooltips instead of zero heat, stat percentages match part stat pages without rounding errors, and capacity and rapid modifier tooltips match their actual effects.
+- Boomerang split targeting and bounce auto-targeting now ignore armor stands and entities that cannot be attacked with items, and only auto-target players allowed by spectator and PvP rules.
 
 ## [0.7.41] - 2026-12-31
 

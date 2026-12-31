@@ -3,6 +3,7 @@ package com.npstra.tinkersgadgets.compat.tconstruct.entity;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
@@ -214,8 +215,7 @@ public class EntityBoomerang extends EntityProjectileBase {
                 posX - SPLIT_SEARCH_RADIUS, posY - SPLIT_SEARCH_RADIUS, posZ - SPLIT_SEARCH_RADIUS,
                 posX + SPLIT_SEARCH_RADIUS, posY + SPLIT_SEARCH_RADIUS, posZ + SPLIT_SEARCH_RADIUS);
         List<EntityLivingBase> candidates = world.getEntitiesWithinAABB(EntityLivingBase.class, searchBox,
-                e -> e != target && e != shooter && e.isEntityAlive()
-                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == shooter));
+                e -> isValidAutoTarget(e, target));
 
         EntityLivingBase rightTarget = null;
         EntityLivingBase leftTarget = null;
@@ -491,12 +491,30 @@ public class EntityBoomerang extends EntityProjectileBase {
         stuckTicks = 0;
     }
 
+    private boolean isValidAutoTarget(EntityLivingBase candidate, Entity excluded) {
+        if (candidate == null || candidate == excluded || candidate == shootingEntity
+                || !candidate.isEntityAlive() || !candidate.canBeAttackedWithItem()
+                || candidate instanceof EntityArmorStand) {
+            return false;
+        }
+        if (candidate instanceof EntityTameable && ((EntityTameable) candidate).getOwner() == shootingEntity) {
+            return false;
+        }
+        if (candidate instanceof EntityPlayer && shootingEntity instanceof EntityPlayer) {
+            EntityPlayer targetPlayer = (EntityPlayer) candidate;
+            EntityPlayer shooterPlayer = (EntityPlayer) shootingEntity;
+            if (targetPlayer.isSpectator() || !shooterPlayer.canAttackPlayer(targetPlayer)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public EntityLivingBase findNextBounceTarget(Entity currentHit) {
         AxisAlignedBB searchBox = new AxisAlignedBB(posX - BOUNCE_SEARCH_RADIUS, posY - BOUNCE_SEARCH_HEIGHT, posZ - BOUNCE_SEARCH_RADIUS,
                 posX + BOUNCE_SEARCH_RADIUS, posY + BOUNCE_SEARCH_HEIGHT, posZ + BOUNCE_SEARCH_RADIUS);
         List<EntityLivingBase> candidates = world.getEntitiesWithinAABB(EntityLivingBase.class, searchBox,
-                e -> e != shootingEntity && e.isEntityAlive() && e != currentHit &&
-                        !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == shootingEntity));
+                e -> isValidAutoTarget(e, currentHit));
         if (candidates.isEmpty()) return null;
 
         EntityLivingBase fresh = null;

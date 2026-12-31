@@ -102,45 +102,56 @@ public class HeatRayGun extends TinkerToolCore {
         float power = toolTag.hasKey(KEY_POWER_MULTIPLIER) ? toolTag.getFloat(KEY_POWER_MULTIPLIER) : 1.0f;
         int chargeTicks = getChargeTicks(stack);
 
-        int effPercent = (int)(efficiency * 100);
-        String effColor = effPercent >= 100 ? TextFormatting.GREEN.toString() : TextFormatting.RED.toString();
-        info.add(Util.translateFormatted("stat.fuel_tank.efficiency.name", effColor + effPercent + "%" + TextFormatting.RESET));
-        int powPercent = (int)(power * 100);
-        String powColor = powPercent >= 100 ? TextFormatting.GREEN.toString() : TextFormatting.RED.toString();
-        info.add(Util.translateFormatted("stat.heat_ray_emitter.power.name", powColor + powPercent + "%" + TextFormatting.RESET));
-        float chargeTimeSec = chargeTicks / 20.0f;
-        int chargeRatio = (int)((1.5f / chargeTimeSec) * 100);
-        String chargeColor = chargeRatio >= 100 ? TextFormatting.GREEN.toString() : TextFormatting.RED.toString();
-        info.add(Util.translateFormatted("stat.heat_ray_emitter.charge_time.name", chargeColor + chargeRatio + "%" + TextFormatting.RESET));
+        int effPercent = Math.round((efficiency - 1.0f) * 100.0f);
+        info.add(Util.translateFormatted("stat.fuel_tank.efficiency.name", formatPercentBonus(effPercent) + TextFormatting.RESET));
+        int powPercent = Math.round((power - 1.0f) * 100.0f);
+        info.add(Util.translateFormatted("stat.heat_ray_emitter.power.name", formatPercentBonus(powPercent) + TextFormatting.RESET));
+        float chargeTimeSec = Math.max(1, chargeTicks) / 20.0f;
+        int chargePercent = Math.round((1.5f / chargeTimeSec - 1.0f) * 100.0f);
+        info.add(Util.translateFormatted("stat.heat_ray_emitter.charge_time.name", formatPercentBonus(chargePercent) + TextFormatting.RESET));
 
         if (detailed) {
-            addFuelHeatInfo(info, itemTag, maxFuel, threshold);
+            addFuelHeatInfo(info, null, itemTag, maxFuel, threshold);
         }
         return info;
+    }
+
+    private static String formatPercentBonus(int percent) {
+        if (percent > 0) return TextFormatting.GREEN + "+" + percent + "%";
+        if (percent < 0) return TextFormatting.RED + String.valueOf(percent) + "%";
+        return TextFormatting.GRAY + "+0%";
     }
 
     @Override
     public void addInformation(ItemStack stack, World worldIn, List<String> tooltip, net.minecraft.client.util.ITooltipFlag flagIn) {
         super.addInformation(stack, worldIn, tooltip, flagIn);
-        if (flagIn.isAdvanced()) return;
         NBTTagCompound toolTag = TagUtil.getToolTag(stack);
         if (toolTag == null) return;
         NBTTagCompound itemTag = stack.getTagCompound();
         if (itemTag == null) itemTag = new NBTTagCompound();
         int maxFuel = toolTag.hasKey(KEY_MAX_FUEL) ? toolTag.getInteger(KEY_MAX_FUEL) : 10000;
         int threshold = toolTag.hasKey(KEY_HEAT_CAPACITY) ? toolTag.getInteger(KEY_HEAT_CAPACITY) : 10;
-        addFuelHeatInfo(tooltip, itemTag, maxFuel, threshold);
+        addFuelHeatInfo(tooltip, worldIn, itemTag, maxFuel, threshold);
     }
 
-    private void addFuelHeatInfo(List<String> lines, NBTTagCompound itemTag, int maxFuel, int threshold) {
-        int fuel = itemTag.hasKey(KEY_ITEM_FUEL) ? itemTag.getInteger(KEY_ITEM_FUEL) : 0;
+    private void addFuelHeatInfo(List<String> lines, World world, NBTTagCompound itemTag, int maxFuel, int threshold) {
+        int fuel = Math.max(0, itemTag.hasKey(KEY_ITEM_FUEL) ? itemTag.getInteger(KEY_ITEM_FUEL) : 0);
         int shots = itemTag.hasKey(KEY_SHOT_COUNT) ? itemTag.getInteger(KEY_SHOT_COUNT) : 0;
+        long now = world != null ? world.getTotalWorldTime() : -1L;
+        long remaining = itemTag.getLong(KEY_OVERHEAT_END) - now;
+        boolean overheating = now >= 0L && remaining > 0L && remaining <= 200L;
+        TextFormatting heatColor = overheating ? TextFormatting.RED : TextFormatting.GOLD;
+        int shownShots = overheating ? threshold : shots;
         lines.add(Util.translateFormatted("stat.heat_ray_gun.fuel",
                 TextFormatting.GOLD + String.valueOf(fuel) + TextFormatting.RESET,
                 TextFormatting.GOLD + String.valueOf(maxFuel) + TextFormatting.RESET));
         lines.add(Util.translateFormatted("stat.heat_ray_gun.heat",
-                TextFormatting.GOLD + String.valueOf(shots) + TextFormatting.RESET,
+                heatColor + String.valueOf(shownShots) + TextFormatting.RESET,
                 TextFormatting.GOLD + String.valueOf(threshold) + TextFormatting.RESET));
+        if (overheating) {
+            lines.add(Util.translateFormatted("stat.heat_ray_gun.overheated",
+                    TextFormatting.RED + String.valueOf((remaining + 19L) / 20L) + TextFormatting.RESET));
+        }
     }
 
     @Override

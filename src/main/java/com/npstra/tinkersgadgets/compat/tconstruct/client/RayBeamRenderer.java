@@ -107,53 +107,55 @@ public class RayBeamRenderer {
 
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
-        buffer.begin(GL11.GL_TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
+        try {
+            buffer.begin(GL11.GL_TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
 
-        for (ActiveBeam beam : ACTIVE) {
-            double age = now - beam.startTick;
-            float u = age <= HOLD_TICKS ? 0.0F
-                    : (float) Math.min(1.0D, (age - HOLD_TICKS) / (LIFE_TICKS - HOLD_TICKS));
-            float fade = 1.0F - u * u * (3.0F - 2.0F * u);
-            float width = beam.width * (0.55F + 0.45F * fade);
+            for (ActiveBeam beam : ACTIVE) {
+                double age = now - beam.startTick;
+                float u = age <= HOLD_TICKS ? 0.0F
+                        : (float) Math.min(1.0D, (age - HOLD_TICKS) / (LIFE_TICKS - HOLD_TICKS));
+                float fade = 1.0F - u * u * (3.0F - 2.0F * u);
+                float width = beam.width * (0.55F + 0.45F * fade);
 
-            Vec3d p0 = new Vec3d(beam.start.x - vx, beam.start.y - vy, beam.start.z - vz);
-            Vec3d p1 = new Vec3d(beam.end.x - vx, beam.end.y - vy, beam.end.z - vz);
-            Vec3d axis = p1.subtract(p0);
-            if (axis.lengthSquared() < 1.0E-8D) continue;
-            axis = axis.normalize();
-            Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
-            Vec3d uVec = axis.crossProduct(upRef).normalize();
-            Vec3d vVec = axis.crossProduct(uVec).normalize();
+                Vec3d p0 = new Vec3d(beam.start.x - vx, beam.start.y - vy, beam.start.z - vz);
+                Vec3d p1 = new Vec3d(beam.end.x - vx, beam.end.y - vy, beam.end.z - vz);
+                Vec3d axis = p1.subtract(p0);
+                if (axis.lengthSquared() < 1.0E-8D) continue;
+                axis = axis.normalize();
+                Vec3d upRef = Math.abs(axis.y) > 0.95D ? new Vec3d(1.0D, 0.0D, 0.0D) : new Vec3d(0.0D, 1.0D, 0.0D);
+                Vec3d uVec = axis.crossProduct(upRef).normalize();
+                Vec3d vVec = axis.crossProduct(uVec).normalize();
 
-            emitBeamShell(buffer, p0, p1, uVec, vVec, width * 3.4F,
-                    1.0F, 0.38F, 0.06F, 0.10F * fade, beam.muzzleFade);
-            emitBeamShell(buffer, p0, p1, uVec, vVec, width * 1.7F,
-                    1.0F, 0.64F, 0.18F, 0.28F * fade, beam.muzzleFade);
-            emitBeamShell(buffer, p0, p1, uVec, vVec, width * 0.55F,
-                    1.0F, 0.95F, 0.82F, 0.55F * fade, beam.muzzleFade);
+                emitBeamShell(buffer, p0, p1, uVec, vVec, width * 3.4F,
+                        1.0F, 0.38F, 0.06F, 0.10F * fade, beam.muzzleFade);
+                emitBeamShell(buffer, p0, p1, uVec, vVec, width * 1.7F,
+                        1.0F, 0.64F, 0.18F, 0.28F * fade, beam.muzzleFade);
+                emitBeamShell(buffer, p0, p1, uVec, vVec, width * 0.55F,
+                        1.0F, 0.95F, 0.82F, 0.55F * fade, beam.muzzleFade);
+            }
+
+            tessellator.draw();
+        } finally {
+            if (prevDepthMask) GlStateManager.depthMask(true);
+            else GlStateManager.depthMask(false);
+            if (prevBlend) GlStateManager.enableBlend();
+            else GlStateManager.disableBlend();
+            GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
+                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                    GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+            if (prevLighting) GlStateManager.enableLighting();
+            else GlStateManager.disableLighting();
+            if (prevCull) GlStateManager.enableCull();
+            else GlStateManager.disableCull();
+            if (prevAlpha) GlStateManager.enableAlpha();
+            else GlStateManager.disableAlpha();
+            if (prevTexture) GlStateManager.enableTexture2D();
+            else GlStateManager.disableTexture2D();
+            GlStateManager.shadeModel(prevShadeModel);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,
+                    OpenGlHelper.lastBrightnessX, OpenGlHelper.lastBrightnessY);
         }
-
-        tessellator.draw();
-
-        if (prevDepthMask) GlStateManager.depthMask(true);
-        else GlStateManager.depthMask(false);
-        if (prevBlend) GlStateManager.enableBlend();
-        else GlStateManager.disableBlend();
-        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        if (prevLighting) GlStateManager.enableLighting();
-        else GlStateManager.disableLighting();
-        if (prevCull) GlStateManager.enableCull();
-        else GlStateManager.disableCull();
-        if (prevAlpha) GlStateManager.enableAlpha();
-        else GlStateManager.disableAlpha();
-        if (prevTexture) GlStateManager.enableTexture2D();
-        else GlStateManager.disableTexture2D();
-        GlStateManager.shadeModel(prevShadeModel);
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,
-                OpenGlHelper.lastBrightnessX, OpenGlHelper.lastBrightnessY);
     }
 
     private static void emitBeamShell(BufferBuilder buffer, Vec3d p0, Vec3d p1, Vec3d u, Vec3d v,
