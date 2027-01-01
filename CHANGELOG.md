@@ -3,7 +3,12 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.42] - Unreleased
+## [0.7.43] - Unreleased
+
+### Changed
+- Heat ray beams now render through the vanilla particle pipeline instead of a world-last overlay hook, keeping the same shape, colors and timing while remaining visible with OptiFine shader packs enabled.
+
+## [0.7.42] - 2026-12-31
 
 ### Changed
 - Heat ray beams now brighten smoothly over a short distance from the muzzle instead of starting at full brightness, reducing first-person crosshair glare without dimming reflected or linked segments.

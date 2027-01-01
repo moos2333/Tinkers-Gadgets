@@ -49,6 +49,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void registerRenderers() {
+        RayBeamRenderer.init();
         RenderingRegistry.registerEntityRenderingHandler(EntityBoomerang.class, RenderBoomerang::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityBoomerangShard.class, RenderBoomerangShard::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityThrowingKnife.class, RenderThrowingKnife::new);
