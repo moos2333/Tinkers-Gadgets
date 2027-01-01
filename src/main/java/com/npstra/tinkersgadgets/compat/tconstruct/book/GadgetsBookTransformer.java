@@ -48,7 +48,7 @@ public class GadgetsBookTransformer extends BookTransformer {
     private static final String PKG = "com.npstra.tinkersgadgets.compat.tconstruct";
     private static final int DETAIL_LINES_PER_PAGE = 15;
     private static final int DETAIL_MAX_LINE_WIDTH = 158;
-    private static final int OVERVIEW_MAX_LINE_WIDTH = 156;
+    private static final int OVERVIEW_MAX_LINE_WIDTH = 164;
     private static final String NO_LINE_START_CHARS = "，。、；：？！）》”’」』】+,.;:!?)]}";
 
     private static final String LINE_BREAK = "\\\\n|\\r?\\n";
