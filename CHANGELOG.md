@@ -6,6 +6,8 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 ## [0.7.44] - Unreleased
 
 ### Changed
+- Heat ray beams now originate from the held gun position toward the crosshair target point instead of the shooter's eyes, keeping aim aligned while clearing the crosshair line in first person and third person.
+- Shortened heat ray muzzle fade and removed segment start offsets so beams and bounce segments connect cleanly from their origins.
 - Rewrote tool descriptions in the Tool Station and guide book to accurately explain charge and release rules, reload behavior, sweep costs, and melee ammo gathering with consistent input terms.
 
 ### Fixed

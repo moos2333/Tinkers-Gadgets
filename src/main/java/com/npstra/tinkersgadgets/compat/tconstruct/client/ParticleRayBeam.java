@@ -24,7 +24,7 @@ public class ParticleRayBeam extends Particle {
 
     private static final double LIFE_TICKS = 6.0D;
     private static final double HOLD_TICKS = 2.0D;
-    private static final double MUZZLE_FADE_LENGTH = 2.5D;
+    private static final double MUZZLE_FADE_LENGTH = 0.8D;
     private static final double[] COS8 = new double[8];
     private static final double[] SIN8 = new double[8];
 

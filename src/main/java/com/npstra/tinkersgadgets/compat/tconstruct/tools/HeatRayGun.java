@@ -26,6 +26,7 @@ import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -72,6 +73,9 @@ public class HeatRayGun extends TinkerToolCore {
     private static final int BASE_OVERHEAT_TICKS = 100;
     private static final int MIN_OVERHEAT_TICKS = 20;
     private static final double RAY_BOUNCE_OFFSET = 0.05D;
+    private static final double MUZZLE_SIDE_OFFSET = 0.28D;
+    private static final double MUZZLE_DOWN_OFFSET = 0.34D;
+    private static final double MUZZLE_FORWARD_OFFSET = 0.65D;
     private static final float BEAM_WIDTH = 0.07F;
 
     public HeatRayGun() {
@@ -369,10 +373,15 @@ public class HeatRayGun extends TinkerToolCore {
         convergeCount = Math.min(convergeCount, MAX_RAY_CONVERGE);
 
         List<MessageRayBeams.Segment> beamSegments = new ArrayList<>();
-        Vec3d origin = player.getPositionEyes(1.0F);
-        Vec3d dir = player.getLookVec();
+        Vec3d eyeOrigin = player.getPositionEyes(1.0F);
+        Vec3d lookDir = player.getLookVec().normalize();
+        Vec3d muzzlePos = getMuzzlePos(player);
+        Vec3d aimPoint = findAimPoint(world, player, eyeOrigin, lookDir, beamRadius);
+        Vec3d toAim = aimPoint.subtract(muzzlePos);
+        Vec3d muzzleDir = toAim.lengthSquared() > 1.0E-4D && toAim.dotProduct(lookDir) > 0.0D
+                ? toAim.normalize() : lookDir;
         if (convergeCount > 0) {
-            Vec3d forward = dir.normalize();
+            Vec3d forward = muzzleDir;
             Vec3d right = forward.crossProduct(new Vec3d(0.0D, 1.0D, 0.0D));
             right = right.lengthSquared() < 1.0E-4D ? new Vec3d(1.0D, 0.0D, 0.0D) : right.normalize();
             for (int i = 0; i < convergeCount; i++) {
@@ -381,8 +390,8 @@ public class HeatRayGun extends TinkerToolCore {
                     double t0 = segIndex * TraitConverge.WAVE_STEP;
                     if (t0 >= MAX_RANGE) break;
                     double t1 = Math.min(MAX_RANGE, t0 + TraitConverge.WAVE_STEP);
-                    Vec3d segStart = TraitConverge.getWavePoint(origin, forward, right, sideSign, t0);
-                    Vec3d segEnd = TraitConverge.getWavePoint(origin, forward, right, sideSign, t1);
+                    Vec3d segStart = TraitConverge.getWavePoint(muzzlePos, forward, right, sideSign, t0);
+                    Vec3d segEnd = TraitConverge.getWavePoint(muzzlePos, forward, right, sideSign, t1);
                     Vec3d segDelta = segEnd.subtract(segStart);
                     double segLen = segDelta.length();
                     if (segLen < 0.01D) break;
@@ -392,8 +401,8 @@ public class HeatRayGun extends TinkerToolCore {
                 }
             }
         } else {
-            Vec3d segOrigin = origin;
-            Vec3d segDir = dir;
+            Vec3d segOrigin = muzzlePos;
+            Vec3d segDir = muzzleDir;
             for (int bounce = 0; ; bounce++) {
                 RaySegmentResult result = fireRaySegment(world, player, stack, segOrigin, segDir, baseDamage, power, heatTraits, null, beamRadius, 0.0D, beamSegments, bounce == 0);
                 RayTraceResult hitBlock = result.blockHit;
@@ -407,11 +416,47 @@ public class HeatRayGun extends TinkerToolCore {
             int side = (i % 2 == 0) ? 1 : -1;
             double cos = Math.cos(side * TraitScatter.SCATTER_RAY_ANGLE);
             double sin = Math.sin(side * TraitScatter.SCATTER_RAY_ANGLE);
-            Vec3d spreadDir = new Vec3d(dir.x * cos - dir.z * sin, dir.y, dir.x * sin + dir.z * cos).normalize();
-            fireRaySegment(world, player, stack, origin, spreadDir, baseDamage, power,
+            Vec3d spreadDir = new Vec3d(muzzleDir.x * cos - muzzleDir.z * sin, muzzleDir.y, muzzleDir.x * sin + muzzleDir.z * cos).normalize();
+            fireRaySegment(world, player, stack, muzzlePos, spreadDir, baseDamage, power,
                     Collections.emptyList(), null, 0.0F, 0.0D, beamSegments, true);
         }
-        RayBeamNetwork.sendWorldBeams(beamSegments, world, player.getPositionEyes(1.0F));
+        RayBeamNetwork.sendWorldBeams(beamSegments, world, muzzlePos);
+    }
+
+    private static Vec3d getMuzzlePos(EntityPlayer player) {
+        Vec3d forward = player.getLookVec().normalize();
+        double yawRad = Math.toRadians(player.rotationYaw);
+        Vec3d right = new Vec3d(-Math.cos(yawRad), 0.0D, -Math.sin(yawRad));
+        Vec3d up = right.crossProduct(forward).normalize();
+        EnumHand hand = player.getActiveHand();
+        EnumHandSide side = hand == EnumHand.OFF_HAND ? player.getPrimaryHand().opposite() : player.getPrimaryHand();
+        double sideSign = side == EnumHandSide.RIGHT ? 1.0D : -1.0D;
+        return player.getPositionEyes(1.0F)
+                .add(right.scale(MUZZLE_SIDE_OFFSET * sideSign))
+                .subtract(up.scale(MUZZLE_DOWN_OFFSET))
+                .add(forward.scale(MUZZLE_FORWARD_OFFSET));
+    }
+
+    private static Vec3d findAimPoint(World world, EntityPlayer player, Vec3d origin, Vec3d dir, float beamRadius) {
+        Vec3d nominalEnd = origin.add(dir.scale(MAX_RANGE));
+        RayTraceResult hitBlock = world.rayTraceBlocks(origin, nominalEnd, false, true, false);
+        Vec3d rayEnd = hitBlock != null ? hitBlock.hitVec : nominalEnd;
+        AxisAlignedBB checkBox = new AxisAlignedBB(origin, rayEnd).grow(0.5D + beamRadius);
+        List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
+                e -> isValidTarget(player, e, null));
+        Vec3d aimPoint = rayEnd;
+        double closestSq = origin.squareDistanceTo(rayEnd);
+        for (EntityLivingBase target : targets) {
+            AxisAlignedBB entityBox = target.getEntityBoundingBox().grow(0.3D + beamRadius);
+            RayTraceResult entityHit = entityBox.calculateIntercept(origin, rayEnd);
+            if (entityHit == null) continue;
+            double distSq = origin.squareDistanceTo(entityHit.hitVec);
+            if (distSq < closestSq) {
+                closestSq = distSq;
+                aimPoint = target.getPositionVector().add(0.0D, target.height * 0.5D, 0.0D);
+            }
+        }
+        return aimPoint;
     }
 
     private static final class RaySegmentResult {
@@ -461,7 +506,7 @@ public class HeatRayGun extends TinkerToolCore {
             TraitDiffraction.spawnWideBeamParticles(world, origin, beamEnd, extraRadius);
         }
         if (visuals != null) {
-            visuals.add(new MessageRayBeams.Segment(origin.add(dir.scale(0.5D)), beamEnd, BEAM_WIDTH, muzzleFade));
+            visuals.add(new MessageRayBeams.Segment(origin, beamEnd, BEAM_WIDTH, muzzleFade));
         }
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
         double currentAttack = attackAttr.getAttributeValue();
@@ -533,7 +578,7 @@ public class HeatRayGun extends TinkerToolCore {
     private void spawnFailSmoke(World world, EntityPlayer player) {
         if (!(world instanceof WorldServer)) return;
         WorldServer server = (WorldServer) world;
-        Vec3d muzzlePos = player.getPositionEyes(1.0F).add(player.getLookVec().scale(1.5));
+        Vec3d muzzlePos = getMuzzlePos(player);
         server.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, false,
                 muzzlePos.x, muzzlePos.y, muzzlePos.z, 4,
                 0.25D, 0.25D, 0.25D, 0.02D);
