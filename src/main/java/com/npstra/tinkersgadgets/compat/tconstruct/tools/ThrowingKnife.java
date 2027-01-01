@@ -84,7 +84,9 @@ public class ThrowingKnife extends ProjectileCore {
             int useTime = this.getMaxItemUseDuration(stack) - count;
             int required = getChargeTime(stack, entityPlayer.isSneaking());
             if (useTime >= required) {
+                EnumHand activeHand = entityPlayer.getActiveHand();
                 entityPlayer.stopActiveHand();
+                entityPlayer.setActiveHand(activeHand);
             }
         }
     }

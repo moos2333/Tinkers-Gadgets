@@ -196,7 +196,9 @@ public class HeatRayGun extends TinkerToolCore {
                 int useTime = this.getMaxItemUseDuration(stack) - count;
                 int chargeTicks = getChargeTicks(stack);
                 if (useTime >= chargeTicks) {
+                    EnumHand activeHand = entityPlayer.getActiveHand();
                     entityPlayer.stopActiveHand();
+                    entityPlayer.setActiveHand(activeHand);
                 }
             }
         }
