@@ -73,9 +73,9 @@ public class HeatRayGun extends TinkerToolCore {
     private static final int BASE_OVERHEAT_TICKS = 100;
     private static final int MIN_OVERHEAT_TICKS = 20;
     private static final double RAY_BOUNCE_OFFSET = 0.05D;
-    private static final double MUZZLE_SIDE_OFFSET = 0.28D;
-    private static final double MUZZLE_DOWN_OFFSET = 0.34D;
-    private static final double MUZZLE_FORWARD_OFFSET = 0.65D;
+    private static final double MUZZLE_SIDE_OFFSET = 0.42D;
+    private static final double MUZZLE_DOWN_OFFSET = 0.06D;
+    private static final double MUZZLE_FORWARD_OFFSET = 0.72D;
     private static final float BEAM_WIDTH = 0.07F;
 
     public HeatRayGun() {
