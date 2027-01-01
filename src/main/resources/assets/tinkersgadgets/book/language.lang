@@ -8,29 +8,21 @@ materials=Materials
 modifier.effect=Effects:
 tool.properties=Parts:
 
-// Part labels used by the material chapter
-materials.connector=Clasp
-materials.grip=Grip
-materials.fuel_tank=Fuel Tank
-materials.heat_ray_emitter=Heat Ray Emitter
-materials.chain=Chain Link
-materials.gun_barrel=Gun Barrel
-
 // Tool pages
-tools.boomerang.text=A throwing weapon that fetches itself.\nCharge and release to throw. The Clasp decides its flight plan: glass seeks out enemies, chorus pierces through, shulker shell gathers drops, redstone works blocks, blue slime knocks arrows aside.
-tools.throwing_knife.text=A light blade made to be thrown.\nA short charge throws one; sneaking throws three. The Grip grants each material its own effect: slime bounces blades back for pickup, prismarine pulls enemies together, quartz stacks damage hit after hit.
-tools.heat_ray_gun.text=Burns solid fuel into a focused ray of heat.\nRight-click to fire; sneak + right-click refuels it. The Fuel Tank sets capacity, the Emitter charge speed and damage. Push it past its heat limit and it will refuse to fire until it has cooled down.
-tools.chain_blade.text=A length of chain on a handle, ricocheting between enemies and hauling them back to you.\nCharge and release to throw; sneak + right-click sweeps around you right away, dealing double damage when charge is available. The Chain Link sets bounce count, flight speed, combo bonus and extra ammo.
-tools.pistol_sword.text=A pistol and a sword in one package—melee hits gather bullets, right-click fires the loaded one.\nSneak + right-click reloads: each bullet costs 1 gunpowder and 1 iron nugget, spider eye, prismarine shard, snowball, or fire charge, loading normal, poison, piercing, frost, or dragon breath ammo.\nThe Gun Barrel sets ammo and ranged damage; in melee, rely on the Sword Blade.
+tools.boomerang.text=A throwing weapon that returns to its thrower.\nHold right-click to charge and release to throw; longer charge gives higher launch speed, and a quick tap still throws. The Clasp material shapes its behavior: glass splits into seeking shards on hitting an enemy, chorus pierces targets, shulker shell collects drops along its path, redstone simulates a right-click on blocks, and blue slime deflects incoming projectiles.
+tools.throwing_knife.text=A light blade made to be thrown.\nHold right-click for a short charge to throw one knife, or sneak and hold right-click for a longer charge to fan out three (the two extra knives cost no ammo). Both launch automatically when fully charged and do nothing if released early. The Grip grants its material's trait: slime blades can eject a pickable knife on hitting a target, prismarine crystals pull nearby enemies toward the target, and nether quartz stacks bonus damage on consecutive hits on the same target.
+tools.heat_ray_gun.text=Burns solid fuel into a focused ray of heat.\nHold right-click to charge; it fires automatically when full and does nothing if released early. Hold sneak + right-click to refill fuel. The Fuel Tank sets fuel capacity and heat capacity, while the Emitter sets charge rate and damage power. Shots build heat that does not cool on its own, and reaching the heat limit triggers overheat right after that shot; the gun cannot fire until it cools down.
+tools.chain_blade.text=A length of chain on a handle, ricocheting between enemies and hauling them back to you.\nHold right-click to charge and release once full to throw; releasing early does not throw, and another blade cannot be thrown while one is still out. Sneak + right-click sweeps immediately, costing ammo and triggering a cooldown; with enough charge, it also spends charge for an empowered sweep with double damage and a wider range and angle. The Chain Link sets bounce count, bounce range, charge and sweep speed, combo bonus, and extra ammo.
+tools.pistol_sword.text=A pistol and a sword in one package: gather ammo in melee, shoot at range.\nLeft-click hitting a target with a cooled attack gathers ammo: undead targets give poison rounds, arthropods give piercing rounds, and everything else gives normal rounds. Right-click fires the round in the leftmost slot of the ammo bar; newly gathered or loaded rounds are placed there to fire next. If the magazine is full, a newly gathered special round replaces a normal round in that slot.\nSneak + right-click fills the magazine in one go: each round costs 1 gunpowder and 1 matching material. Iron nuggets, spider eyes, prismarine shards, snowballs, and fire charges correspond to normal, poison, piercing, frost, and dragon breath rounds respectively. If several materials are mixed in the inventory, reload uses the material in the earliest slot first.\nThe Gun Barrel sets ammo capacity and ranged damage; in melee, rely on the Sword Blade.
 
 // Modifier pages
 modifiers.capacity_heatraygun.text=Bigger walls, bigger rooms. Everything fits, the rent is free, and nothing feels heavier for it.
-modifiers.capacity_heatraygun.effects=Heat Ray Gun: +2000 fuel, +1 heat per level\nPistol Sword: +2 ammo per level\nChain Blade: +10 charge per level\nBoomerang: +1 active boomerang per level
+modifiers.capacity_heatraygun.effects=Heat Ray Gun: +2000 fuel, +1 heat per level.\nPistol Sword: +2 ammo per level.\nChain Blade: +10 charge per level.\nBoomerang: +1 active boomerang per level.
 modifiers.efficiency_heatraygun.text=Waste not, want not. The same fuel burns longer, the same charge does more, and less of everything ends up as smoke. Frugality, weaponized.
-modifiers.efficiency_heatraygun.effects=Heat Ray Gun: +45% fuel efficiency per level\nChain Blade: -2 sweep charge cost per level\nBoomerang: +25% ammo refund chance per level
+modifiers.efficiency_heatraygun.effects=Heat Ray Gun: +45% fuel efficiency per level.\nChain Blade: -2 sweep charge cost per level.\nBoomerang: +25% ammo refund chance per level.
 modifiers.power_heatraygun.text=Turn the heat toward what actually matters. It all lands where it should, and none of it is wasted on speed.
-modifiers.power_heatraygun.effects=Heat Ray Gun: +15% damage per level\nPistol Sword: +15% ranged damage per level\nChain Blade: +2% combo bonus per level
+modifiers.power_heatraygun.effects=Heat Ray Gun: +15% damage per level.\nPistol Sword: +15% ranged damage per level.\nChain Blade: +2% combo bonus per level.
 modifiers.rapid_heatraygun.text=Sugar works wonders. Everything cycles faster, snaps faster, and leaves your hand before doubt can catch up.
-modifiers.rapid_heatraygun.effects=Heat Ray Gun: +15% rate per level\nChain Blade: up to +60% rate\nThrown weapons: 20% shorter charge per level (max 60%)
+modifiers.rapid_heatraygun.effects=Heat Ray Gun: +15% rate per level.\nChain Blade: up to +60% rate.\nThrown weapons: 20% shorter charge per level (max 60%).
 modifiers.bouncy_boomerang.text=Slime always bounces back, and walls turn out to make decent sparring partners. Boing!
-modifiers.bouncy_boomerang.effects=Boomerang: ricochets off walls\nChain Blade: +0.5 bounce range per level, +1 max bounce at max level
+modifiers.bouncy_boomerang.effects=Boomerang: +3 wall bounces per level.\nChain Blade: +0.5 bounce range per level, +1 max bounce at max level.

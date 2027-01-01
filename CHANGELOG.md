@@ -5,6 +5,13 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ## [0.7.44] - Unreleased
 
+### Changed
+- Rewrote tool descriptions in the Tool Station and guide book to accurately explain charge and release rules, reload behavior, sweep costs, and melee ammo gathering with consistent input terms.
+
+### Fixed
+- Corrected trait descriptions for Rebound, Conduction, Condensation, Pulse, and Temper, and unified italic taglines and line-ending punctuation across trait and guide book pages.
+- Fixed guide book material examples to use the correct material names, updated the referenced TiC book title, and removed duplicate part-name keys from book language files.
+
 ## [0.7.43] - 2027-01-01
 
 ### Changed
