@@ -10,6 +10,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 - Shortened heat ray muzzle fade and removed segment start offsets so beams and bounce segments connect cleanly from their origins.
 - Rewrote tool descriptions in the Tool Station and guide book to accurately explain charge and release rules, reload behavior, sweep costs, and melee ammo gathering with consistent input terms.
 - Expanded the guide book pistol sword entry with ammo color names and the melee and ranged effects of each ammo type.
+- Added concise overview summaries to the guide book tool introduction pages and kept full descriptions on the following detail pages.
 
 ### Fixed
 - Boomerang throwing now respects its own cooldown tracker, matching the cooldown indicator shown on the item.

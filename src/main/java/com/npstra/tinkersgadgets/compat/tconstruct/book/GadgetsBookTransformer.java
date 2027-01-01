@@ -48,6 +48,8 @@ public class GadgetsBookTransformer extends BookTransformer {
     private static final String PKG = "com.npstra.tinkersgadgets.compat.tconstruct";
     private static final int DETAIL_LINES_PER_PAGE = 15;
     private static final int DETAIL_MAX_LINE_WIDTH = 158;
+    private static final int OVERVIEW_MAX_LINE_WIDTH = 156;
+    private static final String NO_LINE_START_CHARS = "，。、；：？！）》”’」』】+,.;:!?)]}";
 
     private static final String LINE_BREAK = "\\\\n|\\r?\\n";
 
@@ -79,18 +81,20 @@ public class GadgetsBookTransformer extends BookTransformer {
         listing.title = book.translate("tools");
         addPage(section, "tools_index", listing);
 
+        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         for (ToolCore tool : tools) {
-            List<String> paragraphs = splitParagraphs(book.strings.get("tools." + tool.getIdentifier() + ".text"));
+            String baseKey = "tools." + tool.getIdentifier();
+            List<String> paragraphs = splitParagraphs(book.strings.get(baseKey + ".text"));
+            List<String> summaryParagraphs = splitParagraphs(book.strings.get(baseKey + ".summary"));
 
             ContentTool content = new ContentTool(tool);
-            String summary = paragraphs.isEmpty() ? "" : paragraphs.get(0);
-            content.text = summary.isEmpty() ? new TextData[0] : new TextData[]{new TextData(summary)};
+            content.text = buildOverviewText(summaryParagraphs, paragraphs, font);
             content.properties = partProperties(tool);
 
             PageData page = addPage(section, tool.getIdentifier(), content);
             listing.addEntry(tool.getLocalizedName(), page);
 
-            List<String[]> detailPages = paginateDetails(paragraphs.subList(paragraphs.isEmpty() ? 0 : 1, paragraphs.size()));
+            List<String[]> detailPages = paginateDetails(paragraphs);
             int detailIndex = 0;
             for (String[] pageLines : detailPages) {
                 ContentText detail = new ContentText();
@@ -115,11 +119,29 @@ public class GadgetsBookTransformer extends BookTransformer {
         return result;
     }
 
+    private static TextData[] buildOverviewText(List<String> summaryParagraphs, List<String> fullParagraphs, FontRenderer font) {
+        List<String> source = summaryParagraphs.isEmpty()
+                ? (fullParagraphs.isEmpty() ? java.util.Collections.<String>emptyList() : fullParagraphs.subList(0, 1))
+                : summaryParagraphs;
+        List<TextData> result = new ArrayList<>();
+        for (String paragraph : source) {
+            List<String> wrapped = new ArrayList<>();
+            wrapParagraph(paragraph, font, OVERVIEW_MAX_LINE_WIDTH, wrapped);
+            for (String line : wrapped) {
+                if (!result.isEmpty()) {
+                    result.add(new TextData("\n"));
+                }
+                result.add(new TextData(line));
+            }
+        }
+        return result.toArray(new TextData[0]);
+    }
+
     private static List<String[]> paginateDetails(List<String> paragraphs) {
         List<String> lines = new ArrayList<>();
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         for (String paragraph : paragraphs) {
-            wrapParagraph(paragraph, font, lines);
+            wrapParagraph(paragraph, font, DETAIL_MAX_LINE_WIDTH, lines);
         }
 
         List<String[]> pages = new ArrayList<>();
@@ -134,7 +156,7 @@ public class GadgetsBookTransformer extends BookTransformer {
         return pages;
     }
 
-    private static void wrapParagraph(String text, FontRenderer font, List<String> out) {
+    private static void wrapParagraph(String text, FontRenderer font, int maxWidth, List<String> out) {
         StringBuilder line = new StringBuilder();
         int lineWidth = 0;
         int i = 0;
@@ -155,7 +177,7 @@ public class GadgetsBookTransformer extends BookTransformer {
             }
             String token = text.substring(start, i);
             int width = font.getStringWidth(token);
-            if (line.length() > 0 && lineWidth + width > DETAIL_MAX_LINE_WIDTH) {
+            if (line.length() > 0 && lineWidth + width > maxWidth && !isNoLineStart(token)) {
                 out.add(line.toString().trim());
                 line.setLength(0);
                 lineWidth = 0;
@@ -172,6 +194,10 @@ public class GadgetsBookTransformer extends BookTransformer {
         if (!tail.isEmpty()) {
             out.add(tail);
         }
+    }
+
+    private static boolean isNoLineStart(String token) {
+        return token.length() == 1 && NO_LINE_START_CHARS.indexOf(token.charAt(0)) >= 0;
     }
 
     private static TextData[] toTextData(String[] lines) {
