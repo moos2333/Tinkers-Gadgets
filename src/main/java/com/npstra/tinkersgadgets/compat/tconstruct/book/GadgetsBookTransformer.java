@@ -2,6 +2,8 @@ package com.npstra.tinkersgadgets.compat.tconstruct.book;
 
 import com.google.common.collect.Lists;
 import com.npstra.tinkersgadgets.TinkersGadgets;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.client.resources.I18n;
@@ -11,6 +13,7 @@ import slimeknights.mantle.client.book.BookTransformer;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.book.data.PageData;
 import slimeknights.mantle.client.book.data.SectionData;
+import slimeknights.mantle.client.book.data.content.ContentText;
 import slimeknights.mantle.client.book.data.content.PageContent;
 import slimeknights.mantle.client.book.data.element.ImageData;
 import slimeknights.mantle.client.book.data.element.TextData;
@@ -43,6 +46,8 @@ import java.util.stream.Collectors;
 public class GadgetsBookTransformer extends BookTransformer {
 
     private static final String PKG = "com.npstra.tinkersgadgets.compat.tconstruct";
+    private static final int DETAIL_LINES_PER_PAGE = 15;
+    private static final int DETAIL_MAX_LINE_WIDTH = 158;
 
     private static final String LINE_BREAK = "\\\\n|\\r?\\n";
 
@@ -75,16 +80,111 @@ public class GadgetsBookTransformer extends BookTransformer {
         addPage(section, "tools_index", listing);
 
         for (ToolCore tool : tools) {
+            List<String> paragraphs = splitParagraphs(book.strings.get("tools." + tool.getIdentifier() + ".text"));
+
             ContentTool content = new ContentTool(tool);
-            content.text = text(book, "tools." + tool.getIdentifier() + ".text");
+            String summary = paragraphs.isEmpty() ? "" : paragraphs.get(0);
+            content.text = summary.isEmpty() ? new TextData[0] : new TextData[]{new TextData(summary)};
             content.properties = partProperties(tool);
 
             PageData page = addPage(section, tool.getIdentifier(), content);
             listing.addEntry(tool.getLocalizedName(), page);
+
+            List<String[]> detailPages = paginateDetails(paragraphs.subList(paragraphs.isEmpty() ? 0 : 1, paragraphs.size()));
+            int detailIndex = 0;
+            for (String[] pageLines : detailPages) {
+                ContentText detail = new ContentText();
+                detail.title = tool.getLocalizedName();
+                detail.text = toTextData(pageLines);
+                addPage(section, tool.getIdentifier() + "_details_" + detailIndex++, detail);
+            }
         }
     }
 
-    
+    private static List<String> splitParagraphs(String raw) {
+        List<String> result = new ArrayList<>();
+        if (raw == null || raw.isEmpty()) {
+            return result;
+        }
+        for (String line : raw.split(LINE_BREAK)) {
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty()) {
+                result.add(trimmed);
+            }
+        }
+        return result;
+    }
+
+    private static List<String[]> paginateDetails(List<String> paragraphs) {
+        List<String> lines = new ArrayList<>();
+        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
+        for (String paragraph : paragraphs) {
+            wrapParagraph(paragraph, font, lines);
+        }
+
+        List<String[]> pages = new ArrayList<>();
+        for (int i = 0; i < lines.size(); i += DETAIL_LINES_PER_PAGE) {
+            int end = Math.min(lines.size(), i + DETAIL_LINES_PER_PAGE);
+            String[] page = new String[end - i];
+            for (int j = i; j < end; j++) {
+                page[j - i] = lines.get(j);
+            }
+            pages.add(page);
+        }
+        return pages;
+    }
+
+    private static void wrapParagraph(String text, FontRenderer font, List<String> out) {
+        StringBuilder line = new StringBuilder();
+        int lineWidth = 0;
+        int i = 0;
+        while (i < text.length()) {
+            int start = i;
+            char c = text.charAt(i);
+            boolean spaceToken = Character.isWhitespace(c);
+            if (spaceToken) {
+                while (i < text.length() && Character.isWhitespace(text.charAt(i))) {
+                    i++;
+                }
+            } else if (c < 128) {
+                while (i < text.length() && text.charAt(i) < 128 && !Character.isWhitespace(text.charAt(i))) {
+                    i++;
+                }
+            } else {
+                i++;
+            }
+            String token = text.substring(start, i);
+            int width = font.getStringWidth(token);
+            if (line.length() > 0 && lineWidth + width > DETAIL_MAX_LINE_WIDTH) {
+                out.add(line.toString().trim());
+                line.setLength(0);
+                lineWidth = 0;
+                if (!spaceToken) {
+                    line.append(token);
+                    lineWidth = width;
+                }
+            } else if (!spaceToken || line.length() > 0) {
+                line.append(token);
+                lineWidth += width;
+            }
+        }
+        String tail = line.toString().trim();
+        if (!tail.isEmpty()) {
+            out.add(tail);
+        }
+    }
+
+    private static TextData[] toTextData(String[] lines) {
+        List<TextData> result = new ArrayList<>();
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) {
+                result.add(new TextData("\n"));
+            }
+            result.add(new TextData(lines[i]));
+        }
+        return result.toArray(new TextData[0]);
+    }
+
     private String[] partProperties(ToolCore tool) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (PartMaterialType component : tool.getToolBuildComponents()) {

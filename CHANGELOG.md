@@ -18,6 +18,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 - Scatter rays on heat ray guns now originate from the shooter instead of the last bounce point when combined with bounce rays.
 - Corrected trait descriptions for Rebound, Conduction, Condensation, Pulse, and Temper, and unified italic taglines and line-ending punctuation across trait and guide book pages.
 - Fixed guide book material examples to use the correct material names, updated the referenced TiC book title, and removed duplicate part-name keys from book language files.
+- Guide book tool pages now paginate their full descriptions onto following text pages instead of silently cutting off text beyond the overview box.
 
 ## [0.7.43] - 2027-01-01
 
