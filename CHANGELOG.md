@@ -11,6 +11,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 - Rewrote tool descriptions in the Tool Station and guide book to accurately explain charge and release rules, reload behavior, sweep costs, and melee ammo gathering with consistent input terms.
 
 ### Fixed
+- Auto-targeting attacks (heat ray guns, pistol sword shots and bursts, chain blade throws, sweeps, and bounces) no longer target or damage the owner's tamed mobs, and sweep chains and ranged hits now ignore non-attackable targets.
 - Fixed heat ray guns and throwing knives occasionally firing an unintended extra shot after auto-release when right-click is released around the charge boundary.
 - Scatter rays on heat ray guns now originate from the shooter instead of the last bounce point when combined with bounce rays.
 - Corrected trait descriptions for Rebound, Conduction, Condensation, Pulse, and Temper, and unified italic taglines and line-ending punctuation across trait and guide book pages.

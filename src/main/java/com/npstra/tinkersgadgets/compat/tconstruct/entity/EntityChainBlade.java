@@ -3,7 +3,6 @@ package com.npstra.tinkersgadgets.compat.tconstruct.entity;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
@@ -246,8 +245,7 @@ public class EntityChainBlade extends EntityProjectileBase {
         if (shooter == null) return;
         AxisAlignedBB box = getEntityBoundingBox().grow(2.0D);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != shooter && e.isEntityAlive() && !hitEntities.contains(e.getUniqueID())
-                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == shooter));
+                e -> ChainBlade.isValidTarget(shooter, e) && !hitEntities.contains(e.getUniqueID()));
         if (targets.isEmpty()) return;
         ItemStack actual = resolveWeapon();
         for (EntityLivingBase target : targets) {
@@ -281,17 +279,17 @@ public class EntityChainBlade extends EntityProjectileBase {
     @Override
     public void onHitEntity(RayTraceResult result) {
         Entity target = result.entityHit;
-        if (target == shooter) return;
+        if (shooter == null || !ChainBlade.isValidTarget(shooter, target)) return;
         UUID id = target.getUniqueID();
         if (hitEntities.contains(id)) return;
         if (!(shootingEntity instanceof EntityLivingBase)) return;
 
-        hitCount++;
         hitEntities.add(id);
 
         if (!world.isRemote) {
             ItemStack actual = resolveWeapon();
             if (ChainBlade.attackWithTraits(actual, shooter, target, this, calculateDamage())) {
+                hitCount++;
                 totalHitCount++;
                 if (target instanceof EntityLivingBase) {
                     pullEntityTowardsPlayer((EntityLivingBase) target, shooter, PULL_STRENGTH_HIT);
@@ -329,8 +327,7 @@ public class EntityChainBlade extends EntityProjectileBase {
                 posX + bounceRange, posY + bounceRange, posZ + bounceRange
         );
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != shooter && !hitEntities.contains(e.getUniqueID()) && e.isEntityAlive()
-                        && !(e instanceof EntityTameable && ((EntityTameable) e).getOwner() == shooter));
+                e -> ChainBlade.isValidTarget(shooter, e) && !hitEntities.contains(e.getUniqueID()));
         EntityLivingBase nearest = null;
         double nearestDist = Double.MAX_VALUE;
         for (EntityLivingBase target : targets) {

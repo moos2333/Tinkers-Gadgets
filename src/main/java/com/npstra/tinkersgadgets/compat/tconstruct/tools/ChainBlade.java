@@ -11,6 +11,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
+import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.EnumAction;
@@ -88,6 +89,13 @@ public class ChainBlade extends ProjectileCore {
 
     @Override
     public void reduceDurabilityOnHit(ItemStack stack, EntityPlayer player, float damage) {
+    }
+
+    public static boolean isValidTarget(EntityPlayer player, Entity target) {
+        if (player == null || target == null || target == player || !target.isEntityAlive() || !target.canBeAttackedWithItem()) return false;
+        if (target instanceof EntityPlayer && (((EntityPlayer) target).isSpectator()
+                || !player.canAttackPlayer((EntityPlayer) target))) return false;
+        return !(target instanceof EntityTameable && ((EntityTameable) target).getOwner() == player);
     }
 
     public static boolean attackWithTraits(ItemStack weaponStack, EntityPlayer player, Entity target, Entity projectile, float customDamage) {
@@ -246,9 +254,7 @@ public class ChainBlade extends ProjectileCore {
                 origin.x + radius, origin.y + radius, origin.z + radius
         );
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != player && e.isEntityAlive()
-                        && !(e instanceof EntityPlayer && (((EntityPlayer) e).isSpectator()
-                                || !player.canAttackPlayer((EntityPlayer) e))));
+                e -> isValidTarget(player, e));
 
         targets.removeIf(e -> {
             Vec3d toTarget = new Vec3d(e.posX - origin.x, e.posY + e.getEyeHeight() * 0.5 - origin.y, e.posZ - origin.z);
