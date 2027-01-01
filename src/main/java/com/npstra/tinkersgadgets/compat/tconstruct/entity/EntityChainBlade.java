@@ -473,7 +473,7 @@ public class EntityChainBlade extends EntityProjectileBase {
             if (isDead && !deadHandled) {
                 deadHandled = true;
                 if (!weaponUuid.isEmpty() && shooter != null && totalHitCount > 0) {
-                    ItemStack actual = findInInventory(shooter);
+                    ItemStack actual = findActualWeapon();
                     if (!actual.isEmpty()) {
                         int charge = getCharge(actual);
                         charge = Math.min(ChainBlade.getMaxCharge(actual), charge + totalHitCount);
