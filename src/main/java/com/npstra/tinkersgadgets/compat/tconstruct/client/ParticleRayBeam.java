@@ -25,7 +25,6 @@ public class ParticleRayBeam extends Particle {
     private static final double LIFE_TICKS = 6.0D;
     private static final double HOLD_TICKS = 2.0D;
     private static final double MUZZLE_FADE_LENGTH = 0.5D;
-    private static final float MUZZLE_START_ALPHA = 0.25F;
     private static final double[] COS8 = new double[8];
     private static final double[] SIN8 = new double[8];
 
@@ -181,7 +180,7 @@ public class ParticleRayBeam extends Particle {
         double length = delta.length();
         double t = length > 1.0E-4D ? Math.min(1.0D, MUZZLE_FADE_LENGTH / length) : 1.0D;
         Vec3d mid = p0.add(delta.scale(t));
-        emitTubeShell(buffer, p0, mid, u, v, texU, texV, radius, r, g, b, alpha * MUZZLE_START_ALPHA, alpha);
+        emitTubeShell(buffer, p0, mid, u, v, texU, texV, radius, r, g, b, 0.0F, alpha);
         if (t < 1.0D) {
             emitTubeShell(buffer, mid, p1, u, v, texU, texV, radius, r, g, b, alpha, alpha);
         }
