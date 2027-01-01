@@ -35,7 +35,8 @@ public class MaterialRegister {
                     .stat(new HeatRayEmitterMaterialStats(1.0f, 0.6f))
                     .stat(new GunBarrelMaterialStats(-3, 1.1f, 0))
                     .trait(TraitsRegistry.FRACTURE, CONNECTOR)
-                    .trait(TraitsRegistry.FOCUS, FUEL_TANK, HEAT_RAY_EMITTER),
+                    .trait(TraitsRegistry.FOCUS, FUEL_TANK)
+                    .trait(TraitsRegistry.DIFFRACTION, HEAT_RAY_EMITTER),
 
             new MaterialDef("popped_chorus", 0xb78db7, new ItemStack(Items.CHORUS_FRUIT_POPPED), Material.VALUE_Ingot)
                     .stat(new ConnectorMaterialStats())
@@ -80,8 +81,8 @@ public class MaterialRegister {
                     .stat(new ChainMaterialStats(1, 1.5f, 0, 1.0f, -0.01f))
                     .stat(new GunBarrelMaterialStats(-1, 0.9f, 0))
                     .trait(TraitsRegistry.INTERACT, CONNECTOR)
-                    .trait(TraitsRegistry.PULSE, GRIP, HEAT_RAY_EMITTER, CHAIN, CONNECTOR, GUN_BARREL)
-                    .trait(TraitsRegistry.BURST, FUEL_TANK, GUN_BARREL),
+                    .trait(TraitsRegistry.PULSE, GRIP, HEAT_RAY_EMITTER, CHAIN, CONNECTOR, GUN_BARREL, FUEL_TANK)
+                    .trait(TraitsRegistry.BURST, GUN_BARREL),
 
             new MaterialDef("enderpearl", 0x0A6E6E, new ItemStack(Items.ENDER_PEARL), Material.VALUE_Ingot)
                     .stat(new ConnectorMaterialStats())
@@ -191,7 +192,6 @@ public class MaterialRegister {
                     .stat(new GunBarrelMaterialStats(1, 1.15f, 300))
                     .trait(TraitsRegistry.KINETIC, CONNECTOR, GRIP, GUN_BARREL, CHAIN)
                     .trait(TraitsRegistry.RECLAIM, FUEL_TANK)
-                    .trait(TraitsRegistry.DIFFRACTION, HEAT_RAY_EMITTER),
     };
 
     private static boolean materialsInitialized = false;

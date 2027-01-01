@@ -5,6 +5,10 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 
 ## [0.7.45] - Unreleased
 
+### Changed
+- Changed the glass heat ray emitter trait from Focus to Diffraction, while the glass fuel tank keeps Focus.
+- Changed the redstone fuel tank trait from Resonance to Pulse, while Resonance remains on the redstone gun barrel.
+
 ## [0.7.44] - 2027-01-01
 
 ### Changed
