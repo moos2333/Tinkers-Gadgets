@@ -3,7 +3,7 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.43] - Unreleased
+## [0.7.43] - 2027-01-01
 
 ### Changed
 - Heat ray beams now render through the vanilla particle pipeline instead of a world-last overlay hook, keeping the same shape, colors and timing while remaining visible with OptiFine shader packs enabled.
