@@ -392,13 +392,15 @@ public class HeatRayGun extends TinkerToolCore {
                 }
             }
         } else {
+            Vec3d segOrigin = origin;
+            Vec3d segDir = dir;
             for (int bounce = 0; ; bounce++) {
-                RaySegmentResult result = fireRaySegment(world, player, stack, origin, dir, baseDamage, power, heatTraits, null, beamRadius, 0.0D, beamSegments, bounce == 0);
+                RaySegmentResult result = fireRaySegment(world, player, stack, segOrigin, segDir, baseDamage, power, heatTraits, null, beamRadius, 0.0D, beamSegments, bounce == 0);
                 RayTraceResult hitBlock = result.blockHit;
                 if (bounce >= bounceCount || hitBlock == null || hitBlock.typeOfHit != RayTraceResult.Type.BLOCK) break;
                 Vec3d normal = new Vec3d(hitBlock.sideHit.getDirectionVec());
-                dir = dir.subtract(normal.scale(2.0D * dir.dotProduct(normal))).normalize();
-                origin = hitBlock.hitVec.add(normal.scale(RAY_BOUNCE_OFFSET));
+                segDir = segDir.subtract(normal.scale(2.0D * segDir.dotProduct(normal))).normalize();
+                segOrigin = hitBlock.hitVec.add(normal.scale(RAY_BOUNCE_OFFSET));
             }
         }
         for (int i = 0; i < scatterCount; i++) {
