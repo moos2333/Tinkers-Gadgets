@@ -16,6 +16,7 @@ public final class RayBeamRenderer {
 
     private static final ResourceLocation SPRITE_LOCATION =
             new ResourceLocation("tinkersgadgets", "blocks/ray_beam_white");
+    private static final String SPRITE_NAME = SPRITE_LOCATION.toString();
     private static TextureAtlasSprite beamSprite;
     private static boolean initialized;
 
@@ -37,9 +38,11 @@ public final class RayBeamRenderer {
     }
 
     public static TextureAtlasSprite getBeamSprite() {
-        if (beamSprite != null) return beamSprite;
-        TextureMap map = Minecraft.getMinecraft().getTextureMapBlocks();
-        return map.getAtlasSprite(SPRITE_LOCATION.toString());
+        if (beamSprite == null) {
+            TextureMap map = Minecraft.getMinecraft().getTextureMapBlocks();
+            beamSprite = map.getAtlasSprite(SPRITE_NAME);
+        }
+        return beamSprite;
     }
 
     private static final class SpriteRegistration {

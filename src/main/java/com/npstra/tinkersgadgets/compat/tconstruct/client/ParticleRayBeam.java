@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,10 +42,21 @@ public class ParticleRayBeam extends Particle {
     public ParticleRayBeam(World world, List<MessageRayBeams.Segment> source, long startTick) {
         super(world, source.get(0).start.x, source.get(0).start.y, source.get(0).start.z);
         this.startTick = startTick;
-        this.segments = new ArrayList<>();
+        this.segments = new ArrayList<>(source.size());
+        double sumX = 0.0D, sumY = 0.0D, sumZ = 0.0D;
         for (MessageRayBeams.Segment s : source) {
-            if (s.width <= 0.0F || s.start.distanceTo(s.end) < 0.02D) continue;
+            if (!(s.width > 0.0F) || s.width > 8.0F || s.start.distanceTo(s.end) < 0.02D) continue;
             this.segments.add(s);
+            sumX += (s.start.x + s.end.x) * 0.5D;
+            sumY += (s.start.y + s.end.y) * 0.5D;
+            sumZ += (s.start.z + s.end.z) * 0.5D;
+        }
+        if (!this.segments.isEmpty()) {
+            double inv = 1.0D / this.segments.size();
+            this.setPosition(sumX * inv, sumY * inv, sumZ * inv);
+            this.prevPosX = this.posX;
+            this.prevPosY = this.posY;
+            this.prevPosZ = this.posZ;
         }
         this.particleGravity = 0.0F;
         this.canCollide = false;
@@ -96,6 +108,14 @@ public class ParticleRayBeam extends Particle {
         double vy = interpPosY;
         double vz = interpPosZ;
 
+        boolean prevBlend = GL11.glIsEnabled(GL11.GL_BLEND);
+        boolean prevCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        int prevShade = GL11.glGetInteger(GL11.GL_SHADE_MODEL);
+        int prevSrcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
+        int prevDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
+        int prevSrcA = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+        int prevDstA = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
+
         Tessellator tessellator = Tessellator.getInstance();
         tessellator.draw();
         boolean batchOpen = false;
@@ -135,18 +155,16 @@ public class ParticleRayBeam extends Particle {
             tessellator.draw();
             batchOpen = false;
         } finally {
-            GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
-                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                    GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-            GlStateManager.enableCull();
-            GlStateManager.shadeModel(GL11.GL_FLAT);
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             if (batchOpen) {
-                try {
-                    tessellator.draw();
-                } catch (Throwable ignored) {
-                }
+                tessellator.draw();
             }
+            GlStateManager.tryBlendFuncSeparate(prevSrcRgb, prevDstRgb, prevSrcA, prevDstA);
+            if (prevBlend) GlStateManager.enableBlend();
+            else GlStateManager.disableBlend();
+            if (prevCull) GlStateManager.enableCull();
+            else GlStateManager.disableCull();
+            GlStateManager.shadeModel(prevShade);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
         }
     }
