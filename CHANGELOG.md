@@ -3,6 +3,8 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.45] - Unreleased
+
 ## [0.7.44] - 2027-01-01
 
 ### Changed
