@@ -77,6 +77,9 @@ public class Boomerang extends ProjectileCore {
         if (ToolHelper.isBroken(itemStackIn)) {
             return ActionResult.newResult(EnumActionResult.FAIL, itemStackIn);
         }
+        if (playerIn.getCooldownTracker().hasCooldown(itemStackIn.getItem())) {
+            return ActionResult.newResult(EnumActionResult.FAIL, itemStackIn);
+        }
         playerIn.setActiveHand(hand);
         return ActionResult.newResult(EnumActionResult.SUCCESS, itemStackIn);
     }

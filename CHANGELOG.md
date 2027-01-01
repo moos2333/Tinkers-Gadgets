@@ -11,6 +11,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 - Rewrote tool descriptions in the Tool Station and guide book to accurately explain charge and release rules, reload behavior, sweep costs, and melee ammo gathering with consistent input terms.
 
 ### Fixed
+- Boomerang throwing now respects its own cooldown tracker, matching the cooldown indicator shown on the item.
 - Auto-targeting attacks (pistol sword shots and bursts, chain blade throws, sweeps, and bounces) no longer target or damage the owner's tamed mobs, and now ignore non-attackable targets.
 - Chain blade charge rewards on return now also apply when the throwing weapon is held in the off hand.
 - Fixed heat ray guns and throwing knives occasionally firing an unintended extra shot after auto-release when right-click is released around the charge boundary.
