@@ -3,7 +3,7 @@
 All notable changes to this mod are documented here.
 This project adheres to the [KeepAChangelog Convention](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.44] - Unreleased
+## [0.7.44] - 2027-01-01
 
 ### Changed
 - Heat ray beams now originate from the held gun position toward the crosshair target point instead of the shooter's eyes, keeping aim aligned while clearing the crosshair line in first person and third person.
