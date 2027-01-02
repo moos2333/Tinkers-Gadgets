@@ -11,6 +11,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 - Cobalt heat ray emitters now grant Recirculate instead of Diffraction, refunding half of the shot's fuel cost when a shot misses every target.
 - Fuel reloading now picks the fuel source that best fits the remaining tank capacity instead of always consuming the first burnable stack in the inventory.
 - Wildfire now only triggers when a ray damages a target that was already on fire, spreading twice to nearby enemies with diminishing damage and never hitting the same target twice in one attack.
+- Streamlined guide book tool pages so detail pages cover only key mechanics and limits beyond the overview summaries, omitting pages with no further practical information.
 
 ### Fixed
 - Chain blade stat tooltips now use localized labels with proper value placeholders, fixing doubled signs on negative values and missing color resets.
