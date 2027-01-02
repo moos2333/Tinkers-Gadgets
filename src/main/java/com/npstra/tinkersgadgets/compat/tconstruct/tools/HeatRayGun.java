@@ -310,42 +310,60 @@ public class HeatRayGun extends TinkerToolCore {
             if (stopHandOnFullOrFail) player.stopActiveHand();
             return false;
         }
+        int gap = maxFuel - currentFuel;
+        int bestSlot = -1;
+        int bestBurnTime = 0;
+        boolean bestFits = false;
         for (int i = 0; i < player.inventory.getSizeInventory(); i++) {
-            ItemStack invStack = player.inventory.getStackInSlot(i);
-            if (invStack.isEmpty()) continue;
-            int burnTime = TileEntityFurnace.getItemBurnTime(invStack);
+            ItemStack candidate = player.inventory.getStackInSlot(i);
+            if (candidate.isEmpty()) continue;
+            int burnTime = TileEntityFurnace.getItemBurnTime(candidate);
             if (burnTime <= 0) continue;
-            int newFuel = Math.min(currentFuel + burnTime, maxFuel);
-            if (!world.isRemote) {
-                if (!player.capabilities.isCreativeMode) {
-                    ItemStack remainder = invStack.copy();
-                    remainder.shrink(1);
-                    ItemStack container = invStack.getItem().getContainerItem(invStack);
-                    if (remainder.isEmpty()) {
-                        player.inventory.setInventorySlotContents(i, container);
-                    } else {
-                        player.inventory.setInventorySlotContents(i, remainder);
-                        if (!container.isEmpty() && !player.inventory.addItemStackToInventory(container)) {
-                            player.dropItem(container, false);
-                        }
+            boolean fits = burnTime >= gap;
+            if (bestSlot < 0 || (fits && !bestFits)
+                    || (fits == bestFits && (fits ? burnTime < bestBurnTime : burnTime > bestBurnTime))) {
+                bestSlot = i;
+                bestBurnTime = burnTime;
+                bestFits = fits;
+            }
+        }
+        if (bestSlot < 0) {
+            if (stopHandOnFullOrFail) player.stopActiveHand();
+            return false;
+        }
+        ItemStack invStack = player.inventory.getStackInSlot(bestSlot);
+        if (invStack.isEmpty()) {
+            if (stopHandOnFullOrFail) player.stopActiveHand();
+            return false;
+        }
+        int newFuel = (int) Math.min((long) currentFuel + bestBurnTime, (long) maxFuel);
+        if (!world.isRemote) {
+            if (!player.capabilities.isCreativeMode) {
+                ItemStack remainder = invStack.copy();
+                remainder.shrink(1);
+                ItemStack container = invStack.getItem().getContainerItem(invStack);
+                if (remainder.isEmpty()) {
+                    player.inventory.setInventorySlotContents(bestSlot, container);
+                } else {
+                    player.inventory.setInventorySlotContents(bestSlot, remainder);
+                    if (!container.isEmpty() && !player.inventory.addItemStackToInventory(container)) {
+                        player.dropItem(container, false);
                     }
                 }
-                setFuel(stack, newFuel);
-                world.playSound(null, player.posX, player.posY, player.posZ,
-                        SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 0.8F, 1.2F);
-                if (world instanceof WorldServer) {
-                    ((WorldServer) world).spawnParticle(EnumParticleTypes.FLAME, false,
-                            player.posX, player.posY + 0.75D, player.posZ, 8,
-                            0.5D, 0.75D, 0.5D, 0.05D);
-                }
             }
-            if (newFuel >= maxFuel && stopHandOnFullOrFail) {
-                player.stopActiveHand();
+            setFuel(stack, newFuel);
+            world.playSound(null, player.posX, player.posY, player.posZ,
+                    SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 0.8F, 1.2F);
+            if (world instanceof WorldServer) {
+                ((WorldServer) world).spawnParticle(EnumParticleTypes.FLAME, false,
+                        player.posX, player.posY + 0.75D, player.posZ, 8,
+                        0.5D, 0.75D, 0.5D, 0.05D);
             }
-            return true;
         }
-        if (stopHandOnFullOrFail) player.stopActiveHand();
-        return false;
+        if (newFuel >= maxFuel && stopHandOnFullOrFail) {
+            player.stopActiveHand();
+        }
+        return true;
     }
 
     private void shootRay(World world, EntityPlayer player, ItemStack stack) {
