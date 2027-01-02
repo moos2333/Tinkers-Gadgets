@@ -42,20 +42,23 @@ public class ChainMaterialStats extends AbstractMaterialStats {
     }
 
     private String formatPercent(String locKey, float value) {
-        String sign = value >= 0 ? "+" : "-";
-        String percent = String.format("%.0f", Math.abs(value * 100));
+        String sign = value > 0 ? "+" : "";
+        String percent = String.format("%.0f", value * 100.0f);
         TextFormatting color = value > 0 ? TextFormatting.GREEN : (value < 0 ? TextFormatting.RED : TextFormatting.GRAY);
-        return Util.translate(locKey) + " " + color + sign + percent + "%" + TextFormatting.RESET;
+        return Util.translateFormatted(locKey, color + sign + percent + "%" + TextFormatting.RESET);
     }
 
     @Override
     public List<String> getLocalizedInfo() {
+        String ammoColor = ammoBonus == 0 ? TextFormatting.GRAY.toString()
+                : (ammoBonus > 0 ? TextFormatting.GREEN.toString() : TextFormatting.RED.toString());
+        String ammoSign = ammoBonus > 0 ? "+" : "";
         return ImmutableList.of(
-                Util.translate("stat.chain.max_bounces.name") + " " + TextFormatting.GOLD + maxBounces,
-                Util.translate("stat.chain.bounce_range.name") + " " + TextFormatting.GOLD + String.format("%.1f", bounceRange) + "m",
+                Util.translateFormatted("stat.chain.max_bounces.name", TextFormatting.GOLD + String.valueOf(maxBounces) + TextFormatting.RESET),
+                Util.translateFormatted("stat.chain.bounce_range.name", TextFormatting.GOLD + String.format("%.1f", bounceRange) + "m" + TextFormatting.RESET),
                 formatPercent("stat.chain.speed_rate.name", speedRate),
                 formatPercent("stat.chain.combo_bonus.name", comboBonus),
-                Util.translate("stat.chain.ammo_bonus.name") + " " + TextFormatting.GOLD + "+" + ammoBonus
+                Util.translateFormatted("stat.chain.ammo_bonus.name", ammoColor + ammoSign + ammoBonus + TextFormatting.RESET)
         );
     }
 

@@ -427,18 +427,22 @@ public class ChainBlade extends ProjectileCore {
         float speedRate = toolTag.hasKey(KEY_SPEED_RATE) ? toolTag.getFloat(KEY_SPEED_RATE) : 0.0f;
         float comboBonus = toolTag.hasKey(KEY_COMBO_BONUS) ? toolTag.getFloat(KEY_COMBO_BONUS) : 0.0f;
 
-        info.add(Util.translate("stat.chain.max_bounces.name") + " " + TextFormatting.GOLD + maxBounces);
-        info.add(Util.translate("stat.chain.bounce_range.name") + " " + TextFormatting.GOLD + String.format("%.1f", bounceRange) + "m");
+        info.add(Util.translateFormatted("stat.chain.max_bounces.name",
+                TextFormatting.GOLD + String.valueOf(maxBounces) + TextFormatting.RESET));
+        info.add(Util.translateFormatted("stat.chain.bounce_range.name",
+                TextFormatting.GOLD + String.format("%.1f", bounceRange) + "m" + TextFormatting.RESET));
 
-        String speedSign = speedRate >= 0 ? "+" : "-";
-        String speedPercent = String.format("%.0f", Math.abs(speedRate * 100));
+        String speedSign = speedRate > 0 ? "+" : "";
+        String speedPercent = String.format("%.0f", speedRate * 100.0f);
         TextFormatting speedColor = speedRate > 0 ? TextFormatting.GREEN : (speedRate < 0 ? TextFormatting.RED : TextFormatting.GRAY);
-        info.add(Util.translate("stat.chain.speed_rate.name") + " " + speedColor + speedSign + speedPercent + "%" + TextFormatting.RESET);
+        info.add(Util.translateFormatted("stat.chain.speed_rate.name",
+                speedColor + speedSign + speedPercent + "%" + TextFormatting.RESET));
 
-        String comboSig = comboBonus >= 0 ? "+" : "-";
-        String comboPercent = String.format("%.0f", Math.abs(comboBonus * 100));
+        String comboSig = comboBonus > 0 ? "+" : "";
+        String comboPercent = String.format("%.0f", comboBonus * 100.0f);
         TextFormatting comboColor = comboBonus > 0 ? TextFormatting.GREEN : (comboBonus < 0 ? TextFormatting.RED : TextFormatting.GRAY);
-        info.add(Util.translate("stat.chain.combo_bonus.name") + " " + comboColor + comboSig + comboPercent + "%" + TextFormatting.RESET);
+        info.add(Util.translateFormatted("stat.chain.combo_bonus.name",
+                comboColor + comboSig + comboPercent + "%" + TextFormatting.RESET));
 
         if (detailed) {
             int charge = getCharge(stack);
