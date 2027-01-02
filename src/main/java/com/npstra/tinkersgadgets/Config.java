@@ -56,15 +56,14 @@ public class Config {
         disabledMaterials = config.getStringList("disabledMaterials", "materials",
                 new String[0],
                 "List of material IDs to disable. "
-                        + "Examples: glass, slime, nether_quartz, redstone, prismarine_crystals. "
-                        + "See the guide book for the full list.");
+                        + "Examples: glass, slime, nether_quartz, redstone, prismarine_crystals.");
 
         disabledTraits = config.getStringList("disabledTraits", "traits",
                 new String[0],
                 "List of trait IDs to prevent materials from obtaining. "
                         + "Examples: fracture_boomerang, bouncing_boomerang, vortex_throwingknife, "
                         + "ebb_chainblade, pressurized_heatraygun. "
-                        + "See the guide book for the full list.");
+                        + "See the Material JSON wiki page for the full trait ID list.");
 
         enableModifierOverlays = config.getBoolean("enableModifierOverlays", "client", false,
                 "Render modifier overlay textures (diamond, sharpness, reinforced, emerald, "

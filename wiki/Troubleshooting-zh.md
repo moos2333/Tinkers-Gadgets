@@ -22,9 +22,9 @@
 
 **加了文件但没反应。** 重启游戏。文件只在启动时读取。
 
-**该材料仍不能合成部件。** 确认文件放在正确的文件夹、文件名是准确的材料 ID，且日志显示 `Applied` 或 `Overrode`。
+**该材料仍不能合成部件。** 确认文件放在正确的文件夹、文件名是准确的材料 ID，且日志显示 `Applied`（新增属性）或 `Overrode`（覆盖已有属性，只替换写出的字段）。若日志提示 `is still unknown, skipping`，说明该材料 ID 未注册。
 
-**文件里的特性没生效。** 确认特性 ID 已注册且未被 `disabledTraits` 禁用。特性缺失时会补上。
+**文件里的特性没生效。** 确认特性 ID 有效（见[材质 JSON](Material-JSON-zh) 中的列表）且未被 `disabledTraits` 禁用。只要文件本身生效，即使覆盖已有属性也会补上该部件尚未拥有的特性。
 
 **强化覆盖层不显示。** 默认关闭。在 `tinkersgadgets.cfg` 的 `[client]` 段设置 `enableModifierOverlays = true` 并重启。这是纯客户端视觉选项。
 

@@ -87,7 +87,7 @@ config/tinkersgadgets/materials/
 {}
 ```
 
-每个文件夹都可在属性字段之外写可选的 `traits` 数组，填特性的注册 ID，例如本模组的 `inertia_throwingknife` 或匠魂的 `superheat`。游戏内指南书可查特性 ID；写错只会在日志里警告，不影响属性：
+每个文件夹都可在属性字段之外写可选的 `traits` 数组，填特性的注册 ID，例如本模组的 `inertia_throwingknife` 或匠魂的 `superheat`。指南书只显示特性名称而不显示 ID；本模组注册的全部特性 ID 见下表。写错只会在日志里警告，不影响属性：
 
 ```json
 // config/tinkersgadgets/materials/chain/cobalt.json
@@ -98,6 +98,46 @@ config/tinkersgadgets/materials/
 ```
 
 未知 ID 会跳过并警告，重复项会去重，该部件类型上已有的特性不会重复添加。配置中禁用的特性会被忽略。只想加特性而不改属性时，写 `{}` 加 `traits` 数组即可；单独写 `{}` 则只让材料获得该部件。
+
+本模组注册的特性 ID 一览（匠魂本体特性 ID 如 `superheat` 同样可用）：
+
+| 特性 ID | 名称 |
+|---|---|
+| `boomerang_piercing` | 贯穿（Piercing） |
+| `bouncing_boomerang` | 弹射（Bouncing） |
+| `fracture_boomerang` | 断裂（Fracture） |
+| `collection_boomerang` | 收集（Collection） |
+| `interact_boomerang` | 交互（Interactive） |
+| `deflect_boomerang` | 空击（Deflect） |
+| `shatter_boomerang` | 粉碎（Shatter） |
+| `kinetic_boomerang` | 动能（Kinetic） |
+| `rebound_throwingknife` | 回弹（Rebound） |
+| `echo_throwingknife` | 回响（Echo） |
+| `pulse_throwingknife` | 脉冲（Pulse） |
+| `guidance_throwingknife` | 制导（Guidance） |
+| `trauma_throwingknife` | 创伤（Trauma） |
+| `inertia_throwingknife` | 惯性（Inertia） |
+| `sniping_throwingknife` | 狙击（Sniping） |
+| `vortex_throwingknife` | 涡流（Vortex） |
+| `ebb_chainblade` | 竭流（Ebb） |
+| `swift_sweep_chainblade` | 顺转（Swift Sweep） |
+| `execute_chainblade` | 处刑（Execute） |
+| `reap_chainblade` | 收割（Reap） |
+| `improved_pistol_sword` | 改良（Improved） |
+| `pressurized_heatraygun` | 加压（Pressurized） |
+| `temper_heatraygun` | 回火（Temper） |
+| `condensation_heatraygun` | 冷凝（Condensation） |
+| `focus_heatraygun` | 聚焦（Focus） |
+| `burst_heatraygun` | 谐振（Resonance） |
+| `refraction_heatraygun` | 折射（Refraction） |
+| `scatter_heatraygun` | 散射（Scatter） |
+| `wildfire_heatraygun` | 延烧（Wildfire） |
+| `steady_heatraygun` | 稳压（Steady） |
+| `converge_heatraygun` | 交汇（Converge） |
+| `reclaim_heatraygun` | 余热（Reclaim） |
+| `diffraction_heatraygun` | 衍射（Diffraction） |
+| `recirculate_heatraygun` | 回流（Recirculate） |
+| `conduction` | 导热（Conduction） |
 
 ## 规则
 

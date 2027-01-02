@@ -87,7 +87,7 @@ A material that already has that stat type can be tuned by writing only the fiel
 {}
 ```
 
-Every folder accepts an optional `traits` array alongside its stat fields. Use the trait's registered ID, for example `inertia_throwingknife` from this mod or `superheat` from Tinkers' Construct. The in-game guide book lists trait IDs, and a wrong ID is reported in the log without affecting the stats:
+Every folder accepts an optional `traits` array alongside its stat fields. Use the trait's registered ID, for example `inertia_throwingknife` from this mod or `superheat` from Tinkers' Construct. The guide book shows trait display names rather than IDs; all trait IDs registered by this mod are listed below. A wrong ID is reported in the log without affecting the stats:
 
 ```json
 // config/tinkersgadgets/materials/chain/cobalt.json
@@ -98,6 +98,46 @@ Every folder accepts an optional `traits` array alongside its stat fields. Use t
 ```
 
 Unknown IDs are skipped with a warning, duplicates are removed, and a trait already present on that part type is not added again. Disabled traits from the config are ignored. To add traits without changing stats, use an empty object with a `traits` array, or `{}` by itself to only grant the part.
+
+Trait IDs registered by this mod (Tinkers' Construct trait IDs such as `superheat` also work):
+
+| Trait ID | Name |
+|---|---|
+| `boomerang_piercing` | Piercing |
+| `bouncing_boomerang` | Bouncing |
+| `fracture_boomerang` | Fracture |
+| `collection_boomerang` | Collection |
+| `interact_boomerang` | Interactive |
+| `deflect_boomerang` | Deflect |
+| `shatter_boomerang` | Shatter |
+| `kinetic_boomerang` | Kinetic |
+| `rebound_throwingknife` | Rebound |
+| `echo_throwingknife` | Echo |
+| `pulse_throwingknife` | Pulse |
+| `guidance_throwingknife` | Guidance |
+| `trauma_throwingknife` | Trauma |
+| `inertia_throwingknife` | Inertia |
+| `sniping_throwingknife` | Sniping |
+| `vortex_throwingknife` | Vortex |
+| `ebb_chainblade` | Ebb |
+| `swift_sweep_chainblade` | Swift Sweep |
+| `execute_chainblade` | Execute |
+| `reap_chainblade` | Reap |
+| `improved_pistol_sword` | Improved |
+| `pressurized_heatraygun` | Pressurized |
+| `temper_heatraygun` | Temper |
+| `condensation_heatraygun` | Condensation |
+| `focus_heatraygun` | Focus |
+| `burst_heatraygun` | Resonance |
+| `refraction_heatraygun` | Refraction |
+| `scatter_heatraygun` | Scatter |
+| `wildfire_heatraygun` | Wildfire |
+| `steady_heatraygun` | Steady |
+| `converge_heatraygun` | Converge |
+| `reclaim_heatraygun` | Reclaim |
+| `diffraction_heatraygun` | Diffraction |
+| `recirculate_heatraygun` | Recirculate |
+| `conduction` | Conduction |
 
 ## Rules
 

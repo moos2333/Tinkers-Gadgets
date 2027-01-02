@@ -25,7 +25,7 @@ Disabling a tool or modifier also removes its parts or recipes from the guide bo
 
 | Option | Default | Effect |
 |---|---|---|
-| `disabledMaterials` | empty | Material IDs that are not registered at all. Works for both this mod's own materials and patches to existing Tinkers' materials. The guide book lists all valid IDs. |
+| `disabledMaterials` | empty | Material IDs that are not registered at all. Works for both this mod's own materials and patches to existing Tinkers' materials. Material registry IDs such as `glass`, `cobalt` or `nether_quartz` are accepted. |
 
 Example:
 
@@ -40,7 +40,7 @@ disabledMaterials = <
 
 | Option | Default | Effect |
 |---|---|---|
-| `disabledTraits` | empty | Trait IDs that are never registered, so no material can receive them. The guide book lists all valid IDs. |
+| `disabledTraits` | empty | Trait IDs that are never registered, so no material can receive them. See the full trait ID list in [Material JSON](Material-JSON). |
 
 Example:
 

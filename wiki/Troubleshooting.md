@@ -22,9 +22,9 @@ Normal startup with no config files produces none of these messages.
 
 **Nothing happened after adding a file.** Restart the game. Files are read at startup only.
 
-**The part still cannot be crafted with that material.** Check that the file is in the correct folder, that the file name is the exact material ID, and that the log says `Applied`. A material already supported by the mod will have been skipped as intended.
+**The part still cannot be crafted with that material.** Check that the file is in the correct folder, that the file name is the exact material ID, and that the log says `Applied` (new stats added) or `Overrode` (existing stats overwritten, with only the written fields replaced). If the log says `is still unknown, skipping`, the material ID is not registered.
 
-**A trait from my file does not show up.** Confirm the trait ID is registered and not disabled in `disabledTraits`. Traits are only added together with new stats; a file that was skipped because the stats already exist does not add traits either.
+**A trait from my file does not show up.** Confirm the trait ID is valid (see the list in [Material JSON](Material-JSON)) and not disabled in `disabledTraits`. Traits in a valid file are added even when it overwrites existing stats, as long as that part type does not already have them.
 
 **Modifier overlays are not visible.** They are off by default. Set `enableModifierOverlays = true` under `[client]` in `tinkersgadgets.cfg` and restart. This is a client-side visual option.
 

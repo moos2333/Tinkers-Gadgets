@@ -25,7 +25,7 @@
 
 | 选项 | 默认值 | 作用 |
 |---|---|---|
-| `disabledMaterials` | 空 | 不注册的材料 ID。对本模组自有材料和对已有匠魂材料的补丁都生效。完整 ID 列表见指南书。 |
+| `disabledMaterials` | 空 | 不注册的材料 ID。对本模组自有材料和对已有匠魂材料的补丁都生效。可填 `glass`、`cobalt`、`nether_quartz` 等材质注册 ID。 |
 
 示例：
 
@@ -40,7 +40,7 @@ disabledMaterials = <
 
 | 选项 | 默认值 | 作用 |
 |---|---|---|
-| `disabledTraits` | 空 | 不注册的特性 ID，任何材料都无法获得。完整 ID 列表见指南书。 |
+| `disabledTraits` | 空 | 不注册的特性 ID，任何材料都无法获得。完整特性 ID 列表见[材质 JSON](Material-JSON-zh)。 |
 
 示例：
 
