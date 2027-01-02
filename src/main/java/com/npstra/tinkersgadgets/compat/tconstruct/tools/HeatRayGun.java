@@ -72,6 +72,7 @@ public class HeatRayGun extends TinkerToolCore {
     private static final int MAX_RAY_SCATTER = 2;
     private static final int MAX_RAY_LEAPS = 2;
     private static final int MAX_RAY_CONVERGE = 2;
+    private static final float MAX_MISS_FUEL_REFUND_RATIO = 0.5F;
     private static final int BASE_OVERHEAT_TICKS = 100;
     private static final int MIN_OVERHEAT_TICKS = 20;
     private static final double RAY_BOUNCE_OFFSET = 0.05D;
@@ -444,6 +445,17 @@ public class HeatRayGun extends TinkerToolCore {
                     Collections.emptyList(), null, 0.0F, 0.0D, beamSegments, true, null, shotDamaged);
         }
         RayBeamNetwork.sendWorldBeams(beamSegments, world, muzzlePos);
+        if (shotDamaged.isEmpty()) {
+            float refundRatio = 0.0F;
+            for (IHeatRayTrait trait : heatTraits) {
+                refundRatio += trait.getMissedShotFuelRefundRatio(stack);
+            }
+            refundRatio = Math.min(MAX_MISS_FUEL_REFUND_RATIO, refundRatio);
+            if (refundRatio > 0.0F) {
+                int refund = Math.max(1, Math.round(getFuelCost(stack) * refundRatio));
+                setFuel(stack, Math.min(getMaxFuel(stack), getFuel(stack) + refund));
+            }
+        }
     }
 
     private static Vec3d getMuzzlePos(EntityPlayer player) {

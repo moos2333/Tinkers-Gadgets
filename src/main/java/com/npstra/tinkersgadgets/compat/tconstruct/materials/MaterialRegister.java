@@ -192,6 +192,7 @@ public class MaterialRegister {
                     .stat(new GunBarrelMaterialStats(1, 1.15f, 300))
                     .trait(TraitsRegistry.KINETIC, CONNECTOR, GRIP, GUN_BARREL, CHAIN)
                     .trait(TraitsRegistry.RECLAIM, FUEL_TANK)
+                    .trait(TraitsRegistry.RECIRCULATE, HEAT_RAY_EMITTER)
     };
 
     private static boolean materialsInitialized = false;

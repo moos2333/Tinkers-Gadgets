@@ -18,4 +18,6 @@ public interface IHeatRayTrait {
     default int getOverheatCooldownReduction(ItemStack stack) { return 0; }
 
     default int getConvergeRayCount(ItemStack stack) { return 0; }
+
+    default float getMissedShotFuelRefundRatio(ItemStack stack) { return 0f; }
 }
