@@ -9,6 +9,7 @@ This project adheres to the [KeepAChangelog Convention](https://keepachangelog.c
 - Changed the glass heat ray emitter trait from Focus to Diffraction, while the glass fuel tank keeps Focus.
 - Changed the redstone fuel tank trait from Resonance to Pulse, while Resonance remains on the redstone gun barrel.
 - Fuel reloading now picks the fuel source that best fits the remaining tank capacity instead of always consuming the first burnable stack in the inventory.
+- Wildfire now only triggers when a ray damages a target that was already on fire, spreading twice to nearby enemies with diminishing damage and never hitting the same target twice in one attack.
 
 ## [0.7.44] - 2027-01-01
 

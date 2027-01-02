@@ -49,7 +49,9 @@ import slimeknights.tconstruct.tools.TinkerTools;
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public class HeatRayGun extends TinkerToolCore {
@@ -68,7 +70,7 @@ public class HeatRayGun extends TinkerToolCore {
     private static final float MAX_RAY_DAMAGE_DECAY = 0.75f;
     private static final int MAX_RAY_BOUNCES = 1;
     private static final int MAX_RAY_SCATTER = 2;
-    private static final int MAX_RAY_LEAPS = 1;
+    private static final int MAX_RAY_LEAPS = 2;
     private static final int MAX_RAY_CONVERGE = 2;
     private static final int BASE_OVERHEAT_TICKS = 100;
     private static final int MIN_OVERHEAT_TICKS = 20;
@@ -393,6 +395,7 @@ public class HeatRayGun extends TinkerToolCore {
         convergeCount = Math.min(convergeCount, MAX_RAY_CONVERGE);
 
         List<MessageRayBeams.Segment> beamSegments = new ArrayList<>();
+        Set<EntityLivingBase> shotDamaged = Collections.newSetFromMap(new IdentityHashMap<EntityLivingBase, Boolean>());
         Vec3d eyeOrigin = player.getPositionEyes(1.0F);
         Vec3d lookDir = player.getLookVec().normalize();
         Vec3d muzzlePos = getMuzzlePos(player);
@@ -416,7 +419,7 @@ public class HeatRayGun extends TinkerToolCore {
                     double segLen = segDelta.length();
                     if (segLen < 0.01D) break;
                     RaySegmentResult result = fireRaySegment(world, player, stack, segStart, segDelta.scale(1.0D / segLen),
-                            baseDamage * TraitConverge.CONVERGE_RAY_DAMAGE, power, heatTraits, null, beamRadius, segLen, beamSegments, segIndex == 0);
+                            baseDamage * TraitConverge.CONVERGE_RAY_DAMAGE, power, heatTraits, null, beamRadius, segLen, beamSegments, segIndex == 0, null, shotDamaged);
                     if (!result.reachedEnd) break;
                 }
             }
@@ -424,7 +427,7 @@ public class HeatRayGun extends TinkerToolCore {
             Vec3d segOrigin = muzzlePos;
             Vec3d segDir = muzzleDir;
             for (int bounce = 0; ; bounce++) {
-                RaySegmentResult result = fireRaySegment(world, player, stack, segOrigin, segDir, baseDamage, power, heatTraits, null, beamRadius, 0.0D, beamSegments, bounce == 0);
+                RaySegmentResult result = fireRaySegment(world, player, stack, segOrigin, segDir, baseDamage, power, heatTraits, null, beamRadius, 0.0D, beamSegments, bounce == 0, null, shotDamaged);
                 RayTraceResult hitBlock = result.blockHit;
                 if (bounce >= bounceCount || hitBlock == null || hitBlock.typeOfHit != RayTraceResult.Type.BLOCK) break;
                 Vec3d normal = new Vec3d(hitBlock.sideHit.getDirectionVec());
@@ -438,7 +441,7 @@ public class HeatRayGun extends TinkerToolCore {
             double sin = Math.sin(side * TraitScatter.SCATTER_RAY_ANGLE);
             Vec3d spreadDir = new Vec3d(muzzleDir.x * cos - muzzleDir.z * sin, muzzleDir.y, muzzleDir.x * sin + muzzleDir.z * cos).normalize();
             fireRaySegment(world, player, stack, muzzlePos, spreadDir, baseDamage, power,
-                    Collections.emptyList(), null, 0.0F, 0.0D, beamSegments, true);
+                    Collections.emptyList(), null, 0.0F, 0.0D, beamSegments, true, null, shotDamaged);
         }
         RayBeamNetwork.sendWorldBeams(beamSegments, world, muzzlePos);
     }
@@ -482,10 +485,12 @@ public class HeatRayGun extends TinkerToolCore {
     private static final class RaySegmentResult {
         final RayTraceResult blockHit;
         final boolean reachedEnd;
+        final List<EntityLivingBase> damagedTargets;
 
-        RaySegmentResult(RayTraceResult blockHit, boolean reachedEnd) {
+        RaySegmentResult(RayTraceResult blockHit, boolean reachedEnd, List<EntityLivingBase> damagedTargets) {
             this.blockHit = blockHit;
             this.reachedEnd = reachedEnd;
+            this.damagedTargets = damagedTargets != null ? damagedTargets : Collections.<EntityLivingBase>emptyList();
         }
     }
 
@@ -493,14 +498,16 @@ public class HeatRayGun extends TinkerToolCore {
                                             Vec3d origin, Vec3d dir, float baseDamage, float power,
                                             List<IHeatRayTrait> heatTraits, EntityLivingBase excludedTarget,
                                             float extraRadius, double maxLength,
-                                            List<MessageRayBeams.Segment> visuals, boolean muzzleFade) {
+                                            List<MessageRayBeams.Segment> visuals, boolean muzzleFade,
+                                            Set<EntityLivingBase> extraExclusions,
+                                            Set<EntityLivingBase> shotDamaged) {
         double limit = maxLength > 0.0D ? Math.min(maxLength, MAX_RANGE) : MAX_RANGE;
         Vec3d nominalEnd = origin.add(dir.scale(limit));
         RayTraceResult hitBlock = world.rayTraceBlocks(origin, nominalEnd, false, true, false);
         Vec3d rayEnd = hitBlock != null ? hitBlock.hitVec : nominalEnd;
         AxisAlignedBB checkBox = new AxisAlignedBB(origin, rayEnd).grow(0.5D + extraRadius);
         List<EntityLivingBase> targets = world.getEntitiesWithinAABB(EntityLivingBase.class, checkBox,
-                e -> isValidTarget(player, e, excludedTarget));
+                e -> isValidTarget(player, e, excludedTarget) && (extraExclusions == null || !extraExclusions.contains(e)));
         List<EntityLivingBase> hitTargets = new ArrayList<>();
         List<Double> hitDistances = new ArrayList<>();
         List<Vec3d> hitPoints = new ArrayList<>();
@@ -530,8 +537,11 @@ public class HeatRayGun extends TinkerToolCore {
         }
         IAttributeInstance attackAttr = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
         double currentAttack = attackAttr.getAttributeValue();
+        List<EntityLivingBase> damagedTargets = new ArrayList<>();
+        List<EntityLivingBase> burningDamagedTargets = new ArrayList<>();
         for (int i = 0; i < hitCount; i++) {
             EntityLivingBase target = hitTargets.get(i);
+            boolean wasOnFire = target.isBurning();
             float damage = baseDamage * 2.0f * power;
             float decay = 0f;
             for (IHeatRayTrait trait : heatTraits) {
@@ -552,6 +562,9 @@ public class HeatRayGun extends TinkerToolCore {
             }
             if (!attacked) continue;
             target.setFire(4);
+            damagedTargets.add(target);
+            if (wasOnFire) burningDamagedTargets.add(target);
+            if (shotDamaged != null) shotDamaged.add(target);
             world.playSound(null, target.posX, target.posY, target.posZ,
                     SoundEvents.ENTITY_PLAYER_HURT_ON_FIRE, SoundCategory.PLAYERS, 0.7F, 0.9F);
         }
@@ -560,32 +573,49 @@ public class HeatRayGun extends TinkerToolCore {
             leapCount += trait.getRayLeapCount(stack);
         }
         leapCount = Math.min(leapCount, MAX_RAY_LEAPS);
-        if (leapCount > 0 && hitCount > 0 && world instanceof WorldServer) {
-            EntityLivingBase source = hitTargets.get(hitCount - 1);
-            double maxLeapDistSq = TraitWildfire.LEAP_RANGE * TraitWildfire.LEAP_RANGE;
-            List<EntityLivingBase> leapCandidates = world.getEntitiesWithinAABB(EntityLivingBase.class,
-                    source.getEntityBoundingBox().grow(TraitWildfire.LEAP_RANGE),
-                    e -> e != source && !hitTargets.contains(e) && isValidTarget(player, e, source));
-            EntityLivingBase leapTarget = null;
-            double nearestSq = Double.MAX_VALUE;
-            for (EntityLivingBase candidate : leapCandidates) {
-                double distSq = source.getDistanceSq(candidate);
-                if (distSq < nearestSq && distSq <= maxLeapDistSq) {
-                    nearestSq = distSq;
-                    leapTarget = candidate;
-                }
-            }
-            if (leapTarget != null) {
+        if (leapCount > 0 && !burningDamagedTargets.isEmpty() && !world.isRemote) {
+            Set<EntityLivingBase> excluded = shotDamaged != null
+                    ? shotDamaged
+                    : Collections.newSetFromMap(new IdentityHashMap<EntityLivingBase, Boolean>());
+            excluded.addAll(damagedTargets);
+            List<EntityLivingBase> sourcePool = burningDamagedTargets;
+            for (int leap = 0; leap < leapCount && !sourcePool.isEmpty(); leap++) {
+                EntityLivingBase source = sourcePool.get(sourcePool.size() - 1);
+                if (source == null || source.getEntityBoundingBox() == null) break;
+                EntityLivingBase leapTarget = findWildfireLeapTarget(world, player, source, excluded);
+                if (leapTarget == null) break;
                 Vec3d leapOrigin = source.getPositionVector().add(0.0D, source.height * 0.5D, 0.0D);
-                Vec3d leapDir = leapTarget.getPositionVector().add(0.0D, leapTarget.height * 0.5D, 0.0D)
-                        .subtract(leapOrigin).normalize();
-                if (leapDir.lengthSquared() > 1.0E-4D) {
-                    fireRaySegment(world, player, stack, leapOrigin, leapDir,
-                            baseDamage * TraitWildfire.LEAP_DAMAGE, power, Collections.emptyList(), source, 0.0F, 0.0D, visuals, false);
-                }
+                Vec3d leapDelta = leapTarget.getPositionVector().add(0.0D, leapTarget.height * 0.5D, 0.0D).subtract(leapOrigin);
+                double leapDistSq = leapDelta.lengthSquared();
+                if (leapDistSq < 1.0E-4D) break;
+                double leapDist = Math.sqrt(leapDistSq);
+                RaySegmentResult leapResult = fireRaySegment(world, player, stack, leapOrigin, leapDelta.scale(1.0D / leapDist),
+                        baseDamage * TraitWildfire.getLeapDamageFactor(leap), power, Collections.emptyList(), source,
+                        0.0F, leapDist + 1.0D, visuals, false, excluded, excluded);
+                sourcePool = leapResult.damagedTargets;
             }
         }
-        return new RaySegmentResult(hitCount > 0 ? null : hitBlock, hitBlock == null && hitCount == 0);
+        return new RaySegmentResult(hitCount > 0 ? null : hitBlock, hitBlock == null && hitCount == 0, damagedTargets);
+    }
+
+    private static EntityLivingBase findWildfireLeapTarget(World world, EntityPlayer player, EntityLivingBase source,
+                                                           Set<EntityLivingBase> excluded) {
+        if (world == null || player == null || source == null || source.getEntityBoundingBox() == null) return null;
+        double maxLeapDistSq = TraitWildfire.LEAP_RANGE * TraitWildfire.LEAP_RANGE;
+        List<EntityLivingBase> candidates = world.getEntitiesWithinAABB(EntityLivingBase.class,
+                source.getEntityBoundingBox().grow(TraitWildfire.LEAP_RANGE),
+                e -> e != source && (excluded == null || !excluded.contains(e)) && isValidTarget(player, e, source));
+        EntityLivingBase leapTarget = null;
+        double nearestSq = Double.MAX_VALUE;
+        for (EntityLivingBase candidate : candidates) {
+            if (candidate == null) continue;
+            double distSq = source.getDistanceSq(candidate);
+            if (distSq < nearestSq && distSq <= maxLeapDistSq) {
+                nearestSq = distSq;
+                leapTarget = candidate;
+            }
+        }
+        return leapTarget;
     }
 
     private static boolean isValidTarget(EntityPlayer player, EntityLivingBase target, EntityLivingBase excluded) {
